@@ -1,0 +1,634 @@
+{
+  "libraryNoVersesAvailable": "No verses available",
+  "libraryCopyVerse": "Copy verse",
+  "libraryTafseer": "Tafseer",
+  "libraryJumpToVerse": "Jump to verse",
+  "libraryPlayRecitation": "Play Recitation",
+  "libraryAudioNotAvailableForThisSurah": "Audio not available for this surah",
+  "libraryFailedToLoadAudioRecitation": "Failed to load audio recitation",
+  "libraryReadingGoal": "Reading goal: ",
+  "libraryClassic": "Classic",
+  "libraryMushaf": "Mushaf",
+  "libraryAppTheme": "App Theme",
+  "libraryMasterTheme": "Master Theme",
+  "libraryPickTheVisualPersonality": "Pick the visual personality",
+  "libraryAppearanceMode": "Appearance Mode",
+  "libraryChooseHowLightDarkShouldApply": "Choose how light/dark should apply",
+  "libraryErrorLoadingQuran": "Error loading Quran",
+  "libraryAllSurahs": "All Surahs",
+  "libraryAlQuran": "Al-Quran",
+  "libraryReadHistory": "Read History",
+  "libraryFrequentlyRead": "Frequently Read",
+  "libraryMeccan": "Meccan",
+  "libraryMedinan": "Medinan",
+  "libraryTryChapterNameAlKahfOrChapterVerse2188": "Try chapter name (Al-Kahf) or chapter:verse (2:188)",
+  "librarySearchTheQuranByNameOrVerse": "Search the Quran by name or verse",
+  "libraryRecentSearches": "Recent searches",
+  "libraryVerse": "Verse",
+  "libraryChapterName": "Chapter name",
+  "libraryNoResults": "No results",
+  "libraryTRANSLATION": "TRANSLATION",
+  "libraryAUDIORECITATION": "AUDIO RECITATION",
+  "libraryREADING": "READING",
+  "libraryOFFLINEDOWNLOADS": "OFFLINE DOWNLOADS",
+  "libraryShowTranslation": "Show Translation",
+  "libraryDisplayVerseTranslationBelowArabic": "Display verse translation below Arabic",
+  "libraryQuranSettings": "Quran Settings",
+  "libraryTranslationLanguage": "Translation Language",
+  "librarySelectTheLanguageForQuranTranslation": "Select the language for Quran translation",
+  "libraryNoLanguagesAvailable": "No languages available",
+  "libraryRTL": "RTL",
+  "libraryCouldNotLoadLanguages": "Could not load languages",
+  "libraryAudioReciter": "Audio Reciter",
+  "libraryChooseYourPreferredQuranReciter": "Choose your preferred Quran reciter",
+  "libraryCouldNotLoadReciters": "Could not load reciters",
+  "libraryArabicFont": "Arabic Font",
+  "libraryChooseYourPreferredQuranArabicFont": "Choose your preferred Quran Arabic font",
+  "libraryTafseerEdition": "Tafseer Edition",
+  "libraryChooseYourPreferredTafseerCommentary": "Choose your preferred tafseer commentary",
+  "libraryCouldNotLoadEditions": "Could not load editions",
+  "librarySomeSurahsFailedTapToRetry": "Some surahs failed. Tap to retry.",
+  "libraryDownloadTranslationsToReadTheQuranOfflineInAnyLanguage": "Download translations to read the Quran offline in any language.",
+  "libraryThisWillRemoveTheOfflineTranslationYouCanReDownloadItLater": "This will remove the offline translation. You can re-download it later.",
+  "libraryCopiedToClipboard": "Copied to clipboard",
+  "libraryTafseerNotAvailable": "Tafseer not available",
+  "libraryTrySelectingADifferentEditionInSettings": "Try selecting a different edition in Settings",
+  "libraryCouldNotLoadTafseer": "Could not load tafseer",
+  "libraryCheckYourInternetConnection": "Check your internet connection",
+  "libraryChooseTafseer": "Choose Tafseer",
+  "librarySearchSurahNameOr2188": "Search surah name or 2:188",
+  "libraryDuasAdhkar": "Duas & Adhkar",
+  "librarySupplicationsFromQuranSunnah": "Supplications from Quran & Sunnah",
+  "librarySelectACategory": "Select a category",
+  "librarySahih": "Sahih",
+  "libraryCouldNotLoadChapters": "Could not load chapters",
+  "libraryLoadingChapters": "Loading chapters…",
+  "libraryFailedToLoadChapters": "Failed to load chapters",
+  "libraryAllHadiths": "All Hadiths",
+  "libraryCouldNotLoadHadiths": "Could not load hadiths",
+  "libraryNoHadithsFound": "No hadiths found",
+  "libraryCheckYourConnectionAndTryAgain": "Check your connection and try again",
+  "libraryTryADifferentFilter": "Try a different filter",
+  "libraryRetryLoadingMore": "Retry loading more",
+  "libraryLoadMore": "Load more",
+  "libraryLoadingHadiths": "Loading hadiths…",
+  "libraryFailedToLoadHadiths": "Failed to load hadiths",
+  "libraryTryAgain": "Try Again",
+  "libraryTransliteration": "Transliteration",
+  "libraryTranslation": "Translation",
+  "librarySource": "Source: ",
+  "libraryBenefitReward": "Benefit & Reward",
+  "librarySwipeForMore": "← swipe for more →",
+  "libraryNoDuasFound": "No duas found",
+  "libraryTryAnotherCategory": "Try another category",
+  "librarySearchHadithOrDua": "Search hadith or dua...",
+  "libraryCopy": "Copy",
+  "libraryShare": "Share",
+  "libraryLoadingHadithsAlt": "Loading hadiths...",
+  "libraryAllGrades": "All Grades",
+  "libraryHasan": "Hasan",
+  "libraryTypeToSearch": "Type to search...",
+  "librarySearching": "Searching...",
+  "libraryNoResultsFound": "No results found",
+  "libraryNarrator": "Narrator",
+  "libraryArabicText": "Arabic Text",
+  "libraryArabicTextCopied": "Arabic text copied",
+  "libraryCopyArabic": "Copy Arabic",
+  "libraryTranslationCopied": "Translation copied",
+  "libraryCopyTranslation": "Copy Translation",
+  "libraryCopyAll": "Copy All",
+  "libraryArabicCopied": "Arabic copied",
+  "libraryReferenceCopied": "Reference copied",
+  "libraryCopyReference": "Copy Reference",
+  "librarySaveToCollection": "Save to Collection",
+  "librarySearch": "Search...",
+  "libraryShowArabic": "Show Arabic",
+  "libraryHide": "Hide",
+  "libraryHideReward": "Hide Reward",
+  "libraryShowReward": "Show Reward",
+  "libraryNoBookmarksYet": "No bookmarks yet",
+  "libraryErrorLoadingData": "Error loading data",
+  "librarySearchAlt": "Search…",
+  "libraryNoSavedDuasYet": "No saved duas yet",
+  "libraryNoEntries": "No entries",
+  "libraryCopied": "Copied ✓",
+  "libraryRewardVirtue": "Reward & virtue",
+  "libraryFailedToLoadData": "Failed to load data",
+  "libraryHisnulMuslimFortressOfTheMuslim": "Hisnul Muslim — Fortress of the Muslim",
+  "libraryCATEGORIES": "CATEGORIES",
+  "libraryMySavedDuas": "My Saved Duas",
+  "libraryChapters": "Chapters",
+  "libraryContentComingSoonStayTuned": "Content coming soon, stay tuned!",
+  "libraryTheme": "Theme",
+  "libraryContinueReading": "Continue Reading",
+  "libraryNoContentAvailable": "No content available.",
+  "libraryContents": "Contents",
+  "libraryContentComingSoon": "Content Coming Soon",
+  "libraryWeAreCurrentlyAddingMoreChaptersCheckBackSoon": "We are currently adding more chapters.\nCheck back soon.",
+  "libraryBackToChapters": "Back to Chapters",
+  "libraryTESTYOURSELF": "TEST YOURSELF",
+  "libraryExcellentMastery": "Excellent mastery!",
+  "libraryGoodUnderstanding": "Good understanding!",
+  "libraryKeepStudyingYouLlGetThere": "Keep studying, you'll get there!",
+  "libraryRetryQuiz": "Retry Quiz",
+  "libraryComingSoon": "Coming soon",
+  "libraryRelease": "Release",
+  "libraryPullUpForNextUnit": "Pull up for next unit",
+  "libraryBookmark": "Bookmark",
+  "librarySUMMARY": "SUMMARY",
+  "libraryKEYLEARNINGS": "KEY LEARNINGS",
+  "libraryCOMPREHENSION": "COMPREHENSION",
+  "libraryGoodUnderstandingAlt": "Good understanding.",
+  "libraryKeepStudyingYouWillGetThere": "Keep studying — you will get there.",
+  "libraryReadingTheme": "Reading Theme",
+  "libraryAppliesAcrossTheWholeLibrary": "Applies across the whole library",
+  "libraryReadingSettings": "Reading Settings",
+  "libraryLineSpacing": "Line Spacing",
+  "libraryComfortable": "Comfortable",
+  "libraryRelaxed": "Relaxed",
+  "libraryOriginal": "Original",
+  "libraryHinglish": "Hinglish",
+  "libraryRomanUrdu": "Roman Urdu",
+  "libraryReadingLanguage": "Reading Language",
+  "libraryAppliesAcrossTheWholeBook": "Applies across the whole book",
+  "libraryMorningEvening": "Morning & Evening",
+  "libraryDailyMorningAndEveningRemembrance": "Daily morning and evening remembrance",
+  "libraryProtection": "Protection",
+  "librarySeekingAllahSProtection": "Seeking Allah's protection",
+  "libraryAfterSalah": "After Salah",
+  "librarySupplicationsAfterPrayer": "Supplications after prayer",
+  "libraryRamadan": "Ramadan",
+  "libraryFastingSuhoorIftarLaylatulQadr": "Fasting, Suhoor, Iftar, Laylatul Qadr",
+  "libraryDaroodSalawat": "Darood & Salawat",
+  "libraryBlessingsUponProphetMuhammad": "Blessings upon Prophet Muhammad ﷺ",
+  "libraryOtherBeneficialSupplications": "Other beneficial supplications",
+  "libraryMorningAdhkar": "Morning Adhkar",
+  "libraryEveningAdhkar": "Evening Adhkar",
+  "libraryAfterSalahAdhkar": "After Salah Adhkar",
+  "libraryWakingUpSleeping": "Waking Up & Sleeping",
+  "libraryHomeFamily": "Home & Family",
+  "libraryGeneralPraiseRepentance": "General Praise & Repentance",
+  "libraryFoodDrink": "Food & Drink",
+  "libraryTravelingMoving": "Traveling & Moving",
+  "libraryHardshipAnxiety": "Hardship & Anxiety",
+  "libraryIllnessDeath": "Illness & Death",
+  "libraryKnowledgeProtection": "Knowledge & Protection",
+  "libraryMosquePrayer": "Mosque & Prayer",
+  "librarySocialInteractions": "Social Interactions",
+  "libraryDressAppearance": "Dress & Appearance",
+  "libraryToiletCleanliness": "Toilet & Cleanliness",
+  "libraryPaper": "Paper",
+  "librarySepia": "Sepia",
+  "libraryBlack": "Black",
+  "libraryNord": "Nord",
+  "libraryForest": "Forest",
+  "libraryFollowDeviceSettings": "Follow device settings",
+  "libraryAlwaysLight": "Always light",
+  "libraryAlwaysDark": "Always dark",
+  "libraryManuscriptWarmthClassicDefault": "Manuscript warmth, classic default",
+  "libraryPastelModernTonesCalmAndClean": "Pastel modern tones, calm and clean",
+  "libraryNeonNightContrastModernAndFocused": "Neon-night contrast, modern and focused",
+  "libraryElegantAndSoftContrastPalette": "Elegant and soft contrast palette",
+  "libraryEarthyVintageContrastTheme": "Earthy vintage contrast theme",
+  "libraryDeveloperFavoriteNeutralPalette": "Developer favorite neutral palette",
+  "libraryTheMostAuthenticCollection": "The most authentic collection",
+  "librarySecondMostAuthenticCollection": "Second most authentic collection",
+  "libraryFocusedOnJurisprudence": "Focused on jurisprudence",
+  "libraryJurisprudenceCommentary": "Jurisprudence & commentary",
+  "libraryStrictAuthenticationCriteria": "Strict authentication criteria",
+  "libraryComprehensiveLegalTraditions": "Comprehensive legal traditions",
+  "libraryVerseCount": "{count, plural, =1{1 verse} other{{count} verses}}",
+  "@libraryVerseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryChapterCount": "{count, plural, =1{1 chapter} other{{count} chapters}}",
+  "@libraryChapterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryHadithCount": "{count, plural, =1{1 hadith} other{{count} hadiths}}",
+  "@libraryHadithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryDuaCount": "{count, plural, =1{1 supplication} other{{count} supplications}}",
+  "@libraryDuaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryUnitCount": "{count, plural, =1{1 unit} other{{count} units}}",
+  "@libraryUnitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryReciteTimes": "{count, plural, =1{Recite once} other{Recite {count} times}}",
+  "@libraryReciteTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryReadCount": "{count} read",
+  "@libraryReadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryLoadedCount": "{count} loaded",
+  "@libraryLoadedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryRemainingCount": "Load more · {count} remaining",
+  "@libraryRemainingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryQuestionProgress": "Question {current} of {total}",
+  "@libraryQuestionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryCorrectScore": "{score}/{total} Correct",
+  "@libraryCorrectScore": {
+    "placeholders": {
+      "score": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryUnitProgress": "Unit {current} / {total}",
+  "@libraryUnitProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryChapterNumber": "Chapter {number}",
+  "@libraryChapterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryHadithChapterNumber": "Chapter {number}",
+  "@libraryHadithChapterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryReadMinutes": "{count} min read",
+  "@libraryReadMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "librarySurahVerse": "{surah} · verse {verse}",
+  "@librarySurahVerse": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryGoToVerse": "Go to {reference}",
+  "@libraryGoToVerse": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySurahNumber": "Surah {number}",
+  "@librarySurahNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryDownloadProgress": "Downloading… {completed}/{total}",
+  "@libraryDownloadProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryTafseerDownloaded": "{edition} – Tafseer downloaded!",
+  "@libraryTafseerDownloaded": {
+    "placeholders": {
+      "edition": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteTranslation": "Delete {language} Translation?",
+  "@libraryDeleteTranslation": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySavedToCollection": "Saved to {collection}",
+  "@librarySavedToCollection": {
+    "placeholders": {
+      "collection": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryNarratorChain": "Chain: {chain}",
+  "@libraryNarratorChain": {
+    "placeholders": {
+      "chain": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryBookLoadError": "Could not load book",
+  "libraryStudyAidDisclaimer": "The summary, key learnings and quiz below are AI-generated study aids — not from the book — and may contain mistakes. Please verify against the text above and authentic sources.",
+  "libraryHisnulTitle1": "Opening morning remembrance",
+  "libraryHisnulTitle2": "Morning tawhid and gratitude",
+  "libraryHisnulTitle3": "Sayyid al-Istighfar – Master supplication for forgiveness",
+  "libraryHisnulTitle4": "Morning testimony of faith (x4)",
+  "libraryHisnulTitle5": "Morning gratitude for blessings",
+  "libraryHisnulTitle6": "Morning surahs of protection (x3)",
+  "libraryHisnulTitle7": "Contentment with Allah, Islam, and the Prophet",
+  "libraryHisnulTitle8": "Opening evening remembrance",
+  "libraryHisnulTitle9": "Evening tawhid and gratitude",
+  "libraryHisnulTitle10": "Protection in the name of Allah (x3)",
+  "libraryHisnulTitle11": "Evening testimony of faith (x4)",
+  "libraryHisnulTitle12": "Seeking refuge from evil of creation (x3)",
+  "libraryHisnulTitle13": "Evening Sayyid al-Istighfar",
+  "libraryHisnulTitle14": "Evening surahs of protection (x3)",
+  "libraryHisnulTitle15": "Seeking forgiveness and salutation of peace",
+  "libraryHisnulTitle16": "Tahlil after salah",
+  "libraryHisnulTitle17": "Post-salah tasbeeh, tahmid, and takbir",
+  "libraryHisnulTitle18": "Ayat al-Kursi after every obligatory salah",
+  "libraryHisnulTitle19": "Surahs after Fajr and Maghrib (x3)",
+  "libraryHisnulTitle20": "Supplication for help in worship",
+  "libraryHisnulTitle21": "Protection from cowardice, miserliness, and the grave",
+  "libraryHisnulTitle22": "Upon waking from sleep",
+  "libraryHisnulTitle23": "Before going to sleep",
+  "libraryHisnulTitle24": "Protection from punishment before sleep (x3)",
+  "libraryHisnulTitle25": "Tasbeeh, Tahmid, and Takbir before sleep",
+  "libraryHisnulTitle26": "Three surahs before sleep (x3)",
+  "libraryHisnulTitle27": "Ayat al-Kursi before sleeping",
+  "libraryHisnulTitle28": "Glorification before sleep",
+  "libraryHisnulTitle29": "Upon entering the home",
+  "libraryHisnulTitle30": "Upon leaving the home",
+  "libraryHisnulTitle31": "Protection of family and children",
+  "libraryHisnulTitle32": "Before marital relations",
+  "libraryHisnulTitle33": "Entering home greeting",
+  "libraryHisnulTitle34": "Upon wearing new or any clothing",
+  "libraryHisnulTitle35": "Congratulating someone on new clothing",
+  "libraryHisnulTitle36": "Asking good from a new garment",
+  "libraryHisnulTitle37": "Dua when looking in the mirror",
+  "libraryHisnulTitle38": "Before entering the toilet",
+  "libraryHisnulTitle39": "Upon exiting the toilet",
+  "libraryHisnulTitle40": "Before performing wudu",
+  "libraryHisnulTitle41": "Before eating",
+  "libraryHisnulTitle42": "When forgetting to say Bismillah at the start",
+  "libraryHisnulTitle43": "After eating",
+  "libraryHisnulTitle44": "When breaking the fast",
+  "libraryHisnulTitle45": "Supplication for the host who feeds you",
+  "libraryHisnulTitle46": "Upon entering the mosque",
+  "libraryHisnulTitle47": "Upon leaving the mosque",
+  "libraryHisnulTitle48": "After hearing the adhan",
+  "libraryHisnulTitle49": "Opening supplication of prayer (Istiftah)",
+  "libraryHisnulTitle50": "Tasbeeh in ruku (x3)",
+  "libraryHisnulTitle51": "Tasbeeh in sujud (x3)",
+  "libraryHisnulTitle52": "The Tashahud",
+  "libraryHisnulTitle53": "Upon riding a vehicle or starting a journey",
+  "libraryHisnulTitle54": "Returning from a journey",
+  "libraryHisnulTitle55": "Upon entering a new town or city",
+  "libraryHisnulTitle56": "When stopping at a place during travel",
+  "libraryHisnulTitle57": "Dua for protection during travel at night",
+  "libraryHisnulTitle58": "Protection from being led astray",
+  "libraryHisnulTitle59": "Protection from anxiety and grief",
+  "libraryHisnulTitle60": "Dua of Yunus (as) in distress",
+  "libraryHisnulTitle61": "Dua when afflicted by calamity",
+  "libraryHisnulTitle62": "Reliance on Allah when overwhelmed",
+  "libraryHisnulTitle63": "Comprehensive dua for removing sadness",
+  "libraryHisnulTitle64": "Dua when facing a difficult matter",
+  "libraryHisnulTitle65": "Ruqyah – seeking cure from Allah",
+  "libraryHisnulTitle66": "Ruqyah using Allah's name and refuge from pain (x7)",
+  "libraryHisnulTitle67": "Visiting the sick",
+  "libraryHisnulTitle68": "Ruqyah by Jibril (as)",
+  "libraryHisnulTitle69": "Supplication for the deceased in funeral prayer",
+  "libraryHisnulTitle70": "Closing the eyes of the deceased",
+  "libraryHisnulTitle71": "Islamic greeting",
+  "libraryHisnulTitle72": "Response to the Islamic greeting",
+  "libraryHisnulTitle73": "When sneezing",
+  "libraryHisnulTitle74": "When becoming angry",
+  "libraryHisnulTitle75": "Thanking someone for a kindness",
+  "libraryHisnulTitle76": "Responding to good news",
+  "libraryHisnulTitle77": "Response to congratulations",
+  "libraryHisnulTitle78": "Protection from harmful knowledge",
+  "libraryHisnulTitle79": "Asking for beneficial knowledge and pure sustenance",
+  "libraryHisnulTitle80": "Protection from the evil eye",
+  "libraryHisnulTitle81": "Morning supplication for protection of the day",
+  "libraryHisnulTitle82": "Seeking refuge from the punishment of the grave",
+  "libraryHisnulTitle83": "Glorification with praise (x100)",
+  "libraryHisnulTitle84": "The two phrases beloved to the Most Merciful",
+  "libraryHisnulTitle85": "Tahlil – best of dhikr (x100)",
+  "libraryHisnulTitle86": "Complete glorification phrase",
+  "libraryHisnulTitle87": "Seeking forgiveness and acceptance of repentance",
+  "libraryHisnulTitle88": "Comprehensive dua for this world and the hereafter",
+  "libraryHisnulTitle89": "Istighfar – seeking forgiveness throughout the day",
+  "libraryHisnulTitle90": "Glorification in the closing of a gathering (Kaffaratul-Majlis)",
+  "libraryContentLabel1": "Morning Remembrance",
+  "libraryContentLabel2": "Evening Remembrance",
+  "libraryContentLabel3": "Seeking Protection (Morning)",
+  "libraryContentLabel4": "Seeking Refuge",
+  "libraryContentLabel5": "Protection from Evil",
+  "libraryContentLabel6": "Before Sleeping",
+  "libraryContentLabel7": "Sleeping Dua",
+  "libraryContentLabel8": "Upon Waking Up",
+  "libraryContentLabel9": "Before Eating",
+  "libraryContentLabel10": "After Eating",
+  "libraryContentLabel11": "When Forgetting Bismillah",
+  "libraryContentLabel12": "After Drinking Water",
+  "libraryContentLabel13": "Starting a Journey",
+  "libraryContentLabel14": "Returning from Travel",
+  "libraryContentLabel15": "Entering a Town or City",
+  "libraryContentLabel16": "Seeking Forgiveness (Sayyidul Istighfar)",
+  "libraryContentLabel17": "Simple Istighfar",
+  "libraryContentLabel18": "For Anxiety and Sorrow",
+  "libraryContentLabel19": "In Times of Distress",
+  "libraryContentLabel20": "For Guidance",
+  "libraryContentLabel21": "Istikhara (Seeking Guidance)",
+  "libraryContentLabel22": "Expressing Gratitude",
+  "libraryContentLabel23": "When Seeing Someone in Trial",
+  "libraryContentLabel24": "Upon Receiving Good News",
+  "libraryContentLabel25": "For Good Health",
+  "libraryContentLabel26": "For Healing",
+  "libraryContentLabel27": "Visiting the Sick",
+  "libraryContentLabel28": "Seeking Beneficial Knowledge",
+  "libraryContentLabel29": "Increase in Knowledge",
+  "libraryContentLabel30": "Before Studying",
+  "libraryContentLabel31": "Dua for Suhoor",
+  "libraryContentLabel32": "Dua for Breaking Fast (Iftar)",
+  "libraryContentLabel33": "Short Iftar Dua",
+  "libraryContentLabel34": "Before Breaking Fast",
+  "libraryContentLabel35": "Laylatul Qadr - Best Dua",
+  "libraryContentLabel36": "During Ramadan",
+  "libraryContentLabel37": "For Accepted Fasting",
+  "libraryContentLabel38": "After Taraweeh Prayer",
+  "libraryContentLabel39": "Seeking Forgiveness in Ramadan",
+  "libraryContentLabel40": "Last Ten Nights of Ramadan",
+  "libraryContentLabel41": "For Parents",
+  "libraryContentLabel42": "For Spouse and Children",
+  "libraryContentLabel43": "For Righteous Offspring",
+  "libraryContentLabel44": "Comprehensive Dua",
+  "libraryContentLabel45": "For All Good",
+  "libraryContentLabel46": "For Steadfastness",
+  "libraryContentLabel47": "Entering the Masjid",
+  "libraryContentLabel48": "Leaving the Masjid",
+  "libraryContentLabel49": "Takbir after Tasleem",
+  "libraryContentLabel50": "Istighfar (3 times)",
+  "libraryContentLabel51": "Peace and Glory",
+  "libraryContentLabel52": "Tawheed Declaration",
+  "libraryContentLabel53": "Nullifying Dua",
+  "libraryContentLabel54": "Seeking Forgiveness and Help",
+  "libraryContentLabel55": "Subhanallah (33 times)",
+  "libraryContentLabel56": "Alhamdulillah (33 times)",
+  "libraryContentLabel57": "Allahu Akbar (33 times)",
+  "libraryContentLabel58": "Completing to 100",
+  "libraryContentLabel59": "Ayatul Kursi",
+  "libraryContentLabel60": "Darood Ibrahim",
+  "libraryContentLabel61": "Simple Salawat",
+  "libraryContentLabel62": "Darood Lakhi (100,000 rewards)",
+  "libraryContentLabel63": "Durood Tunajjina (Dua of Safety)",
+  "libraryContentLabel64": "Durood Nariya (Dua of Light)",
+  "libraryContentLabel65": "Friday Special Darood",
+  "libraryContentLabel66": "Morning & Evening Darood",
+  "libraryContentLabel67": "Sahih al-Bukhari",
+  "libraryContentLabel68": "Sahih Muslim",
+  "libraryContentLabel69": "Sunan Abu Dawud",
+  "libraryContentLabel70": "Jami at-Tirmidhi",
+  "libraryContentLabel71": "Sunan an-Nasa'i",
+  "libraryContentLabel72": "Sunan Ibn Majah",
+  "libraryContentLabel73": "Bukhari",
+  "libraryContentLabel74": "Muslim",
+  "libraryContentLabel75": "Abu Dawud",
+  "libraryContentLabel76": "Tirmidhi",
+  "libraryContentLabel77": "Nasa'i",
+  "libraryContentLabel78": "Ibn Majah",
+  "libraryContentLabel79": "Da'if",
+  "libraryContentLabel80": "Ungraded",
+  "libraryContentLabel81": "Prayer",
+  "libraryContentLabel82": "Fasting",
+  "libraryContentLabel83": "Charity",
+  "libraryContentLabel84": "Hajj",
+  "libraryContentLabel85": "Character",
+  "libraryContentLabel86": "Knowledge",
+  "libraryContentLabel87": "Family",
+  "libraryContentLabel88": "Faith",
+  "libraryContentLabel89": "Jihad",
+  "libraryContentLabel90": "Business",
+  "libraryContentLabel91": "Health",
+  "libraryContentLabel92": "Marriage",
+  "libraryContentLabel93": "Supplication",
+  "libraryContentLabel94": "Manners",
+  "libraryContentLabel95": "Prophethood",
+  "libraryContentLabel96": "Follow your device setting",
+  "libraryContentLabel97": "Always use light mode",
+  "libraryContentLabel98": "Always use dark mode",
+  "libraryBookLanguageNotice": "Book language is independent of the app language. This book is available in English and Roman Urdu.",
+  "libraryHisnulTitle91": "Upon sighting the Ramadan crescent moon",
+  "libraryHisnulTitle92": "Breaking the fast at Iftar",
+  "libraryHisnulTitle93": "When someone abuses you while fasting",
+  "libraryHisnulTitle94": "Seeking Laylatul Qadr in the last 10 nights",
+  "libraryHisnulTitle95": "Eid Takbir",
+  "libraryHisnulTitle96": "Eid greeting to a fellow Muslim",
+  "libraryHisnulTitle97": "Witr Qunut — supplication in the last rak'ah",
+  "libraryHisnulTitle98": "Abundant istighfar in Ramadan",
+  "libraryHisnulTitle99": "Tasbih of Ramadan nights — abundant in Tarawih",
+  "libraryHisnulTitle100": "Supplication when hearing Fajr adhan in Ramadan",
+  "libraryHisnulTitle101": "Dua for a fasting person who eats at your table",
+  "libraryHisnulTitle102": "Dua at the completion of Ramadan",
+  "libraryAfterlife": "Afterlife",
+  "libraryHadithBookNumber": "Book {number}",
+  "@libraryHadithBookNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  }
+}

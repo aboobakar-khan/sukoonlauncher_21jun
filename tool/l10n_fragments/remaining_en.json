@@ -1,0 +1,426 @@
+{
+  "dashboardPrayerTimes": "Prayer Times",
+  "dashboardPrayerTracker": "Prayer Tracker",
+  "dashboardQadhaNamaz": "Qadha Namaz",
+  "dashboardSadaqah": "Sadaqah",
+  "dashboardZakat": "Zakat",
+  "dashboardKaffarah": "Kaffarah",
+  "dashboardFidyah": "Fidyah",
+  "dashboardLillah": "Lillah",
+  "dashboardHadithGift": "Hadith Gift",
+  "dashboardOther": "Other",
+  "dashboardCategoryAll": "All",
+  "dashboardCategoryFaith": "Faith",
+  "dashboardCategoryCharacter": "Character",
+  "dashboardCategoryWorship": "Worship",
+  "dashboardCategorySocial": "Social",
+  "dashboardCategoryWisdom": "Wisdom",
+  "dashboardCategoryParadise": "Paradise",
+  "dashboardCategoryMorning": "Morning",
+  "dashboardCategoryEvening": "Evening",
+  "dashboardCategoryProtection": "Protection",
+  "dashboardCategoryWaking": "Waking",
+  "dashboardCategorySleeping": "Sleeping",
+  "dashboardCategoryBeforeEating": "Before Eating",
+  "dashboardCategoryAfterEating": "After Eating",
+  "dashboardCategoryEnteringMosque": "Entering Mosque",
+  "dashboardCategoryLeavingMosque": "Leaving Mosque",
+  "dashboardCategoryBeforePrayer": "Before Prayer",
+  "dashboardCategoryAfterPrayer": "After Prayer",
+  "dashboardCategoryTravel": "Travel",
+  "dashboardCategoryReturning": "Returning",
+  "dashboardCategoryEnteringHome": "Entering Home",
+  "dashboardCategoryLeavingHome": "Leaving Home",
+  "dashboardCategoryEnteringBathroom": "Entering Bathroom",
+  "dashboardCategoryLeavingBathroom": "Leaving Bathroom",
+  "dashboardCategoryDistress": "Distress",
+  "dashboardCategoryAnxiety": "Anxiety",
+  "dashboardCategoryDifficulty": "Difficulty",
+  "dashboardCategoryRelief": "Relief",
+  "dashboardCategoryForgiveness": "Forgiveness",
+  "dashboardCategoryMasterIstighfar": "Sayyidul Istighfar",
+  "dashboardCategoryGuidance": "Guidance",
+  "dashboardCategoryIstikhara": "Istikhara",
+  "dashboardCategoryVisitingSick": "Visiting Sick",
+  "dashboardCategoryHealing": "Healing",
+  "dashboardCategoryGratitude": "Gratitude",
+  "dashboardCategoryBlessing": "Blessing",
+  "dashboardCategoryEvilEye": "Evil Eye",
+  "dashboardCategoryParents": "Parents",
+  "dashboardCategoryFamily": "Family",
+  "dashboardCategoryDeceased": "Deceased",
+  "dashboardCategoryPatience": "Patience",
+  "dashboardDuaQadr": "Laylat-al-Qadr",
+  "dashboardDuaIftar": "Iftar Dua",
+  "dashboardDuaSuhoor": "Suhoor Dua",
+  "dashboardDuaBothWorlds": "Best of Both Worlds",
+  "dashboardDuaRamadan": "Approaching Ramadan",
+  "dashboardDuaGuidance": "Guidance",
+  "dashboardDuaDirection": "Direction",
+  "dashboardDuaDeceased": "For the Deceased",
+  "dashboardDuaSteadfast": "Steadfast in Prayer",
+  "dashboardDuaGratitude": "Remembrance & Gratitude",
+  "dashboardDuaCrescent": "Seeing Crescent Moon",
+  "dashboardDuaAnger": "Anger while Fasting",
+  "dashboardReminderBismillah": "Begin with Bismillah",
+  "dashboardReminderHamd": "Say Alhamdulillah",
+  "dashboardReminderSubhan": "Remember SubhanAllah",
+  "dashboardReminderIstighfar": "Seek Istighfar",
+  "dashboardReminderTawhid": "La ilaha illallah",
+  "dashboardReminderTakbir": "Allah is Greatest",
+  "dashboardReminderDua": "Make Dua for goodness",
+  "dashboardReminderSalawat": "Send salawat upon the Prophet ﷺ",
+  "dashboardLessMinute": "less than a minute",
+  "dashboardNotificationsSilent": "🔕 Notifications silenced · Pure focus",
+  "dashboardAlhamdulillah": "AlHamdulillah",
+  "dashboardDeenElapsedTitle": "MashaAllah, {count} minutes!",
+  "@dashboardDeenElapsedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDeenLeaveDelay": "Leave ({count} s)",
+  "@dashboardDeenLeaveDelay": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDeenLeaveBody": "You’ve spent {count} minutes in Deen Mode — MashaAllah!\n\nMay Allah accept your efforts and grant you tranquility.\n\nAre you sure you want to leave?",
+  "@dashboardDeenLeaveBody": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDeenEarlyBefore": "You’ve only been here {duration}.",
+  "@dashboardDeenEarlyBefore": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardDeenEarlyAfter": "Stay a little longer — your soul deserves this peace.",
+  "dashboardDeenMidBefore": "You’re building a beautiful habit.",
+  "dashboardDeenMidAfter": "Continue your journey — every second counts.",
+  "dashboardSurahs114": "114 Surahs",
+  "dashboardBooks9": "9 Books",
+  "dashboardDhikrFallback": "Dhikr {count}",
+  "@dashboardDhikrFallback": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDhikrYear": "Dhikr • {year}",
+  "@dashboardDhikrYear": {
+    "placeholders": {
+      "year": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardSavedVersesCount": "{count, plural, =0{No verses saved} =1{1 verse saved} other{{count} verses saved}}",
+  "@dashboardSavedVersesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardCharityMore": "{count, plural, =1{+ 1 more entry} other{+ {count} more entries}}",
+  "@dashboardCharityMore": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardTotalCount": "{count} total",
+  "@dashboardTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@dashboardDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@dashboardMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@dashboardHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardNow": "now",
+  "dashboardInMinutes": "in {count}m",
+  "@dashboardInMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardInHoursMinutes": "in {hours}h {minutes}m",
+  "@dashboardInHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardInHours": "in {count}h",
+  "@dashboardInHours": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardLastUpdated": "Last updated: {time}",
+  "@dashboardLastUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardSurahsDownloaded": "{count}/114 surahs",
+  "@dashboardSurahsDownloaded": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardLockQadhaTitle": "Lock {count} Qadha Prayers?",
+  "@dashboardLockQadhaTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardQadhaSummary": "Fajr: {fajr} · Dhuhr: {dhuhr} · Asr: {asr}\nMaghrib: {maghrib} · Isha: {isha}",
+  "@dashboardQadhaSummary": {
+    "placeholders": {
+      "fajr": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "dhuhr": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "asr": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "maghrib": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "isha": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardQadhaRemainingOf": "{remaining} remaining of {total}",
+  "@dashboardQadhaRemainingOf": {
+    "placeholders": {
+      "remaining": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardQadhaPrayedCount": "{count} prayed",
+  "@dashboardQadhaPrayedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardRamadanNight": "Night {night} of 30",
+  "@dashboardRamadanNight": {
+    "placeholders": {
+      "night": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardPercentComplete": "{percent}% complete",
+  "@dashboardPercentComplete": {
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardNightsLeft": "{count, plural, =0{No nights left} =1{1 night left} other{{count} nights left}}",
+  "@dashboardNightsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardHideWeek": "Hide Week {week} History",
+  "@dashboardHideWeek": {
+    "placeholders": {
+      "week": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardSeeWeek": "See Week {week} History",
+  "@dashboardSeeWeek": {
+    "placeholders": {
+      "week": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardNextOddNight": "Next odd: Night {night}",
+  "@dashboardNextOddNight": {
+    "placeholders": {
+      "night": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardWeekShort": "Wk {week}",
+  "@dashboardWeekShort": {
+    "placeholders": {
+      "week": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardWeekNights": "Week {week}  ·  Nights {start}–{end}",
+  "@dashboardWeekNights": {
+    "placeholders": {
+      "week": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "start": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "end": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardNightShort": "N{night}",
+  "@dashboardNightShort": {
+    "placeholders": {
+      "night": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDayStreak": "{count, plural, =1{1 day streak!} other{{count} day streak!}}",
+  "@dashboardDayStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardBarakahScore": "Barakah {score}%",
+  "@dashboardBarakahScore": {
+    "placeholders": {
+      "score": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardWeeklyShare": "📿 My Weekly Barakah Report\n\n✨ Spiritual Score: {score}/100\n🏆 Level: {level}\n\n📊 This Week:\n• {dhikr} dhikr completed\n• {worshipTime} of Islamic time\n• {savedTime} saved from distractions\n• {streak} day streak 🔥\n\nMay Allah bless our efforts. 🤲\n\n#Barakah #IslamicProductivity #SukoonLauncher",
+  "@dashboardWeeklyShare": {
+    "placeholders": {
+      "score": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "level": {
+        "type": "String"
+      },
+      "dhikr": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "worshipTime": {
+        "type": "String"
+      },
+      "savedTime": {
+        "type": "String"
+      },
+      "streak": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  }
+}

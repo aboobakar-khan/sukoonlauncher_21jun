@@ -1,0 +1,3429 @@
+{
+  "@@locale": "en",
+  "appTitle": "Sukoon Launcher",
+  "@appTitle": {
+    "description": "Application display name"
+  },
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonDelete": "Delete",
+  "commonRemove": "Remove",
+  "commonReset": "Reset",
+  "commonDone": "Done",
+  "commonTotal": "Total",
+  "commonOk": "OK",
+  "commonRetry": "Retry",
+  "commonEnable": "Enable",
+  "commonGrantAccess": "Grant Access",
+  "commonLater": "Later",
+  "commonSetNow": "Set Now",
+  "commonClose": "Close",
+  "commonSearch": "Search",
+  "commonSearchApps": "Search apps…",
+  "commonClearAll": "Clear all",
+  "commonContinue": "Continue",
+  "commonEdit": "Edit",
+  "commonCreate": "Create",
+  "commonAdd": "Add",
+  "commonSkip": "Skip",
+  "commonConfirm": "Confirm",
+  "commonLoading": "Loading…",
+  "commonError": "Error",
+  "commonOff": "Off",
+  "commonOn": "On",
+  "commonActive": "Active",
+  "commonAll": "All",
+  "commonNone": "None",
+  "commonToday": "Today",
+  "commonTomorrow": "Tomorrow",
+  "commonYesterday": "Yesterday",
+  "commonMinutesShort": "{count}m",
+  "@commonMinutesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonMinutesLong": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@commonMinutesLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonHoursMinutes": "{hours}h {minutes}m",
+  "@commonHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "languageSettingTitle": "Language",
+  "languageSettingSubtitle": "Choose app language",
+  "languageSystemDefault": "System default",
+  "languageSystemDefaultDesc": "Follow your device language",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "settingsTitle": "Settings",
+  "settingsSubtitle": "Customize your experience",
+  "settingsSectionAppearance": "APPEARANCE",
+  "settingsSectionGestures": "GESTURES",
+  "settingsSectionWidgets": "WIDGETS",
+  "settingsSectionDigitalWellbeing": "DIGITAL WELLBEING",
+  "settingsSectionSystem": "SYSTEM",
+  "settingsSectionSupport": "SUPPORT",
+  "settingsSectionData": "DATA",
+  "settingsSectionHadithOffline": "HADITH OFFLINE",
+  "settingsSectionAbout": "ABOUT",
+  "settingsThemeColor": "Theme Color",
+  "settingsWallpaper": "Wallpaper",
+  "settingsFontStyle": "Font Style",
+  "settingsFontSize": "Font Size",
+  "settingsClockStyle": "Clock Style",
+  "settingsTimeFormat": "Time Format",
+  "settingsPageIndicator": "Page Indicator",
+  "settingsPageIndicatorOn": "Dots visible on all pages",
+  "settingsPageIndicatorOff": "Hidden",
+  "settingsStatusBar": "Status Bar",
+  "settingsStatusBarOn": "Visible on home screen",
+  "settingsStatusBarOff": "Hidden for minimalism",
+  "settingsSwipeDown": "Swipe Down",
+  "settingsSwipeUp": "Swipe Up",
+  "settingsDoubleTap": "Double Tap",
+  "settingsDoubleTapChooseHint": "Choose what happens when you double-tap on the home screen",
+  "settingsAutoOpenKeyboard": "Auto-Open Keyboard",
+  "settingsAutoOpenKeyboardOn": "Opens when App List appears",
+  "settingsAutoOpenKeyboardOff": "Tap search bar to type",
+  "settingsHiddenApps": "Hidden apps",
+  "settingsHiddenAppsSubtitle": "Choose which apps to show again",
+  "settingsNoHiddenApps": "No hidden apps",
+  "settingsUnhide": "Unhide",
+  "settingsManageFavorites": "Manage Favorites",
+  "settingsManageFavoritesSubtitle": "Choose up to 7 favorite apps",
+  "settingsInAppTimeReminder": "In-app time reminder",
+  "settingsInAppTimeReminderSubtitle": "Set in-app time reminders for apps",
+  "settingsNotifications": "Notifications",
+  "settingsNotificationsSubtitle": "Filter & view app notifications",
+  "settingsChangeDefaultLauncher": "Change Default Launcher",
+  "settingsChangeDefaultLauncherSubtitle": "Set as default home app",
+  "settingsLauncherSettingsError": "Could not open launcher settings: {error}",
+  "@settingsLauncherSettingsError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppFolders": "App Folders",
+  "settingsAppFoldersSubtitle": "Manage folder categorization",
+  "settingsWhatsAppCommunity": "WhatsApp Community",
+  "settingsWhatsAppCommunitySubtitle": "Join our WhatsApp Community",
+  "settingsWhatsAppNotInstalled": "Could not open WhatsApp. Please install WhatsApp first.",
+  "settingsErrorWithDetails": "Error: {error}",
+  "@settingsErrorWithDetails": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsExportAllData": "Export All Data",
+  "settingsExportAllDataSubtitle": "Save backup file to Downloads folder",
+  "settingsImportData": "Import Data",
+  "settingsImportDataSubtitle": "Restore from a backup file",
+  "settingsPreparingExport": "Preparing Export...",
+  "settingsExportDataTitle": "Export Data",
+  "settingsYourDataToExport": "Your data to export:",
+  "settingsNoDataFoundYet": "No data found yet.",
+  "settingsExportFooterNote": "All settings, preferences, and history will be included.",
+  "settingsSavingBackup": "Saving backup to Downloads...",
+  "settingsSavedToDownloads": "Saved to Downloads folder",
+  "settingsSavedToAppStorage": "Saved to app storage",
+  "settingsExportFailed": "Export failed. Please try again.",
+  "settingsSaveToDownloads": "Save to Downloads",
+  "settingsImportConfirmBody": "This will replace ALL current data with the backup.\n\nYour existing data will be overwritten.\n\nThe app will need to be restarted after import.",
+  "settingsChooseFile": "Choose File",
+  "settingsImportingData": "Importing data...",
+  "settingsImportFailed": "Import Failed",
+  "settingsImportComplete": "Import Complete",
+  "settingsImportRefreshed": "{summary}\n\nAll data has been refreshed.",
+  "@settingsImportRefreshed": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDownloadBooks": "Download Books",
+  "settingsDownloadBooksSubtitle": "Save complete collections for offline use",
+  "settingsClearOfflineHadiths": "Clear Offline Hadiths",
+  "settingsSavedOfflineCount": "{count} saved offline",
+  "@settingsSavedOfflineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsOfflineHadithTitle": "Offline Hadith",
+  "settingsDownloading": "Downloading...",
+  "settingsSelectCollectionOffline": "Select a collection to download for offline reading.",
+  "settingsHadithsCount": "{count} hadiths",
+  "@settingsHadithsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRunInBackground": "Run in Background",
+  "settingsClearCacheTitle": "Clear Cache?",
+  "settingsClearCacheBody": "This will delete all offline hadith data from your device storage.",
+  "settingsOfflineHadithsCleared": "Offline hadiths cleared",
+  "settingsVersion": "Version",
+  "settingsAppPermissions": "App Permissions",
+  "settingsAppPermissionsSubtitle": "See why each permission is used",
+  "settingsPrivacyPolicy": "Privacy Policy",
+  "settingsPrivacyPolicySubtitle": "How we handle your data",
+  "settingsCreditsLicenses": "Credits & Licenses",
+  "settingsCreditsLicensesSubtitle": "Qur'an sources and attributions",
+  "settingsOpenSourceLicenses": "Open-Source Licenses",
+  "settingsOpenSourceLicensesSubtitle": "Third-party package licenses",
+  "settingsLegalese": "© 2026 Sukoon Launcher. All rights reserved.",
+  "settingsAboutBody": "Sukoon Launcher - AI focus & Minimalist\nCreated by Sukoon Foundation.\n\nThank you for choosing simplicity.",
+  "settingsRateSukoon": "Rate Sukoon",
+  "settingsRateSukoonSubtitle": "Your review helps other Muslims find us",
+  "settingsSupportSukoon": "Support Sukoon",
+  "settingsSupportSukoonSubtitle": "All features free — donate as sadaqah jariyah",
+  "settingsChooseAppTitle": "Choose App",
+  "settingsChooseAppDoubleTapSubtitle": "Select which app to open on double-tap",
+  "settingsChooseAppSwipeSubtitle": "Select which app to open on swipe",
+  "themeSectionBrand": "BRAND",
+  "themeSectionNeutral": "NEUTRAL",
+  "themeSectionWarm": "WARM",
+  "themeSectionCool": "COOL",
+  "themeSectionNature": "NATURE",
+  "themeColorsCount": "{count} beautiful colors",
+  "@themeColorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "themeNameSukoon": "Sukoon",
+  "themeNameWhite": "White",
+  "themeNameBlue": "Blue",
+  "themeNamePurple": "Purple",
+  "themeNameGreen": "Green",
+  "themeNameOrange": "Orange",
+  "themeNamePink": "Pink",
+  "themeNameCyan": "Cyan",
+  "themeNameAmber": "Amber",
+  "themeNameRose": "Rose",
+  "themeNameLavender": "Lavender",
+  "themeNameTeal": "Teal",
+  "themeNameCoral": "Coral",
+  "themeNameSkyBlue": "Sky Blue",
+  "themeNameEmerald": "Emerald",
+  "themeNameCrimson": "Crimson",
+  "themeNameMint": "Mint",
+  "themeNameIndigo": "Indigo",
+  "themeNamePeach": "Peach",
+  "themeNameSlate": "Slate",
+  "themeNameGold": "Gold",
+  "themeNameLilac": "Lilac",
+  "themeNameAqua": "Aqua",
+  "themeNameWarmRed": "Warm Red",
+  "themeNameSage": "Sage",
+  "wallpaperHeader": "WALLPAPER",
+  "wallpaperSectionDarkMinimal": "DARK & MINIMAL",
+  "wallpaperSectionColorGradients": "COLOR GRADIENTS",
+  "wallpaperSectionIslamicPro": "ISLAMIC  ·  PRO",
+  "wallpaperSectionCustom": "CUSTOM",
+  "wallpaperPickFailed": "Failed to pick image: {error}",
+  "@wallpaperPickFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "wallpaperNameBlack": "Pure Black",
+  "wallpaperNameDarkGradient": "Dark Gradient",
+  "wallpaperNameDesertGradient": "Desert Gradient",
+  "wallpaperNameBlueGradient": "Blue Gradient",
+  "wallpaperNamePurpleGradient": "Purple Gradient",
+  "wallpaperNameRedGradient": "Red Gradient",
+  "wallpaperNameGreenGradient": "Green Gradient",
+  "wallpaperNameCustomImage": "Custom Image",
+  "wallpaperNameIslamicNamazMat": "Namaz Mat",
+  "wallpaperNameIslamicInshallah": "Inshallah",
+  "wallpaperNameIslamicFlag": "Islamic Flag",
+  "wallpaperNameIslamicQuranDark": "Quran Dark",
+  "wallpaperNameYearDots": "Year Dots",
+  "wallpaperNameLeafGreenGradient": "Leaf Green",
+  "wallpaperNameBeigeGradient": "Warm Beige",
+  "wallpaperNameRoseGoldGradient": "Rose Gold",
+  "wallpaperNameLavenderGradient": "Lavender Mist",
+  "wallpaperNameOceanTealGradient": "Ocean Teal",
+  "wallpaperNameSunsetPeachGradient": "Sunset Peach",
+  "wallpaperNameMintGradient": "Cool Mint",
+  "wallpaperNameDustyRoseGradient": "Dusty Rose",
+  "wallpaperDescBlack": "Pure black wallpaper",
+  "wallpaperDescDarkGradient": "Dark animated gradient",
+  "wallpaperDescDesertGradient": "🌙 Desert gradient",
+  "wallpaperDescBlueGradient": "Blue animated gradient",
+  "wallpaperDescPurpleGradient": "Purple animated gradient",
+  "wallpaperDescRedGradient": "Red animated gradient",
+  "wallpaperDescGreenGradient": "Green animated gradient",
+  "wallpaperDescCustomImage": "Pick image from gallery",
+  "wallpaperDescIslamicNamazMat": "🕌 Premium · Namaz Mat",
+  "wallpaperDescIslamicInshallah": "🤲 Premium · Inshallah",
+  "wallpaperDescIslamicFlag": "☪ Premium · Islamic Flag",
+  "wallpaperDescIslamicQuranDark": "📖 Premium · Quran Dark",
+  "wallpaperDescYearDots": "365-dot year progress grid",
+  "wallpaperDescLeafGreenGradient": "🌿 Fresh leaf green",
+  "wallpaperDescBeigeGradient": "🏜️ Warm beige sand",
+  "wallpaperDescRoseGoldGradient": "✨ Rose gold shimmer",
+  "wallpaperDescLavenderGradient": "💜 Soft lavender mist",
+  "wallpaperDescOceanTealGradient": "🌊 Ocean teal breeze",
+  "wallpaperDescSunsetPeachGradient": "🌅 Sunset peach glow",
+  "wallpaperDescMintGradient": "🍃 Cool mint fresh",
+  "wallpaperDescDustyRoseGradient": "🌸 Dusty rose bloom",
+  "fontStyleChooseTypography": "Choose your typography",
+  "fontSystemDefaultName": "System Default",
+  "fontCategorySansSerif": "Sans-Serif",
+  "fontCategorySerif": "Serif",
+  "fontCategoryDisplay": "Display Pairs",
+  "fontPreviewHeading": "Heading Preview",
+  "fontPreviewBody": "The quick brown fox jumps over the lazy dog",
+  "fontSystemLabel": "System",
+  "fontSizeSmall": "Small",
+  "fontSizeNormal": "Normal (Default)",
+  "fontSizeMedium": "Medium",
+  "fontSizeLarge": "Large",
+  "clockStyleHeader": "CLOCK STYLE",
+  "badgePro": "PRO",
+  "clockStyleDigitalName": "Digital",
+  "clockStyleAnalogName": "Analog",
+  "clockStyleMinimalistName": "Minimalist",
+  "clockStyleBoldName": "Bold",
+  "clockStyleCompactName": "Compact",
+  "clockStyleModernName": "Modern",
+  "clockStyleRetroName": "Retro",
+  "clockStyleElegantName": "Elegant",
+  "clockStyleBinaryName": "Binary",
+  "clockStyleProgressName": "Progress",
+  "clockStyleVerticalName": "Vertical",
+  "clockStyleWordName": "Word",
+  "clockStyleDotMatrixName": "Dot Matrix",
+  "clockStyleZenName": "Zen",
+  "clockStyleTypewriterName": "Typewriter",
+  "clockStyleArcName": "Arc",
+  "clockStyleDigitalDesc": "Classic digital clock",
+  "clockStyleAnalogDesc": "Traditional analog clock",
+  "clockStyleMinimalistDesc": "Simple and clean",
+  "clockStyleBoldDesc": "Large and prominent",
+  "clockStyleCompactDesc": "Space-saving layout",
+  "clockStyleModernDesc": "Sleek contemporary style",
+  "clockStyleRetroDesc": "Vintage flip-clock style",
+  "clockStyleElegantDesc": "Refined and sophisticated",
+  "clockStyleBinaryDesc": "Geek mode - binary time",
+  "clockStyleProgressDesc": "Circular arc fills with time",
+  "clockStyleVerticalDesc": "Stacked digits, editorial feel",
+  "clockStyleWordDesc": "Time spoken in words",
+  "clockStyleDotMatrixDesc": "LED dot-grid display",
+  "clockStyleZenDesc": "Breathing minimal presence",
+  "clockStyleTypewriterDesc": "Monospaced typed-out look",
+  "clockStyleArcDesc": "Time curved along an arc",
+  "timeFormat12Hour": "12-Hour (AM/PM)",
+  "timeFormat24Hour": "24-Hour",
+  "timeFormat12HourDesc": "Standard time (11:59 PM)",
+  "timeFormat24HourDesc": "Military time (23:59)",
+  "swipeActionNotificationsLabel": "Notification Panel",
+  "swipeActionNotificationsDesc": "Pull down system notifications",
+  "swipeActionQuickAccessLabel": "Quick Access",
+  "swipeActionQuickAccessDesc": "Samsung-style search & app grid",
+  "swipeActionOpenAppLabel": "Open App",
+  "swipeActionOpenAppDesc": "Launch a specific app",
+  "swipeActionNoneLabel": "Do Nothing",
+  "swipeActionNoneDesc": "Disable this gesture",
+  "swipeChooseActionSubtitle": "Choose what happens on {direction} on the home screen",
+  "@swipeChooseActionSubtitle": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "doubleTapLockScreenLabel": "Lock Screen",
+  "doubleTapLockScreenDesc": "Turn off the display instantly",
+  "doubleTapFlashlightLabel": "Flashlight",
+  "doubleTapFlashlightDesc": "Toggle the camera flashlight",
+  "doubleTapOpenCameraLabel": "Open Camera",
+  "doubleTapOpenCameraDesc": "Quick launch the camera",
+  "doubleTapOpenAppLabel": "Open App",
+  "doubleTapOpenAppDesc": "Launch a specific app",
+  "doubleTapNotificationsLabel": "Notifications",
+  "doubleTapNotificationsDesc": "Pull down the notification shade",
+  "doubleTapQuickAccessLabel": "Quick Access",
+  "doubleTapQuickAccessDesc": "Samsung-style search & app grid",
+  "doubleTapNoneLabel": "Do Nothing",
+  "doubleTapNoneDesc": "Disable double-tap action",
+  "favoritesSelectTitle": "Select Favorites",
+  "favoritesSelectedCount": "{count} / 10 selected",
+  "@favoritesSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoritesMaxReached": "Max 10 apps reached — remove one first",
+  "foldersEnableTitle": "Enable Folder Categorization",
+  "foldersEnableDesc": "Group your apps into smart categories at the top of the app list.",
+  "foldersAutoCategorizeNote": "Categories are automatically assigned, but you can create custom folders and manually move apps into them.",
+  "foldersYourFoldersHeader": "YOUR FOLDERS",
+  "foldersNewButton": "New",
+  "foldersDefaultCategory": "Default Category",
+  "foldersNewFolderTitle": "New Folder",
+  "foldersNameHint": "Folder name...",
+  "foldersCurrentlyIn": "Currently in: {folder}",
+  "@foldersCurrentlyIn": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "folderIslamic": "Islamic",
+  "folderSocial": "Social",
+  "folderMedia": "Media",
+  "folderAi": "AI",
+  "folderProductivity": "Productivity",
+  "folderFinance": "Finance",
+  "folderShopping": "Shopping",
+  "folderHealth": "Health",
+  "folderGaming": "Gaming",
+  "folderTools": "Tools",
+  "launcherDefaultTitle": "Set as Default",
+  "launcherDefaultBody": "Sukoon Launcher works best as your default home app. Set it now for the full experience.",
+  "islamicGreetingFajr": "Fajr — the hour of the devoted",
+  "islamicGreetingMorning": "Begin your day with His name",
+  "islamicGreetingDhuhr": "Dhuhr — pause & pray",
+  "islamicGreetingAfternoon": "Afternoon — stay connected",
+  "islamicGreetingAsr": "Asr — the middle prayer",
+  "islamicGreetingMaghrib": "Maghrib — sunset, gratitude",
+  "islamicGreetingIsha": "Isha — close with prayer",
+  "islamicGreetingNight": "Night — the hour of sincere dua",
+  "islamicHubLibraryThemeTooltip": "Library theme",
+  "islamicHubSectionLibrary": "LIBRARY",
+  "islamicHubQuranTitle": "Quran",
+  "islamicHubQuranSubtitle": "Read · Listen · Reflect · Tafseer",
+  "islamicHubDuaTitle": "Dua",
+  "islamicHubDuaSubtitle": "Adhkar",
+  "islamicHubDuaScreenTitle": "Dua & Adhkar",
+  "islamicHubHadithTitle": "Hadith",
+  "islamicHubHadithSubtitle": "Collections",
+  "islamicHubSeerahTitle": "Seerah",
+  "islamicHubSeerahSubtitle": "Sealed Nectar",
+  "islamicThemeModalTitle": "Library Theme",
+  "islamicThemeModalSubtitle": "Customize colors and reading mode for the Islamic Library",
+  "themeModeLight": "Light",
+  "themeModeDark": "Dark",
+  "wisdomHeader": "TODAY'S WISDOM",
+  "wisdomReload": "Reload today's wisdom",
+  "wisdomRelatedAyah": "Related Ayah",
+  "wisdomLesson": "Lesson",
+  "wisdomContext": "Context",
+  "wisdomDeedReward": "Deed & Reward",
+  "wisdomAbout": "About",
+  "wisdomAllahKnowsBest": "Allah knows best",
+  "homeClockNotFound": "Clock app not found. Long-press to change style.",
+  "homeLockScreenTitle": "Enable Lock Screen",
+  "homeLockScreenBody": "To lock the screen with a double-tap, Sukoon needs Device Admin permission.\n\nTap \"Enable\" and select Sukoon in the list.",
+  "homeCannotOpenApp": "Cannot open app: {error}",
+  "@homeCannotOpenApp": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeChoosePhoneApp": "Choose Phone App",
+  "homeChooseCameraApp": "Choose Camera App",
+  "homeTapToInstallUpdate": "Tap to install update",
+  "homeUpdateAvailable": "Update available",
+  "homeAddFavoriteApps": "Add your favorite apps",
+  "appListRenameTitle": "Rename App",
+  "appListOriginalName": "Original name: {name}",
+  "@appListOriginalName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appListOriginalShort": "Original: {name}",
+  "@appListOriginalShort": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appListEnterNewName": "Enter new name",
+  "appListRenameApp": "Rename app",
+  "appListRemoveFromFavorites": "Remove from Favorites",
+  "appListAddToFavorites": "Add to Favorites",
+  "appListMax7Apps": "Max 7 apps",
+  "appListMax7Reached": "Max 7 favorites reached",
+  "appListHideApp": "Hide app",
+  "appListHideAppSubtitle": "Remove from app list",
+  "appListHiddenToast": "{name} hidden — unhide in Settings",
+  "@appListHiddenToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appListMoveToFolder": "Move to folder",
+  "appListUncategorized": "Uncategorized",
+  "appListUninstallApp": "Uninstall app",
+  "appListFooterCommunity": "Community",
+  "appListFooterDonate": "Donate",
+  "appListFooterRate": "Rate",
+  "appListLoadingApps": "Loading apps...",
+  "appListNoAppsFound": "No apps found",
+  "appListRecentlyInstalled": "Recently installed",
+  "appListRenameFolder": "Rename folder",
+  "appListDeleteFolder": "Delete folder",
+  "appListDeleteFolderSubtitle": "Apps revert to auto-category",
+  "appListRenameFolderTitle": "Rename Folder",
+  "appListFolderNameHint": "Folder name",
+  "appListMoveAppTo": "Move \"{name}\" to…",
+  "@appListMoveAppTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appListAutoNoOverride": "Auto (no override)",
+  "appListNewFolderExampleHint": "e.g. Work, Studies, Fun…",
+  "searchOnTitle": "Search on",
+  "searchOnWeb": "Web",
+  "searchOnContacts": "Contacts",
+  "searchOnMap": "Map",
+  "searchOnCall": "Call",
+  "quickSearchNoRecentApps": "No recent apps",
+  "quickSearchTheWeb": "Search the web",
+  "quickSearchPlayStore": "Search Play Store",
+  "quickSearchAsk": "Ask",
+  "clockBinaryHeader": "BINARY TIME",
+  "warmupBrand": "Sukoon",
+  "warmupMsg1": "Personalising your experience…",
+  "warmupMsg2": "Loading your apps…",
+  "warmupMsg3": "Setting up prayer times…",
+  "warmupMsg4": "Preparing your space…",
+  "warmupMsg5": "Almost there…",
+  "onboardingNext": "Next",
+  "onboardingGetStarted": "Get Started",
+  "onboardingAssalamuAlaikum": "Assalamu Alaikum",
+  "onboardingWelcomeSubtitle": "Welcome to Sukoon",
+  "onboardingWelcomeTagline": "Your phone should serve\nyour soul, not steal it.",
+  "onboardingTrustPrivate": "Private",
+  "onboardingTrustAdFree": "Ad-free",
+  "onboardingTrustFree": "Free",
+  "onboardingProblemBadge": "Average: 96 phone unlocks a day",
+  "onboardingProblemHeadline": "What if your home screen\nbrought you closer to Allah\ninstead of further away?",
+  "onboardingProblemBody": "Sukoon replaces the chaos with calm.\nBuilt around prayer, purpose and presence.",
+  "onboardingContrastBefore1": "Endless notifications",
+  "onboardingContrastAfter1": "Filtered calm",
+  "onboardingContrastBefore2": "App clutter",
+  "onboardingContrastAfter2": "Quick search",
+  "onboardingContrastBefore3": "Mindless scrolling",
+  "onboardingContrastAfter3": "Intentional use",
+  "onboardingFeaturesOverline": "BUILT FOR YOUR DEEN",
+  "onboardingFeaturesHeadline": "Everything you need.\nNothing you don't.",
+  "onboardingFeaturePrayerTitle": "Prayer & Ramadan",
+  "onboardingFeaturePrayerDesc": "GPS adhan alarms for all 5 prayers. Suhoor & Iftar countdowns, Islamic calendar.",
+  "onboardingFeatureLibraryTitle": "Quran, Hadith & Dhikr",
+  "onboardingFeatureLibraryDesc": "Full Quran with tafseer, 9 hadith collections, dhikr counter with streak tracking.",
+  "onboardingFeatureWellnessTitle": "Digital Wellness",
+  "onboardingFeatureWellnessDesc": "Kahf Mode, Pomodoro timer, app time limits, app timer tracking.",
+  "onboardingFeatureCustomTitle": "Fully Customisable",
+  "onboardingFeatureCustomDesc": "6 clock styles, wallpapers, themes, charity log, and more.",
+  "onboardingPrayerHeadline": "Never Miss a Prayer",
+  "onboardingPrayerBody": "Sukoon calculates accurate salah times\nfor your exact city — automatically.",
+  "onboardingPrayerItem1Title": "Adhan Alarms",
+  "onboardingPrayerItem1Sub": "Individual on/off for each of the 5 prayers",
+  "onboardingPrayerItem2Title": "Ramadan Mode",
+  "onboardingPrayerItem2Sub": "Suhoor & Iftar countdowns on your home screen",
+  "onboardingPrayerItem3Title": "Islamic Calendar",
+  "onboardingPrayerItem3Sub": "Hijri date always visible. Key dates highlighted.",
+  "onboardingPrayerItem4Title": "Prayer History",
+  "onboardingPrayerItem4Sub": "Track your consistency with weekly reports",
+  "onboardingFocusHeadline": "Focus on What Matters",
+  "onboardingFocusBody": "Sukoon gives you the tools to cut\ndistractions and protect your time.",
+  "onboardingFocusItem1Title": "Pomodoro Timer",
+  "onboardingFocusItem1Sub": "Work sessions with built-in breaks. Stay deep.",
+  "onboardingFocusItem2Title": "App Blocker",
+  "onboardingFocusItem2Sub": "Block social media during salah or study time",
+  "onboardingFocusItem3Title": "App Timer Tracking",
+  "onboardingFocusItem3Sub": "See exactly where your hours go each day",
+  "onboardingFocusItem4Title": "Kahf Mode",
+  "onboardingFocusItem4Sub": "One tap to silence everything — total presence",
+  "onboardingPersonaliseHeadline": "Make It Yours",
+  "onboardingPersonaliseBody": "A launcher that adapts to your taste,\nnot the other way around.",
+  "onboardingPersonaliseItem1Title": "6 Clock Styles",
+  "onboardingPersonaliseItem1Sub": "From minimalist digits to elegant Arabic numerals",
+  "onboardingPersonaliseItem2Title": "Wallpapers & Themes",
+  "onboardingPersonaliseItem2Sub": "Curated Islamic wallpapers and themes",
+  "onboardingPersonaliseItem3Title": "Charity Log",
+  "onboardingPersonaliseItem3Sub": "Track your Sadaqah. Set daily giving goals.",
+  "onboardingPersonaliseItem4Title": "Favourite Apps",
+  "onboardingPersonaliseItem4Sub": "Pin up to 7 apps on your home screen — instant access",
+  "onboardingActivateHeadline": "One Last Step",
+  "onboardingActivateBody": "Set Sukoon as your default launcher\nso it becomes your home screen.",
+  "onboardingActivateStep1": "Tap \"Set as Default Launcher\"",
+  "onboardingActivateStep2": "Select Sukoon from the list",
+  "onboardingActivateStep3": "Choose \"Always\"",
+  "onboardingActivateButton": "Set as Default Launcher",
+  "onboardingActivateFootnote": "You can change this anytime in Android Settings.",
+  "permissionsSubtitle": "Transparency · You are in control",
+  "permissionsEssentialHeader": "ESSENTIAL",
+  "permissionsOptionalHeader": "OPTIONAL",
+  "permissionsOptionalBadge": "Enhances features",
+  "permissionsAllGrantedTitle": "All essential permissions granted",
+  "permissionsMissingTitle": "{count, plural, =1{1 essential permission missing} other{{count} essential permissions missing}}",
+  "@permissionsMissingTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "permissionsAllGrantedSub": "Sukoon is working at full capability.",
+  "permissionsMissingSub": "Some features like prayer alarms may not work.",
+  "permissionsStatusTapToCheck": "Tap to check",
+  "permissionsStatusOn": "ON",
+  "permissionsStatusBlocked": "Blocked",
+  "permissionsStatusOff": "OFF",
+  "permissionsBadgeEssential": "🔴 Essential",
+  "permissionsBadgeOptional": "🟡 Optional",
+  "permissionsTurnOffSettings": "Turn Off  (opens Android Settings)",
+  "permissionsTurnOnSettings": "Turn On  (opens Android Settings)",
+  "permissionsTurnOn": "Turn On",
+  "permissionsBatteryNoteTitle": "About battery & background use",
+  "permissionsBatteryNoteBody": "Sukoon does not run constant background sync, track your location continuously, or upload any data. The background service only wakes at scheduled alarm times.\n\nBasic system permissions (VIBRATE, INTERNET, BOOT) are auto-granted by Android and have zero user impact — they are not shown here.",
+  "permLocationName": "Location",
+  "permLocationSub": "GPS · Prayer Times",
+  "permLocationPurpose": "Auto-detects your city to calculate accurate Fajr, Dhuhr, Asr, Maghrib and Isha times. Without it you must enter your city manually every time.",
+  "permLocationFeature": "🕌 Prayer Times",
+  "permNotificationName": "Notifications",
+  "permNotificationSub": "Alerts · Prayer Reminders",
+  "permNotificationPurpose": "Delivers Adhan reminders at exact prayer times, app-blocker warnings, and Zen Mode alerts. Disabling this silences all Sukoon notifications.",
+  "permNotificationFeature": "🔔 Prayer Alarms & Alerts",
+  "permExactAlarmName": "Exact Alarms",
+  "permExactAlarmSub": "Precise scheduling",
+  "permExactAlarmPurpose": "Fires prayer alarms at the exact second of Adhan, even in low-power mode. Without this, alarms may be delayed by several minutes.",
+  "permExactAlarmFeature": "⏰ Prayer Alarms",
+  "permOverlayName": "Draw Over Other Apps",
+  "permOverlaySub": "Overlay · Zen / App Blocker",
+  "permOverlayPurpose": "Shows Zen Lock Screen and App Blocker focus overlay on top of other apps. Only visible when you manually activate Zen Mode or a block rule triggers.",
+  "permOverlayFeature": "🔒 Zen Mode / App Blocker",
+  "permOverlayConcern": "⚡ No battery impact — only active when Zen Mode is on.",
+  "permUsageName": "Usage Access",
+  "permUsageSub": "App Timer · App Stats",
+  "permUsagePurpose": "Reads how long you spend in each app to show daily screen-time stats and enforce app-blocking time limits. Data stays on-device — never uploaded.",
+  "permUsageFeature": "📊 App Timer Analytics",
+  "permUsageConcern": "⚡ Minimal battery use — only reads counters Android already tracks.",
+  "permDndName": "Do Not Disturb",
+  "permDndSub": "Silence during Zen Mode",
+  "permDndPurpose": "Mutes all sounds and notifications while a Zen focus session is active. Has zero effect outside of Zen Mode.",
+  "permDndFeature": "🔕 Zen Mode DND",
+  "permBatteryName": "Ignore Battery Optimisation",
+  "permBatterySub": "Background service reliability",
+  "permBatteryPurpose": "Prevents Android from killing Sukoon's background service so prayer alarms and screen-time tracking stay reliable all day — especially on Samsung/Xiaomi where aggressive battery management can miss alarms.",
+  "permBatteryFeature": "🔋 Reliable Alarms",
+  "permBatteryConcern": "💡 Sukoon has no background sync or location polling. The service only wakes at scheduled alarm times — real-world battery impact is negligible.",
+  "permAudioName": "Audio Files",
+  "permAudioSub": "Custom Adhan ringtone",
+  "permAudioPurpose": "Lets you pick an audio file from storage as your prayer-time Adhan sound. Only accessed when you tap \"Choose Audio\" in prayer settings.",
+  "permAudioFeature": "🔊 Custom Adhan Sound",
+  "commonGoBack": "Go Back",
+  "commonAllDays": "Every day",
+  "commonWeekdays": "Weekdays",
+  "commonWeekends": "Weekends",
+  "commonHoursShort": "{count}h",
+  "@commonHoursShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonHoursMinutesSpace": "{hours}h {minutes}min",
+  "@commonHoursMinutesSpace": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "commonMinutesWord": "{count}min",
+  "@commonMinutesWord": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonMinutesSpaced": "{count} min",
+  "@commonMinutesSpaced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonHoursMinutesCompact": "{hours}h{minutes}",
+  "@commonHoursMinutesCompact": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "weekdayMonShort": "Mon",
+  "weekdayTueShort": "Tue",
+  "weekdayWedShort": "Wed",
+  "weekdayThuShort": "Thu",
+  "weekdayFriShort": "Fri",
+  "weekdaySatShort": "Sat",
+  "weekdaySunShort": "Sun",
+  "weekdayMonNarrow": "M",
+  "weekdayTueNarrow": "T",
+  "weekdayWedNarrow": "W",
+  "weekdayThuNarrow": "T",
+  "weekdayFriNarrow": "F",
+  "weekdaySatNarrow": "S",
+  "weekdaySunNarrow": "S",
+  "blockerBadge": "BLOCKED",
+  "blockerMotivation1": "This urge will pass.\nYour discipline won't.",
+  "blockerMotivation2": "Every second of resistance\nrewires your brain.",
+  "blockerMotivation3": "You chose to block this.\nTrust your better self.",
+  "blockerMotivation4": "The discomfort is temporary.\nThe growth is permanent.",
+  "blockerMotivation5": "Stay the course.\nYour future self thanks you.",
+  "blockerMotivation6": "Distraction steals time\nyou can never get back.",
+  "mindfulBreatheIn": "Breathe in...",
+  "mindfulOpeningIn": "Opening {appName} in {seconds}...",
+  "@mindfulOpeningIn": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "mindfulChangedMind": "I changed my mind",
+  "zenModeTitle": "Kahf Mode",
+  "zenCardRemaining": "{time} remaining",
+  "@zenCardRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "zenCardSubtitle": "Block everything. Be present.",
+  "zenCardStart": "Start →",
+  "zenCustomDuration": "Custom duration",
+  "zenEnterMinutesError": "Enter 5–775 minutes",
+  "zenMinutesLabel": "Minutes",
+  "zenMinutesHelper": "5–775 minutes",
+  "zenSetDuration": "Set duration",
+  "zenEntryHeadline": "Lock your phone to Kahf",
+  "zenEntryDesc": "For the next {minutes} minutes, you can’t use other apps or open the camera. Returning home brings you back to this timer. You can’t end the session early in Kahf.",
+  "@zenEntryDesc": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "zenEntryNote": "Calls can ring. Notifications stay quiet. You can listen to rain or water sounds during your session.",
+  "zenSessionLength": "Session length",
+  "zenCustomChip": "Custom",
+  "zenCustomMinEdit": "{minutes} min · Edit",
+  "@zenCustomMinEdit": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "zenReviewSessionBtn": "Review {minutes}-minute session",
+  "@zenReviewSessionBtn": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "zenPermUsageName": "Usage access",
+  "zenPermUsageWhy": "Recognises the open app so Kahf can block distractions.",
+  "zenPermOverlayName": "Display over other apps",
+  "zenPermOverlayWhy": "Covers the notification shade and navigation gestures during focus.",
+  "zenPermDndName": "Do Not Disturb",
+  "zenPermDndWhy": "Quiets notifications while allowing incoming calls.",
+  "zenPermContinueError": "Couldn’t continue. Check Sukoon’s access in Android Settings and try again.",
+  "zenPermCheckingAccess": "Checking access…",
+  "zenPermCheckAgain": "Check again",
+  "zenPermOpenSettings": "Open {name} settings",
+  "@zenPermOpenSettings": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "zenPermStartSession": "Start {minutes}-minute session",
+  "@zenPermStartSession": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "zenPermTitle": "Session permissions",
+  "zenPermSubtitle": "You control these permissions in Android Settings.",
+  "zenPermStatusChecking": "Checking…",
+  "zenPermStatusEnabled": "Enabled",
+  "zenPermStatusNeeded": "Access needed",
+  "zenPermStatusFailed": "Couldn’t check",
+  "zenPermPrivacyNote": "Kahf checks which app is open on your device. These permissions do not give it access to your messages or call audio.",
+  "zenSoundGentleWater": "Gentle Water",
+  "zenSoundRain": "Rain",
+  "zenSoundStream": "Stream",
+  "zenSoundWaterfall": "Waterfall",
+  "zenSoundError": "Couldn’t play the sound. Try again.",
+  "zenAmbientSound": "Ambient sound",
+  "zenAmbientSoundOff": "Ambient sound · Off",
+  "zenQuote1": "Don't give up",
+  "zenQuote2": "Be present",
+  "zenQuote3": "Breathe deeply",
+  "zenQuote4": "Find your calm",
+  "zenQuote5": "This moment matters",
+  "zenQuote6": "Let go of distractions",
+  "zenQuote7": "You are enough",
+  "zenQuote8": "Stay grounded",
+  "zenQuote9": "Embrace the silence",
+  "zenQuote10": "Peace begins within",
+  "zenQuote11": "Rest your mind",
+  "zenQuote12": "You chose this",
+  "sessionTimerHowLong": "How long on {appName}?",
+  "@sessionTimerHowLong": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionTimerIntention": "Set an intention before you dive in.",
+  "sessionTimerAlreadyToday": "Already {time} on this today",
+  "@sessionTimerAlreadyToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionTimerNoLimit": "Open without a limit",
+  "sessionTimerTimesUp": "Your time on {appName} is complete.",
+  "@sessionTimerTimesUp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionTimerQuranQuote": "\"Indeed, in the remembrance of Allah do hearts find rest.\"\n— Surah Ar-Ra'd (13:28)",
+  "sessionTimerSpentToday": "Spent today",
+  "sessionTimerLast7Days": "Last 7 days",
+  "sessionTimerTakeMeOut": "TAKE ME OUT OF HERE",
+  "sessionTimerMoreTime": "A little more time",
+  "sessionTimerAddMinutes": "+{minutes}m",
+  "@sessionTimerAddMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionTimerExtendedWarning": "{count, plural, =1{You've extended 1 time.} other{You've extended {count} times.}}\n\"And do not waste, for Allah does not love the wasteful.\" — Al-An'am (6:141)",
+  "@sessionTimerExtendedWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focusTitle": "Focus",
+  "focusSessionSaved": "Focus session saved",
+  "focusHistoryError": "Unable to open focus history.",
+  "focusDurationLabel": "Focus duration",
+  "focusStatePaused": "Paused",
+  "focusStateFocusing": "Focusing",
+  "focusStartButton": "Start focus",
+  "focusResumeButton": "Resume",
+  "focusPauseButton": "Pause",
+  "focusFinishSession": "Finish session",
+  "focusTodaySummary": "Today · {minutes} min · {count, plural, =1{1 session} other{{count} sessions}}",
+  "@focusTodaySummary": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focusHistoryButton": "History",
+  "focusHistoryTitle": "Focus history",
+  "focusChooseDayTooltip": "Choose day",
+  "focusHistoryReadError": "Unable to read history.",
+  "focusHistoryEmpty": "No focus sessions this day",
+  "notifFilterTitle": "Notification Filter",
+  "notifTabFiltered": "Filtered",
+  "notifTabSettings": "Settings",
+  "notifEmptyFiltered": "Filtered notifications from apps that are not allowed will appear here.",
+  "notifTimeNow": "now",
+  "notifTimeMinutesAgo": "{count}m ago",
+  "@notifTimeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifTimeHoursAgo": "{count}h ago",
+  "@notifTimeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifTimeDaysAgo": "{count}d ago",
+  "@notifTimeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifFilterDistractions": "Filter distractions",
+  "notifOngoingVisible": "Ongoing notifications stay visible.",
+  "notifGrantAccess": "Grant notification access",
+  "notifAllowFrom": "Allow notifications from",
+  "notifClearAllConfirmTitle": "Clear all notifications?",
+  "notifClearAllConfirmBody": "{count, plural, =1{1 held notification will be removed.} other{All {count} held notifications will be removed.}}",
+  "@notifClearAllConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifRemoveOneTitle": "Remove notification?",
+  "notifRemoveOneBody": "\"{title}\" will be removed from your feed.",
+  "@notifRemoveOneBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifFilterOffTitle": "Filter is off",
+  "notifFilterOffSubtitle": "Turn on the notification filter in Settings to hold distracting alerts quietly.",
+  "notifOpenSettings": "Open Settings",
+  "notifAccessNeededTitle": "Notification access needed",
+  "notifAccessNeededSubtitle": "Grant notification access so Sukoon can hold selected apps on your device.",
+  "notifAllQuietTitle": "All quiet here",
+  "notifAllQuietSubtitle": "Held notifications from non-allowed apps will appear here.",
+  "notifHeldCount": "{count} held",
+  "@notifHeldCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifOngoingAlwaysVisible": "Ongoing notifications always stay visible.",
+  "notifFilterTurnedOffTitle": "Filter is turned off",
+  "notifFilterTurnedOffSub": "Turn on the switch above to choose which apps may notify you.",
+  "notifAccessDesc": "Allow Sukoon to intercept and hold notifications from apps you do not whitelist.",
+  "notifAccessPrivacy": "Notifications are processed only on your device and never leave your phone.",
+  "notifOpenAccessSettings": "Open notification access settings",
+  "notifPassThroughRule": "On = passes through · Off = held in your feed",
+  "notifCloseSearch": "Close search",
+  "notifSearchApps": "Search apps",
+  "notifNoAppsMatch": "No apps match \"{query}\"",
+  "@notifNoAppsMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "notifYesterdayTime": "Yesterday {time}",
+  "@notifYesterdayTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appTimerTitle": "App Timer",
+  "appTimerRefreshTooltip": "Refresh usage",
+  "appTimerOnboardingTitle": "Mindful screen time",
+  "appTimerOnboardingSub": "See where your time goes and set gentle limits on the apps that pull you in.",
+  "appTimerPermUsageTitle": "Usage access",
+  "appTimerPermUsageSub": "Required · See which apps you use and for how long.",
+  "appTimerPermOverlayTitle": "Appear on top",
+  "appTimerPermOverlaySub": "Optional · Show your gentle reminder over the app you’re in.",
+  "appTimerPermNotifSub": "Optional · Keep the timer alive quietly in the background.",
+  "appTimerPrivacyNote": "100% on your device. Sukoon never collects, stores, or sends your usage anywhere.",
+  "appTimerOpenUsageSettings": "Open Usage access settings",
+  "appTimerPermNeeded": "Access needed",
+  "appTimerTabUsage": "Usage",
+  "appTimerTabLimits": "Limits",
+  "appTimerLoadingUsage": "Loading usage…",
+  "appTimerNoUsageToday": "No usage yet today",
+  "appTimerNoUsageTodaySub": "Come back after using a few apps — your day will appear here.",
+  "appTimerTodayApps": "Today · Apps",
+  "appTimerDayApps": "{day} · Apps",
+  "@appTimerDayApps": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "appTimerOnDeviceOnly": "On-device only · nothing is collected or shared",
+  "appTimerDeltaVsYesterday": "{pct}% vs yesterday",
+  "@appTimerDeltaVsYesterday": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "appTimerMostUsed": "Most used",
+  "appTimerNoDataYet": "No data yet",
+  "appTimerNoAppUsage": "No app usage recorded",
+  "appTimerPctOfTotal": "{pct}% of total",
+  "@appTimerPctOfTotal": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "appTimerGentleReminders": "Gentle reminders",
+  "appTimerGentleRemindersSub": "A calm nudge when you reach a limit.",
+  "appTimerEnableOverlayNudge": "Enable Appear-on-top for reliable nudges",
+  "appTimerFix": "Fix",
+  "appTimerMonitoredApps": "Monitored apps",
+  "appTimerAddApp": "Add app",
+  "appTimerNoAppsYet": "No apps yet",
+  "appTimerNoAppsYetSub": "Add an app to set a gentle time limit.",
+  "appTimerLimitsHint": "Tap a limit to change it · swipe a row to remove",
+  "appTimerAskEachTime": "Ask each time",
+  "appTimerAddAppsTitle": "Add apps to monitor",
+  "appTimerLimitForApp": "Limit for {appName}",
+  "@appTimerLimitForApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "appTimerAskMeEachTime": "Ask me each time",
+  "appTimerDailyLimit": "Daily limit",
+  "scheduleAutoFocusName": "Focus {start} – {end}",
+  "@scheduleAutoFocusName": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleStartTimeTitle": "Start time",
+  "scheduleEndTimeTitle": "End time",
+  "scheduleSaveError": "Could not save schedule",
+  "scheduleEditTitle": "Edit schedule",
+  "scheduleNewTitle": "New schedule",
+  "scheduleNameLabel": "Name",
+  "scheduleNameHint": "e.g. Mindful morning",
+  "scheduleRepeatLabel": "Repeat",
+  "scheduleStartLabel": "START",
+  "scheduleEndLabel": "END",
+  "scheduleTapToSet": "Tap to set",
+  "scheduleChooseApps": "Choose apps",
+  "scheduleScreenTime7d": "Screen time · last 7 days",
+  "scheduleSelectedCount": "{count} selected",
+  "@scheduleSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleNoUsageData": "No usage data yet",
+  "scheduleNoUsageDataSub": "Grant usage access so your most-used\napps appear here, sorted by time.",
+  "hubGreetingLateNight": "Late night",
+  "hubGreetingMorning": "Good morning",
+  "hubGreetingAfternoon": "Good afternoon",
+  "hubGreetingEvening": "Good evening",
+  "hubGreetingWindDown": "Wind down",
+  "hubSubLateNight": "Rest is productive too",
+  "hubSubMorning": "Start with intention",
+  "hubSubAfternoon": "Stay in the flow",
+  "hubSubEvening": "Finish strong",
+  "hubSubWindDown": "Reflect on your progress",
+  "hubStreakDays": "{count, plural, =1{1 day streak} other{{count} day streak}}",
+  "@hubStreakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubFocusedStat": "{time} focused",
+  "@hubFocusedStat": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hubDoneStat": "{count} done",
+  "@hubDoneStat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubDeepFocus": "Deep Focus",
+  "hubShortBreak": "Short Break",
+  "hubLongBreak": "Long Break",
+  "hubSessionToday": "Session {number} · {time} today",
+  "@hubSessionToday": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hubTapToStartFocusing": "Tap to start focusing",
+  "hubNotifQueued": "{count} queued",
+  "@hubNotifQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubAppBlockerTitle": "App Blocker",
+  "hubBlockedCount": "{count} blocked",
+  "@hubBlockedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubYourToDo": "Your To Do",
+  "hubAddNewTask": "Add new task",
+  "hubMoreCount": "+{count} more",
+  "@hubMoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubTasksTitle": "Tasks",
+  "hubSpaceClear": "Your space is clear. Relax.",
+  "hubPendingTasks": "{count, plural, =1{1 task pending} other{{count} tasks pending}}",
+  "@hubPendingTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubFilterActive": "Active",
+  "hubFilterDone": "Done",
+  "hubNoCompletedTasks": "No completed tasks",
+  "hubEmptyTasksBismillah": "A productive day starts with intention.\nAdd your first task — Bismillah.",
+  "hubTodaysEvents": "Today's Events",
+  "hubUpcoming": "Upcoming",
+  "hubAddTask": "Add Task",
+  "hubEventLabel": "Event",
+  "hubAllDay": "All day",
+  "hubCreateTodoFromEvent": "Create Todo from Event",
+  "hubBlockAppsDuringEvent": "Block apps during event",
+  "hubEventBlockRuleName": "{title} block",
+  "@hubEventBlockRuleName": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "hubNewTask": "New Task",
+  "hubTaskHint": "What needs to be done?",
+  "hubPriority": "Priority:",
+  "hubPriorityLow": "Low",
+  "hubPriorityMed": "Med",
+  "hubPriorityHigh": "High",
+  "hubLinkedToDoubt": "Linked to doubt ✓",
+  "hubLinkToDoubt": "Link to academic doubt",
+  "hubNewEvent": "New Event",
+  "hubEventTitleHint": "Event title",
+  "hubEventDescHint": "Description (optional)",
+  "hubSetTime": "Set time",
+  "hubStart": "Start",
+  "hubEndOptional": "End (optional)",
+  "hubEnd": "End",
+  "hubOptionalTag": "(optional)",
+  "hubSet": "Set",
+  "hubColor": "Color",
+  "hubCreateEvent": "Create Event",
+  "hubDateLabel": "Date",
+  "hubAddSpecificTime": "Add specific time",
+  "hubUnresolvedCount": "{count} unresolved",
+  "@hubUnresolvedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubTotalCount": "{count} total",
+  "@hubTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubNoDoubtsYet": "No doubts yet",
+  "hubNoteDoubts": "Note down academic questions",
+  "hubAddDoubt": "Add Doubt",
+  "hubAnswerResolution": "Answer / Resolution",
+  "hubAnswerHint": "Type your answer or resolution...",
+  "hubUpdate": "Update",
+  "hubMarkResolved": "Mark Resolved",
+  "hubResolvePrefix": "Resolve: {question}",
+  "@hubResolvePrefix": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "hubTodoCreatedToast": "Todo created ✓",
+  "hubNewDoubt": "New Doubt",
+  "hubSubjectHint": "Subject (e.g. Math, Physics)",
+  "hubDescribeDoubtHint": "Describe your doubt...",
+  "hubTagsHint": "Tags (comma separated)",
+  "hubUrgency": "Urgency:",
+  "hubUrgencyMedium": "Medium",
+  "hubUrgencyUrgent": "Urgent",
+  "hubSubjectGeneral": "General",
+  "hubNoEvents": "No events",
+  "hubAddEvent": "Add Event",
+  "hubSelectAppsToBlock": "Select Apps to Block",
+  "hubBlockRulePrefix": "Block rule: {name}",
+  "@hubBlockRulePrefix": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hubAppsWillBlockEvent": "{count, plural, =1{1 app will be blocked during event} other{{count} apps will be blocked during event}}",
+  "@hubAppsWillBlockEvent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubPresetFajr": "Fajr Focus",
+  "hubPresetWork": "Work Focus",
+  "hubPresetEvening": "Evening Wind-down",
+  "hubBlockerActiveNow": "{count} active now",
+  "@hubBlockerActiveNow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubBlockerUntilTimerEnds": "Until timer ends",
+  "hubBlockerAlwaysOn": "Always on",
+  "hubBlockerPausedTomorrow": "Paused — turns back on tomorrow",
+  "hubBlockerTurnOffPerm": "Turn off permanently",
+  "hubBlockerBlocksDistractions": "Blocks common distractions",
+  "hubBlockerAppsBlockedEdit": "{count, plural, =1{1 app blocked  ·  tap to edit} other{{count} apps blocked  ·  tap to edit}}",
+  "@hubBlockerAppsBlockedEdit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubDeleteScheduleTitle": "Delete schedule?",
+  "hubDeleteScheduleBody": "\"{name}\" will be removed.",
+  "@hubDeleteScheduleBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hubScheduleCreated": "Schedule created",
+  "hubSelectAppsTitle": "Select Apps",
+  "hubAppsSelectedCount": "{count, plural, =1{1 app selected} other{{count} apps selected}}",
+  "@hubAppsSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSelectAll": "Select All",
+  "hubClear": "Clear",
+  "hubSetupBlockerTitle": "Setup App Blocker",
+  "hubSetupBlockerSub": "To block apps from all entry points —\nnotifications, recent apps & more",
+  "hubPermissionsGrantedProgress": "{count} / 2 permissions granted",
+  "@hubPermissionsGrantedProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubPermUsageDesc": "Required to detect which app is in the foreground.\nThis is how the blocker knows when a blocked app opens.",
+  "hubPermNotifDesc": "Required to keep the blocker running in the background.\nShows a small \"Focus Mode Active\" notification.",
+  "hubPleaseGrantAll": "Please grant all permissions to continue",
+  "hubContinueCreateRule": "Continue to Create Rule",
+  "hubGrantAllToContinue": "Grant All Permissions to Continue",
+  "hubPermGrantedBadge": "GRANTED",
+  "hubPermGrantBadge": "GRANT",
+  "commonSecondsShort": "{count}s",
+  "@commonSecondsShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ambientSoundTitle": "Ambient Sound",
+  "ambientSoundsSheetTitle": "Ambient Sounds",
+  "ambientSoundsSheetSub": "Play soothing background sounds",
+  "ambientStopSound": "Stop Sound",
+  "prayerFajr": "Fajr",
+  "prayerSunrise": "Sunrise",
+  "prayerDhuhr": "Dhuhr",
+  "prayerAsr": "Asr",
+  "prayerMaghrib": "Maghrib",
+  "prayerIsha": "Isha",
+  "prayerGeneric": "Prayer",
+  "prayerAbbrevFajr": "FAJ",
+  "prayerAbbrevDhuhr": "DHU",
+  "prayerAbbrevAsr": "ASR",
+  "prayerAbbrevMaghrib": "MAG",
+  "prayerAbbrevIsha": "ISH",
+  "prayerNafilTahajjud": "Tahajjud",
+  "prayerNafilIshraq": "Ishraq",
+  "prayerNafilChasht": "Chasht",
+  "prayerNafilChashtDuha": "Chasht (Duha)",
+  "prayerNafilAwwabin": "Awwabin",
+  "fastingSuhoor": "Suhoor",
+  "fastingIftar": "Iftar",
+  "fastingSuhoorUpper": "SUHOOR",
+  "fastingIftarUpper": "IFTAR",
+  "calcMethod1": "University of Islamic Sciences, Karachi",
+  "calcMethod2": "Islamic Society of North America (ISNA)",
+  "calcMethod3": "Muslim World League (MWL)",
+  "calcMethod4": "Umm Al-Qura University, Makkah",
+  "calcMethod5": "Egyptian General Authority of Survey",
+  "calcMethod7": "Institute of Geophysics, Tehran",
+  "calcMethod8": "Gulf Region",
+  "calcMethod9": "Kuwait",
+  "calcMethod10": "Qatar",
+  "calcMethod11": "Majlis Ugama Islam Singapura",
+  "calcMethod12": "UOIF (France)",
+  "calcMethod13": "Diyanet İşleri Başkanlığı (Turkey)",
+  "calcMethod14": "Spiritual Administration of Muslims of Russia",
+  "calcMethod15": "Moonsighting Committee Worldwide",
+  "asrSchoolShafii": "Shafi'i",
+  "asrSchoolStandard": "Standard",
+  "asrSchoolHanafi": "Hanafi",
+  "asrSchoolIndoPak": "Indo-Pak",
+  "locationGpsDisabled": "Location services are disabled. Please enable GPS.",
+  "locationPermDenied": "Location permission denied.",
+  "locationPermPermanent": "Location permission permanently denied. Please enable in Settings.",
+  "locationLatLngFallback": "Lat: {lat}, Lng: {lng}",
+  "@locationLatLngFallback": {
+    "placeholders": {
+      "lat": {
+        "type": "String"
+      },
+      "lng": {
+        "type": "String"
+      }
+    }
+  },
+  "notifChannelPrayerReminderName": "Prayer Reminders",
+  "notifChannelPrayerReminderDesc": "Banner with system sound — Notify mode",
+  "notifChannelPrayerAdhanName": "Prayer Adhan",
+  "notifChannelPrayerAdhanDesc": "Notification with Adhan sound — Adhan mode",
+  "notifChannelPrayerPreviewName": "Prayer Alarm Preview",
+  "notifChannelPrayerPreviewDesc": "Example alarm notifications",
+  "notifPrayerTimeTitle": "🕌 {prayer} TIME",
+  "@notifPrayerTimeTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "notifTapToDismiss": "Tap to dismiss",
+  "notifPrayerPreviewTitle": "🕌 {prayer} — Example Preview",
+  "@notifPrayerPreviewTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPrayerMsgFajr": "Rise before the sun — the most beloved prayer to Allah ☀️",
+  "notifPrayerMsgDhuhr": "Pause your day, reconnect with your Lord 🫶",
+  "notifPrayerMsgAsr": "Don't let this prayer slip away — the angels are witnessing 🌤️",
+  "notifPrayerMsgMaghrib": "The sun has set — rush to meet your Lord 🌅",
+  "notifPrayerMsgIsha": "Close your day with peace and forgiveness 🌙",
+  "notifPrayerMsgGeneric": "It's time for {prayer} prayer",
+  "@notifPrayerMsgGeneric": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "salahWakeTitle": "Salah Wake",
+  "salahWakeCardSub": "Tap to configure prayer alarms",
+  "salahStartingIn": "starting in ",
+  "salahInPrefix": "in {duration}",
+  "@salahInPrefix": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "salahDurationHrsMins": "{hours} hrs, {minutes} mins",
+  "@salahDurationHrsMins": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "salahDurationMinsSecs": "{minutes} mins, {seconds} secs",
+  "@salahDurationMinsSecs": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "salahDurationSecs": "{seconds} secs",
+  "@salahDurationSecs": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "salahModeOff": "Off",
+  "salahModeNotify": "Notify",
+  "salahModeAdhan": "Adhan",
+  "salahModeOffDescLong": "No alarm or notification",
+  "salahModeNotifyDescLong": "Silent banner notification",
+  "salahModeAdhanDescLong": "Notification with Adhan audio",
+  "salahModeOffDescSunrise": "No notification",
+  "salahModeOffDescShort": "No alarm",
+  "salahModeNotifyDescShort": "Silent notification",
+  "salahModeAdhanDescShort": "Notification with Adhan",
+  "salahAlarmModeSheetTitle": "Alarm Mode",
+  "salahTapToSelect": "Tap to select",
+  "salahPrayerAlarmTitle": "{prayer} Alarm",
+  "@salahPrayerAlarmTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "salahNextBadge": "NEXT",
+  "salahAdjOnTime": "On time",
+  "salahAdjEarly": "{minutes}m early",
+  "@salahAdjEarly": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "salahAdjAfter": "{minutes}m after",
+  "@salahAdjAfter": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "salahPermNeededTitle": "Permission Needed",
+  "salahPermNotifHelp": "Notification access is needed to alert you at prayer times.",
+  "salahPermNotifRequiredMsg": "Notification permission is required. Please enable it in Settings.",
+  "salahPermOpenSettings": "Open Settings",
+  "salahPermIveEnabled": "I've enabled it",
+  "salahPermHeaderTitle": "Alarm Permissions",
+  "salahPermHeaderSub": "These ensure your prayer alarms fire reliably.",
+  "salahPermNotificationsTitle": "Notifications",
+  "salahPermNotificationsDesc": "Show alerts at prayer times",
+  "salahPermExactAlarmsTitle": "Exact Alarms",
+  "salahPermExactAlarmsDesc": "Fire at the precise prayer time",
+  "salahPermContinueProgress": "CONTINUE  ({granted}/2 granted)",
+  "@salahPermContinueProgress": {
+    "placeholders": {
+      "granted": {
+        "type": "int"
+      }
+    }
+  },
+  "salahPermGrantBtn": "GRANT PERMISSIONS",
+  "salahPermSkipForNow": "Skip for now",
+  "salahPermBadgeDone": "DONE",
+  "salahPermBadgeRequired": "REQUIRED",
+  "salahPermBadgeOptional": "OPTIONAL",
+  "salahOnboardingWhereTitle": "Where do you pray?",
+  "salahOnboardingWhereSub": "Choose your location for prayer times. On the next screen, choose which prayers should ring.",
+  "salahOnboardingUseLocation": "Use my location",
+  "salahOnboardingCityLabel": "City or town",
+  "salahOnboardingCityHint": "Search without location access",
+  "salahOnboardingSearchCitiesTip": "Search cities",
+  "salahOnboardingEnter2Chars": "Enter at least two letters of your city or town.",
+  "salahOnboardingNoMatches": "No matches. Try a nearby town or check your connection.",
+  "salahOnboardingLocError": "Couldn’t get your location. Search for your city instead.",
+  "salahOnboardingSaveError": "Couldn’t save your location. Please try again.",
+  "salahOnboardingCalcTitle": "Calculation settings",
+  "salahOnboardingCalcSub": "Match your local mosque",
+  "salahOnboardingCalcMethodLabel": "Calculation method",
+  "salahOnboardingAsrLabel": "Asr calculation",
+  "salahOnboardingSaving": "Saving…",
+  "salahOnboardingChooseAlerts": "Choose prayer alerts",
+  "salahSettingsSubtitle": "Prayer times & alarms",
+  "salahSettingsSetLocation": "Set location",
+  "salahSettingsChipLocation": "LOCATION",
+  "salahSettingsChipMethod": "METHOD",
+  "salahSettingsChipMadhab": "MADHAB",
+  "salahSettingsTimesUnavailableRetry": "Times unavailable · Retry",
+  "salahSettingsModeNeedsPerms": "\"{mode}\" needs permissions",
+  "@salahSettingsModeNeedsPerms": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "salahSettingsAlarmRequires": "This alarm type requires:",
+  "salahSettingsLoadingTimes": "Loading prayer times…",
+  "salahSettingsTimesUnavailable": "Prayer times unavailable",
+  "salahSettingsCheckConnRetry": "Check your connection and tap to retry",
+  "salahSettingsSetYourLocation": "Set your location",
+  "salahSettingsAutoDetectOrSearch": "Auto-detect or search a city to load prayer times",
+  "salahSettingsNoUpcomingToday": "No upcoming time today",
+  "salahSettingsViewTomorrow": "View tomorrow for the next prayer times",
+  "salahSettingsNextPrayerUpper": "NEXT PRAYER",
+  "salahSettingsInWord": "in",
+  "salahSettingsDetectingLocation": "Detecting your location…",
+  "salahSettingsAutoDetected": "Auto-detected: {city}",
+  "@salahSettingsAutoDetected": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "salahSettingsSearchCityHint": "Search city...",
+  "salahSettingsAutoDetectTooltip": "Auto-detect location",
+  "salahSettingsCalcMethodUpper": "CALCULATION METHOD",
+  "salahSettingsAsrSchoolTitle": "Asr Calculation School",
+  "salahSettingsDefaultMethod": "Default",
+  "salahSettingsLocPermPermanent": "Location permission is permanently denied. Enable it in Settings.",
+  "salahSettingsOpenSettingsAction": "OPEN SETTINGS",
+  "salahSettingsCouldNotDetectLoc": "Could not detect location.",
+  "salahSettingsAlarmTurnedOff": "{label} alarm turned off",
+  "@salahSettingsAlarmTurnedOff": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "salahSettingsTimeUnavailableErr": "{label} time is unavailable",
+  "@salahSettingsTimeUnavailableErr": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "salahSettingsAlarmSetFor": "{label} alarm set for {time}",
+  "@salahSettingsAlarmSetFor": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "salahSettingsCouldNotSetAlarm": "Could not set alarm: {error}",
+  "@salahSettingsCouldNotSetAlarm": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "salahSettingsSectionDisplay": "DISPLAY",
+  "salahSettingsHomeWidget": "Home Screen Widget",
+  "salahSettingsHomeWidgetSub": "Display next prayer card on home",
+  "salahSettingsWidgetStyle": "Widget Style",
+  "salahSettingsWidgetStandard": "Standard",
+  "prayerPeriodMorning": "Morning",
+  "prayerPeriodAfternoon": "Afternoon",
+  "prayerPeriodEvening": "Evening",
+  "prayerPeriodNight": "Night",
+  "ramadanDayBadge": "RAMADAN · DAY {day}",
+  "@ramadanDayBadge": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "fastingSetLocInSettings": "Set location in Settings",
+  "fastingTapToRetry": "Tap to retry",
+  "salahTrackerHeader": "SALAH TRACKER",
+  "salahTrackerAllDone": "All prayers completed! ✨",
+  "salahTrackerRemaining": "{count, plural, =1{1 prayer remaining} other{{count} prayers remaining}}",
+  "@salahTrackerRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salahTrackerNafilCount": "NAFIL · {count}/4",
+  "@salahTrackerNafilCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salahTrackerNafilUpper": "NAFIL PRAYERS",
+  "celebrationBadge": "MASHAALLAH · 5 / 5",
+  "celebrationTitle": "All 5 Salah Complete",
+  "celebrationSubtitle": "May Allah accept it from us and from you",
+  "celebrationTapContinue": "Tap anywhere to continue",
+  "prayerWeeklyActivity": "WEEKLY ACTIVITY",
+  "prayerAnalyticsTitle": "Prayer Analytics",
+  "prayerAnalyticsPaywallSub": "Track your spiritual journey with detailed\ninsights and progress metrics",
+  "prayerAnalyticsUpgrade": "Upgrade to Premium",
+  "prayerAnalyticsHeaderSub": "Your spiritual journey",
+  "prayerAnalyticsTabOverview": "Overview",
+  "prayerAnalyticsTabQadha": "Qadha",
+  "prayerAnalyticsTabCalendar": "Calendar",
+  "prayerAnalyticsTabAchievements": "Achievements",
+  "prayerAnalyticsRecentPrayers": "RECENT PRAYERS",
+  "prayerAnalyticsTotalPrayers": "TOTAL PRAYERS",
+  "prayerAnalyticsTodayUpper": "TODAY",
+  "prayerAnalyticsThisMonth": "THIS MONTH",
+  "prayerAnalyticsTotalNafil": "TOTAL NAFIL",
+  "prayerAnalyticsDayStreakUpper": "DAY STREAK",
+  "prayerAnalyticsSaveStreakHint": "Complete 3 prayers to save streak",
+  "prayerAnalyticsDailyGoalDone": "DAILY GOAL COMPLETED",
+  "prayerAnalyticsDailyGoal": "DAILY GOAL",
+  "prayerAnalyticsRemainingToday": "{count} remaining today",
+  "@prayerAnalyticsRemainingToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerAnalyticsPerfectBadge": "✓ PERFECT",
+  "prayerAnalyticsTotalBadge": "{count} total",
+  "@prayerAnalyticsTotalBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerNafilGuideTitle": "Nafl Prayers Guide",
+  "prayerNafilTahajjudTime": "Late night (last third of the night)",
+  "prayerNafilTahajjudDesc": "The most virtuous prayer after the obligatory prayers. It illuminates the heart and brings one closer to Allah.",
+  "prayerNafilIshraqTime": "15-20 mins after sunrise",
+  "prayerNafilIshraqDesc": "Offering 2-4 rakats brings the reward of a complete Hajj and Umrah (Tirmidhi).",
+  "prayerNafilChashtTime": "Mid-morning to before Dhuhr",
+  "prayerNafilChashtDesc": "Charity for every joint in the body. Known as the prayer of the oft-returning (Awwabin) to Allah.",
+  "prayerNafilAwwabinTime": "Between Maghrib and Isha",
+  "prayerNafilAwwabinDesc": "6 or more rakats for forgiveness of sins. \"Whoever prays 6 rakats after Maghrib... it equals 12 years of worship.\"",
+  "prayerCalendarNamazSubtitle": "Namaz • {year}",
+  "@prayerCalendarNamazSubtitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerAchievementsUnlockedOf": "{unlocked} of {total}",
+  "@prayerAchievementsUnlockedOf": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerAchievementsUnlockedLabel": "Achievements unlocked",
+  "prayerMilestonesUpper": "MILESTONES",
+  "prayerAchievementUnlocked": "Unlocked",
+  "prayerAchievementLocked": "Locked",
+  "prayerAchievementTierBronze": "Bronze",
+  "prayerAchievementTierSilver": "Silver",
+  "prayerAchievementTierGold": "Gold",
+  "prayerAchievementTierPlatinum": "Platinum",
+  "prayerAchFirstOrd": "1st",
+  "prayerAchSubPrayer": "PRAYER",
+  "prayerAchDescFirstPrayer": "Complete your first prayer",
+  "prayerAchSubPerfectDay": "PERFECT DAY",
+  "prayerAchDescFirstPerfect": "Complete all 5 prayers in a day",
+  "prayerAchSubDayStreak": "DAY STREAK",
+  "prayerAchDescStreak7": "Maintain a 7-day streak",
+  "prayerAchSubPrayers": "PRAYERS",
+  "prayerAchDesc100Prayers": "Complete 100 prayers",
+  "prayerAchDescStreak30": "Maintain a 30-day streak",
+  "prayerAchSubPerfectDays": "PERFECT DAYS",
+  "prayerAchDesc10Perfect": "Achieve 10 perfect days",
+  "prayerAchSubFajr": "FAJR",
+  "prayerAchDesc30Fajr": "Pray Fajr 30 times",
+  "prayerAchDesc500Prayers": "Complete 500 prayers",
+  "prayerAchDescStreak100": "Maintain a 100-day streak",
+  "qadhaTrackerTitle": "Qadha Tracker",
+  "qadhaIntroDesc": "Track and make up your missed prayers.\nStart with an estimate or enter manually.",
+  "qadhaEstimateBtn": "Estimate My Qadha",
+  "qadhaEnterManuallyBtn": "Enter Manually",
+  "qadhaIntentionQuote": "Your intention to make up prayers\nis itself a beautiful act of worship",
+  "qadhaCompleteLabel": "Complete!",
+  "qadhaStatPrayed": "Prayed",
+  "qadhaStatRemaining": "Remaining",
+  "qadhaStatTotal": "Total",
+  "qadhaPlusFullDay": "+1 Full Day (all 5 prayers)",
+  "qadhaBreakdownUpper": "PRAYER BREAKDOWN",
+  "qadhaAutoAddedNotice": "Missed prayers from your main Salah Tracker are tracked and added here automatically.",
+  "qadhaCountRemaining": "{count} remaining",
+  "@qadhaCountRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "qadhaIPrayedBtn": "I Prayed",
+  "qadhaReestimateBtn": "Re-estimate",
+  "qadhaEncouragementNote": "Every prayer made up is a step closer to Allah",
+  "qadhaManualTitle": "Enter Missed Prayers",
+  "qadhaManualSub": "Enter your best estimate per prayer type",
+  "qadhaLockStartBtn": "Lock & Start Tracking",
+  "qadhaResetDialogTitle": "Reset Qadha Tracker?",
+  "qadhaResetDialogBody": "This will clear all your Qadha data.\nYou'll need to set up again.",
+  "interruptPauseReflect": "Pause & Reflect",
+  "interruptOpeningApp": "Opening {appName}",
+  "@interruptOpeningApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "interruptGentleMsg": "Take a moment to reflect before you scroll.",
+  "interruptModerateMsg": "This is your {count}th time today.\nLet's do some dhikr first.",
+  "@interruptModerateMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "interruptFirmMsg": "You've been here {count} times today.\nYour time is precious.",
+  "@interruptFirmMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "interruptStrongMsg": "{count} interrupts today.\nConsider if this aligns with your goals.",
+  "@interruptStrongMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "interruptTimeBalance": "Today's Time Balance",
+  "interruptIslamicLabel": "Islamic",
+  "interruptSocialLabel": "Social",
+  "interruptAheadOnDeen": "+{minutes}m ahead on deen",
+  "@interruptAheadOnDeen": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "interruptBehindOnDeen": "{minutes}m behind on deen",
+  "@interruptBehindOnDeen": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "interruptDhikrToUnlock": "Dhikr to Unlock",
+  "interruptTapSubhanAllah": "Tap to count SubhanAllah",
+  "interruptTapLabel": "TAP",
+  "interruptMashaAllahProceed": "MashaAllah! You may proceed.",
+  "interruptBreathingTitle": "Breathing Exercise",
+  "interruptBreatheIn": "Breathe In",
+  "interruptBreatheOut": "Breathe Out",
+  "interruptCycleProgress": "Cycle {current} of {total}",
+  "@interruptCycleProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "interruptCompleteCheck": "Complete ✓",
+  "interruptStartBreathing": "Start Breathing",
+  "interruptContinueToApp": "Continue to {appName}",
+  "@interruptContinueToApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "interruptCompleteDhikrFirst": "Complete dhikr to proceed",
+  "interruptMashaAllahExclaim": "MashaAllah!",
+  "interruptCompletedDhikrCount": "You completed {count} dhikr",
+  "@interruptCompletedDhikrCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "interruptEarnedMindfully": "You earned your access mindfully.",
+  "dhikrSectionTitle": "DHIKR",
+  "dhikrSetTarget": "Set Target",
+  "dhikrHowManyPerRound": "How many times per round?",
+  "dhikrTapToCount": "Tap to count",
+  "dhikrAnalyticsTitle": "Dhikr Analytics",
+  "dhikrAnalyticsSub": "{total} total · {streak} day streak",
+  "@dhikrAnalyticsSub": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "calTaskToday": "Today",
+  "calTaskAdd": "Add Task",
+  "calTaskEdit": "Edit Task",
+  "calTaskDelete": "Delete Task",
+  "calTaskSave": "Save",
+  "calTaskCancel": "Cancel",
+  "weeklyBarakahTitle": "Weekly Barakah Report",
+  "weeklyBarakahShare": "Share Your Progress",
+  "yearDotsSwipeToExit": "Swipe down to exit",
+  "yearDotsDay": "Day {n}",
+  "@yearDotsDay": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "yearDotsToday": "today",
+  "yearDotsColor": "COLOR",
+  "donationUpiTitle": "Give by UPI",
+  "donationUpiInstructions": "Use this ID in your preferred UPI app to support Abu Bakar.",
+  "donationUpiCopied": "UPI ID copied",
+  "donationCopyUpi": "Copy UPI ID",
+  "donationKofiError": "Couldn’t open Ko-fi. Please try again.",
+  "donationSupportTitle": "Support Sukoon",
+  "donationHeading": "Help me keep Sukoon growing",
+  "donationDeveloperMessage": "I built Sukoon to bring the Quran, prayer tools and a quieter home screen into one place. If it’s helped you, a gift of any size helps me fix bugs and keep the app up to date.",
+  "donationDeveloperSignature": "— Abu Bakar, developer of Sukoon",
+  "donationGiveUpi": "Give with UPI",
+  "donationGiveKofi": "Support on Ko-fi",
+  "donationVoluntaryNotice": "Choose your own amount. Gifts are voluntary and non-refundable.",
+  "donationReadFullVerse": "Read full verse on Quran.com",
+  "donationVerseTitle": "Al-Baqarah 2:195",
+  "donationVerseBrowserError": "Couldn’t open Quran.com. Check your connection.",
+  "donationOpenVerseBrowser": "Open verse in browser",
+  "usagePermissionNeeded": "Permission Needed",
+  "usagePermissionExplanation": "App Timer (Precision Mode) needs \"Usage Access\" to detect which app is open and enforce your time limits.\n\nTap \"Grant Access\" → find Sukoon → turn it on.",
+  "updateAvailableTitle": "Update Available",
+  "updateAvailableBody": "A new version of Sukoon Launcher is available.",
+  "updateBackgroundBody": "The update will download in the background while you continue using the app.",
+  "updateAction": "Update",
+  "updateReadyTitle": "Update Ready",
+  "updateDownloadedBody": "Update downloaded successfully.",
+  "updateRestartBody": "Restart the app to apply the update.",
+  "updateRestartAction": "Restart Now",
+  "permissionsDetail1": "GPS · Prayer Times",
+  "permissionsDetail2": "Alerts · Prayer Reminders",
+  "permissionsDetail3": "Precise scheduling",
+  "permissionsDetail4": "Overlay · Zen / App Blocker",
+  "permissionsDetail5": "App Timer · App Stats",
+  "permissionsDetail6": "Silence during Zen Mode",
+  "permissionsDetail7": "Background service reliability",
+  "permissionsDetail8": "Custom Adhan ringtone",
+  "eventNew": "New Event",
+  "eventTitleHint": "Event title",
+  "eventDescriptionHint": "Description (optional)",
+  "eventDate": "Date",
+  "eventAllDay": "All day",
+  "eventAddTime": "Add specific time",
+  "eventStart": "Start",
+  "eventEnd": "End",
+  "eventOptional": "(optional)",
+  "eventColor": "Color",
+  "eventCreate": "Create Event",
+  "dhikrAnalyticsLabel": "Analytics",
+  "dhikrDayStreak": "{count, plural, =0{No streak yet} =1{🔥 1 day streak} other{🔥 {count} day streak}}",
+  "@dhikrDayStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarAddDayTask": "Add a task for this day",
+  "calendarFridaySunnahs": "Friday Sunnahs",
+  "calendarTask": "Task",
+  "calendarTaskHint": "E.g., Read Quran, Call parents...",
+  "bismillahTransliteration": "Bismillah",
+  "bismillahMeaning": "In the name of Allah",
+  "dashboardDeenMode": "Deen Mode",
+  "dashboardDeenDndAccess": "Do Not Disturb Access",
+  "dashboardDeenDndExplanation": "Deen Mode needs Do Not Disturb access to silence all notifications.\n\nPlease find \"Sukoon\" and enable it.",
+  "dashboardGrantPermission": "Grant Permission",
+  "dashboardDeenAlreadyLeaving": "Already leaving?",
+  "dashboardDeenStay": "Stay in Deen Mode",
+  "dashboardKeepGoing": "Keep Going",
+  "dashboardBeautifulSession": "Beautiful session!",
+  "dashboardStayMore": "Stay a bit more",
+  "dashboardDeenFocus": "Distraction-free · Pure focus",
+  "dashboardVerseMoment": "Verse of the Moment",
+  "dashboardTafseer": "Tafseer",
+  "dashboardDhikrCounter": "Dhikr Counter",
+  "dashboardTarget": "Target",
+  "dashboardIslamicHub": "Islamic Hub",
+  "dashboardPhoneCall": "Phone Call",
+  "dashboardCallsAvailable": "Make or receive calls — always accessible",
+  "dashboardDial": "Dial",
+  "dashboardLeaveDeen": "Leave Deen Mode",
+  "dashboardRead": "Read",
+  "dashboardDhikrAnalyticsIntro": "Track your dhikr journey with detailed\ninsights and achievements",
+  "dashboardRememberAllah": "Remember Allah always",
+  "dashboardWeeklyActivity": "Weekly Activity",
+  "dashboardDhikrBreakdown": "Dhikr Breakdown",
+  "dashboardNextMilestone": "Next Milestone",
+  "dashboardTotalDhikrUpper": "TOTAL DHIKR",
+  "dashboardGoalsMet": "GOALS MET",
+  "dashboardDhikrSaveStreak": "Count dhikr today to save your streak",
+  "dashboardWeeklyEstimate": "WEEKLY EST",
+  "dashboardDailyAverage": "DAILY AVG",
+  "dashboardAllMilestones": "ALL MILESTONES COMPLETED",
+  "dashboardNextMilestoneUpper": "NEXT MILESTONE",
+  "dashboardYearStats": "Year Stats",
+  "dashboardActiveDays": "Active Days",
+  "dashboardYearTotal": "Year Total",
+  "dashboardBestDay": "Best Day",
+  "dashboardDhikrYearHint": "Brighter dot = more dhikr that day. Count daily to fill your year.",
+  "dashboardNames99": "99 Names",
+  "dashboardDuas": "Duas",
+  "dashboardMorningAdhkar": "Morning Adhkar",
+  "dashboardEveningAdhkar": "Evening Adhkar",
+  "dashboardTapIncrement": "Tap +1",
+  "dashboardAsmaHusna": "Asma ul Husna",
+  "dashboardPropheticDuas": "Prophetic Duas",
+  "dashboardAuthenticSupplications": "Authentic supplications",
+  "dashboardMilestone": "MILESTONE",
+  "dashboardFirstStep": "First Step",
+  "dashboardFirstDhikr": "Complete your first dhikr",
+  "dashboardCenturyClub": "Century Club",
+  "dashboardReach100": "Reach 100 total dhikr",
+  "dashboardWeekWarrior": "Week Warrior",
+  "dashboardGoalGetter": "Goal Getter",
+  "dashboardComplete10Targets": "Complete daily target 10 times",
+  "dashboardDevoted": "Devoted",
+  "dashboardReach1000": "Reach 1,000 total dhikr",
+  "dashboardMonthMaster": "Month Master",
+  "dashboardRisingStar": "Rising Star",
+  "dashboardReach10000": "Reach 10,000 total dhikr",
+  "dashboardDhikrMaster": "Dhikr Master",
+  "dashboardReach100000": "Reach 100,000 total dhikr",
+  "dashboardFortyDuas": "40 Duas",
+  "dashboardEssentialSupplications": "Essential supplications",
+  "dashboardDuaCopied": "Dua copied",
+  "dashboardCopy": "Copy",
+  "dashboardTapRead": "tap to read",
+  "dashboardFortyHadiths": "40 Hadiths",
+  "dashboardPropheticWisdom": "Prophetic wisdom",
+  "dashboardHadithCopied": "Hadith copied",
+  "dashboardShare": "Share",
+  "dashboardTapTranslation": "tap to read translation",
+  "dashboardQadhaEstimation": "Qadha Estimation",
+  "dashboardAlwaysPrayed": "Always prayed",
+  "dashboardLastYear": "Last 1 year",
+  "dashboardStartedRecently": "Started recently",
+  "dashboardLast3Years": "Last 2–3 years",
+  "dashboardFewYearsAgo": "A few years ago",
+  "dashboardLast5Years": "Last 5 years",
+  "dashboardHalfDecade": "Half a decade",
+  "dashboardMore5Years": "More than 5 years",
+  "dashboardLongTime": "A long time",
+  "dashboardEnterExactYears": "Enter exact years",
+  "dashboardQadhaWhen": "When did you start\npraying regularly?",
+  "dashboardQadhaWhenHint": "Think about when you became consistent with 5 daily prayers.",
+  "dashboardQadhaNone": "MashaAllah! No qadha needed.",
+  "dashboardYearsNotPraying": "Years not praying",
+  "dashboardRarely": "Rarely",
+  "dashboardMissedFew": "Missed a few here and there",
+  "dashboardSometimes": "Sometimes",
+  "dashboardMissedRegular": "Missed regularly but not daily",
+  "dashboardOften": "Often",
+  "dashboardMissedMost": "Missed most prayers",
+  "dashboardAlmostAll": "Almost all",
+  "dashboardRarelyPrayed": "Rarely prayed during that time",
+  "dashboardQadhaFrequency": "Before that, how often\ndid you miss salah?",
+  "dashboardQadhaHonesty": "Be honest with yourself. There's no judgment here.",
+  "dashboardConservative": "Conservative",
+  "dashboardLowerEstimate": "Lower estimate — start lighter",
+  "dashboardBalanced": "Balanced",
+  "dashboardMiddleEstimate": "Recommended — middle ground",
+  "dashboardStrict": "Strict",
+  "dashboardHigherEstimate": "Higher estimate — be thorough",
+  "dashboardQadhaChooseStyle": "Choose your\nestimation style",
+  "dashboardQadhaStyleHint": "This adjusts how many prayers are estimated. You can always change it later.",
+  "dashboardRecommended": "Recommended",
+  "dashboardPrayersLower": "prayers",
+  "dashboardEstimatedQadha": "Estimated Qadha",
+  "dashboardYears": "Years",
+  "dashboardFrequency": "Frequency",
+  "dashboardStyle": "Style",
+  "dashboardQadhaEstimateNotice": "This is only an estimate.\nYour sincere intention matters most.",
+  "dashboardAcceptEstimate": "Accept Estimate",
+  "dashboardEditManually": "Edit Manually",
+  "dashboardSavedVerses": "Saved Verses",
+  "dashboardNoSavedVerses": "No saved verses yet",
+  "dashboardBookmarkHint": "Tap the bookmark icon on\n\"Verse of the Moment\" to save",
+  "dashboardWidgets": "Widgets",
+  "dashboardDeenSummary": "Quran · Dhikr · Calls only",
+  "dashboardSaved": "Saved",
+  "dashboardEditWidgets": "Edit Widgets",
+  "dashboardWidgetsHint": "Toggle widgets to show or hide them on your dashboard",
+  "dashboardCharityLog": "CHARITY LOG",
+  "dashboardTotalCharity": "Total Charity",
+  "dashboardEntries": "Entries",
+  "dashboardCharityHint": "Tap + to record your sadaqah",
+  "dashboardLogCharity": "Log Charity",
+  "dashboardCharityDescriptionHint": "What did you give? (e.g. Masjid donation)",
+  "dashboardAmount": "Amount",
+  "dashboardCategoryUpper": "CATEGORY",
+  "dashboardSupportSukoonCharity": "Support Sukoon — donate as sadaqah jariyah",
+  "dashboardSaveEntry": "Save Entry",
+  "dashboardAllCharityEntries": "All Charity Entries",
+  "dashboardDuaUpper": "DUA",
+  "dashboardArabicUpper": "ARABIC",
+  "dashboardTapSeeTranslation": "Tap to see translation",
+  "dashboardTranslationUpper": "TRANSLATION",
+  "dashboardTapSeeArabic": "Tap to see Arabic",
+  "dashboardFastingTimes": "FASTING TIMES",
+  "dashboardUnavailable": "Unavailable",
+  "dashboardFetchingTimes": "Fetching times…",
+  "dashboardFastingDone": "done",
+  "dashboardLoadingFasting": "Loading fasting times…",
+  "dashboardQuickNote": "Quick Note",
+  "dashboardWriteNote": "Write something...",
+  "dashboardPreparingOffline": "Preparing offline content...",
+  "dashboardOfflinePending": "Offline content pending",
+  "dashboardOfflineContent": "Offline Content",
+  "dashboardHadiths": "Hadiths",
+  "dashboardDownloaded": "Downloaded",
+  "dashboardPending": "Pending",
+  "dashboardPreparing": "Preparing...",
+  "dashboardStartDownload": "Start Download",
+  "dashboardRedownloadAll": "Re-download All",
+  "dashboardJustNow": "Just now",
+  "dashboardAllSurahs": "All 114 surahs",
+  "dashboardNotDownloaded": "Not downloaded",
+  "dashboardDownload": "Download",
+  "dashboardThanksSukoon": "JazakAllah for using Sukoon",
+  "dashboardRatingExplanation": "Your rating helps other Muslims discover this app. We read every review and improve based on your feedback.",
+  "dashboardConstantlyImproving": "We're constantly improving",
+  "dashboardImproveQuranSeerah": "Richer Quran & Seerah experience",
+  "dashboardImproveFocus": "Smarter app timer & focus tools",
+  "dashboardImproveDhikrDua": "Dhikr, Dua & Islamic content growing",
+  "dashboardImproveBugs": "Bugs fixed in every single update",
+  "dashboardImproveFeedback": "Your feedback directly shapes the app",
+  "dashboardFeedbackFirst": "Facing an issue? Share feedback first — we fix things fast, insha'Allah.",
+  "dashboardShareFeedback": "Share Feedback Instead",
+  "dashboardMaybeLater": "Maybe later",
+  "dashboardUpgrade": "Upgrade",
+  "dashboardPremiumActive": "Premium Active",
+  "dashboardThanksSupport": "Thank you for your support!",
+  "dashboardPlan": "Plan",
+  "dashboardLifetimeFree": "Lifetime — Free",
+  "dashboardStatus": "Status",
+  "dashboardAllUnlocked": "All features unlocked",
+  "dashboardAllUnlockedCheck": "All features unlocked ✓",
+  "dashboardUnlockAll": "Unlock all features & themes",
+  "dashboardPremiumActiveCheck": "Premium Active ✓",
+  "dashboardAllUnlockedFree": "All features unlocked — Free forever",
+  "dashboardPremiumFeature": "Premium Feature",
+  "dashboardTapUnlock": "Tap to unlock",
+  "dashboardQadhaUpper": "QADHA NAMAZ",
+  "dashboardQadhaEnterEstimate": "Enter your estimated missed prayers",
+  "dashboardQadhaSetupHint": "Estimate how many prayers you missed since becoming baligh. Once locked, track your progress.",
+  "dashboardQadhaAtLeastOne": "Enter at least one prayer count",
+  "dashboardQadhaResetHint": "You can reset this later from settings if needed.",
+  "dashboardLock": "Lock",
+  "dashboardQadhaAllComplete": "All qadha prayers completed! ✨",
+  "dashboardQadhaClearWarning": "This will clear all your Qadha data. You'll need to set up again.",
+  "dashboardRamadanMubarak": "Ramadan Mubarak",
+  "dashboardTaraweeh": "Taraweeh",
+  "dashboardPrayedCheck": "Prayed ✓",
+  "dashboardTapMark": "Tap to mark",
+  "dashboardFasting": "Fasting",
+  "dashboardKeptCheck": "Kept ✓",
+  "dashboardPossibleQadr": "Possible Laylatul Qadr!",
+  "dashboardQadr": "Laylatul Qadr",
+  "dashboardOpenDeen": "Open Deen Mode →",
+  "dashboardSeekOddNights": "Seek in odd nights",
+  "dashboardFast": "Fast",
+  "dashboardGuardian": "Guardian",
+  "dashboardSeeker": "Seeker",
+  "dashboardMindful": "Mindful",
+  "dashboardBeginner": "Beginner",
+  "dashboardDhikr": "Dhikr",
+  "dashboardPrayers": "Prayers",
+  "dashboardIslamicTime": "Islamic Time",
+  "dashboardTimeSaved": "Time Saved",
+  "dashboardCalculatingBarakah": "Calculating your Barakah...",
+  "dashboardWeeklyBarakah": "Weekly Barakah",
+  "dashboardKeepItGoing": "Keep it going!",
+  "libraryNoVersesAvailable": "No verses available",
+  "libraryCopyVerse": "Copy verse",
+  "libraryTafseer": "Tafseer",
+  "libraryJumpToVerse": "Jump to verse",
+  "libraryPlayRecitation": "Play Recitation",
+  "libraryAudioNotAvailableForThisSurah": "Audio not available for this surah",
+  "libraryFailedToLoadAudioRecitation": "Failed to load audio recitation",
+  "libraryReadingGoal": "Reading goal: ",
+  "libraryClassic": "Classic",
+  "libraryMushaf": "Mushaf",
+  "libraryAppTheme": "App Theme",
+  "libraryMasterTheme": "Master Theme",
+  "libraryPickTheVisualPersonality": "Pick the visual personality",
+  "libraryAppearanceMode": "Appearance Mode",
+  "libraryChooseHowLightDarkShouldApply": "Choose how light/dark should apply",
+  "libraryErrorLoadingQuran": "Error loading Quran",
+  "libraryAllSurahs": "All Surahs",
+  "libraryAlQuran": "Al-Quran",
+  "libraryReadHistory": "Read History",
+  "libraryFrequentlyRead": "Frequently Read",
+  "libraryMeccan": "Meccan",
+  "libraryMedinan": "Medinan",
+  "libraryTryChapterNameAlKahfOrChapterVerse2188": "Try chapter name (Al-Kahf) or chapter:verse (2:188)",
+  "librarySearchTheQuranByNameOrVerse": "Search the Quran by name or verse",
+  "libraryRecentSearches": "Recent searches",
+  "libraryVerse": "Verse",
+  "libraryChapterName": "Chapter name",
+  "libraryNoResults": "No results",
+  "libraryTRANSLATION": "TRANSLATION",
+  "libraryAUDIORECITATION": "AUDIO RECITATION",
+  "libraryREADING": "READING",
+  "libraryOFFLINEDOWNLOADS": "OFFLINE DOWNLOADS",
+  "libraryShowTranslation": "Show Translation",
+  "libraryDisplayVerseTranslationBelowArabic": "Display verse translation below Arabic",
+  "libraryQuranSettings": "Quran Settings",
+  "libraryTranslationLanguage": "Translation Language",
+  "librarySelectTheLanguageForQuranTranslation": "Select the language for Quran translation",
+  "libraryNoLanguagesAvailable": "No languages available",
+  "libraryRTL": "RTL",
+  "libraryCouldNotLoadLanguages": "Could not load languages",
+  "libraryAudioReciter": "Audio Reciter",
+  "libraryChooseYourPreferredQuranReciter": "Choose your preferred Quran reciter",
+  "libraryCouldNotLoadReciters": "Could not load reciters",
+  "libraryArabicFont": "Arabic Font",
+  "libraryChooseYourPreferredQuranArabicFont": "Choose your preferred Quran Arabic font",
+  "libraryTafseerEdition": "Tafseer Edition",
+  "libraryChooseYourPreferredTafseerCommentary": "Choose your preferred tafseer commentary",
+  "libraryCouldNotLoadEditions": "Could not load editions",
+  "librarySomeSurahsFailedTapToRetry": "Some surahs failed. Tap to retry.",
+  "libraryDownloadTranslationsToReadTheQuranOfflineInAnyLanguage": "Download translations to read the Quran offline in any language.",
+  "libraryThisWillRemoveTheOfflineTranslationYouCanReDownloadItLater": "This will remove the offline translation. You can re-download it later.",
+  "libraryCopiedToClipboard": "Copied to clipboard",
+  "libraryTafseerNotAvailable": "Tafseer not available",
+  "libraryTrySelectingADifferentEditionInSettings": "Try selecting a different edition in Settings",
+  "libraryCouldNotLoadTafseer": "Could not load tafseer",
+  "libraryCheckYourInternetConnection": "Check your internet connection",
+  "libraryChooseTafseer": "Choose Tafseer",
+  "librarySearchSurahNameOr2188": "Search surah name or 2:188",
+  "libraryDuasAdhkar": "Duas & Adhkar",
+  "librarySupplicationsFromQuranSunnah": "Supplications from Quran & Sunnah",
+  "librarySelectACategory": "Select a category",
+  "librarySahih": "Sahih",
+  "libraryCouldNotLoadChapters": "Could not load chapters",
+  "libraryLoadingChapters": "Loading chapters…",
+  "libraryFailedToLoadChapters": "Failed to load chapters",
+  "libraryAllHadiths": "All Hadiths",
+  "libraryCouldNotLoadHadiths": "Could not load hadiths",
+  "libraryNoHadithsFound": "No hadiths found",
+  "libraryCheckYourConnectionAndTryAgain": "Check your connection and try again",
+  "libraryTryADifferentFilter": "Try a different filter",
+  "libraryRetryLoadingMore": "Retry loading more",
+  "libraryLoadMore": "Load more",
+  "libraryLoadingHadiths": "Loading hadiths…",
+  "libraryFailedToLoadHadiths": "Failed to load hadiths",
+  "libraryTryAgain": "Try Again",
+  "libraryTransliteration": "Transliteration",
+  "libraryTranslation": "Translation",
+  "librarySource": "Source: ",
+  "libraryBenefitReward": "Benefit & Reward",
+  "librarySwipeForMore": "← swipe for more →",
+  "libraryNoDuasFound": "No duas found",
+  "libraryTryAnotherCategory": "Try another category",
+  "librarySearchHadithOrDua": "Search hadith or dua...",
+  "libraryCopy": "Copy",
+  "libraryShare": "Share",
+  "libraryLoadingHadithsAlt": "Loading hadiths...",
+  "libraryAllGrades": "All Grades",
+  "libraryHasan": "Hasan",
+  "libraryTypeToSearch": "Type to search...",
+  "librarySearching": "Searching...",
+  "libraryNoResultsFound": "No results found",
+  "libraryNarrator": "Narrator",
+  "libraryArabicText": "Arabic Text",
+  "libraryArabicTextCopied": "Arabic text copied",
+  "libraryCopyArabic": "Copy Arabic",
+  "libraryTranslationCopied": "Translation copied",
+  "libraryCopyTranslation": "Copy Translation",
+  "libraryCopyAll": "Copy All",
+  "libraryArabicCopied": "Arabic copied",
+  "libraryReferenceCopied": "Reference copied",
+  "libraryCopyReference": "Copy Reference",
+  "librarySaveToCollection": "Save to Collection",
+  "librarySearch": "Search...",
+  "libraryShowArabic": "Show Arabic",
+  "libraryHide": "Hide",
+  "libraryHideReward": "Hide Reward",
+  "libraryShowReward": "Show Reward",
+  "libraryNoBookmarksYet": "No bookmarks yet",
+  "libraryErrorLoadingData": "Error loading data",
+  "librarySearchAlt": "Search…",
+  "libraryNoSavedDuasYet": "No saved duas yet",
+  "libraryNoEntries": "No entries",
+  "libraryCopied": "Copied ✓",
+  "libraryRewardVirtue": "Reward & virtue",
+  "libraryFailedToLoadData": "Failed to load data",
+  "libraryHisnulMuslimFortressOfTheMuslim": "Hisnul Muslim — Fortress of the Muslim",
+  "libraryCATEGORIES": "CATEGORIES",
+  "libraryMySavedDuas": "My Saved Duas",
+  "libraryChapters": "Chapters",
+  "libraryContentComingSoonStayTuned": "Content coming soon, stay tuned!",
+  "libraryTheme": "Theme",
+  "libraryContinueReading": "Continue Reading",
+  "libraryNoContentAvailable": "No content available.",
+  "libraryContents": "Contents",
+  "libraryContentComingSoon": "Content Coming Soon",
+  "libraryWeAreCurrentlyAddingMoreChaptersCheckBackSoon": "We are currently adding more chapters.\nCheck back soon.",
+  "libraryBackToChapters": "Back to Chapters",
+  "libraryTESTYOURSELF": "TEST YOURSELF",
+  "libraryExcellentMastery": "Excellent mastery!",
+  "libraryGoodUnderstanding": "Good understanding!",
+  "libraryKeepStudyingYouLlGetThere": "Keep studying, you'll get there!",
+  "libraryRetryQuiz": "Retry Quiz",
+  "libraryComingSoon": "Coming soon",
+  "libraryRelease": "Release",
+  "libraryPullUpForNextUnit": "Pull up for next unit",
+  "libraryBookmark": "Bookmark",
+  "librarySUMMARY": "SUMMARY",
+  "libraryKEYLEARNINGS": "KEY LEARNINGS",
+  "libraryCOMPREHENSION": "COMPREHENSION",
+  "libraryGoodUnderstandingAlt": "Good understanding.",
+  "libraryKeepStudyingYouWillGetThere": "Keep studying — you will get there.",
+  "libraryReadingTheme": "Reading Theme",
+  "libraryAppliesAcrossTheWholeLibrary": "Applies across the whole library",
+  "libraryReadingSettings": "Reading Settings",
+  "libraryLineSpacing": "Line Spacing",
+  "libraryComfortable": "Comfortable",
+  "libraryRelaxed": "Relaxed",
+  "libraryOriginal": "Original",
+  "libraryHinglish": "Hinglish",
+  "libraryRomanUrdu": "Roman Urdu",
+  "libraryReadingLanguage": "Reading Language",
+  "libraryAppliesAcrossTheWholeBook": "Applies across the whole book",
+  "libraryMorningEvening": "Morning & Evening",
+  "libraryDailyMorningAndEveningRemembrance": "Daily morning and evening remembrance",
+  "libraryProtection": "Protection",
+  "librarySeekingAllahSProtection": "Seeking Allah's protection",
+  "libraryAfterSalah": "After Salah",
+  "librarySupplicationsAfterPrayer": "Supplications after prayer",
+  "libraryRamadan": "Ramadan",
+  "libraryFastingSuhoorIftarLaylatulQadr": "Fasting, Suhoor, Iftar, Laylatul Qadr",
+  "libraryDaroodSalawat": "Darood & Salawat",
+  "libraryBlessingsUponProphetMuhammad": "Blessings upon Prophet Muhammad ﷺ",
+  "libraryOtherBeneficialSupplications": "Other beneficial supplications",
+  "libraryMorningAdhkar": "Morning Adhkar",
+  "libraryEveningAdhkar": "Evening Adhkar",
+  "libraryAfterSalahAdhkar": "After Salah Adhkar",
+  "libraryWakingUpSleeping": "Waking Up & Sleeping",
+  "libraryHomeFamily": "Home & Family",
+  "libraryGeneralPraiseRepentance": "General Praise & Repentance",
+  "libraryFoodDrink": "Food & Drink",
+  "libraryTravelingMoving": "Traveling & Moving",
+  "libraryHardshipAnxiety": "Hardship & Anxiety",
+  "libraryIllnessDeath": "Illness & Death",
+  "libraryKnowledgeProtection": "Knowledge & Protection",
+  "libraryMosquePrayer": "Mosque & Prayer",
+  "librarySocialInteractions": "Social Interactions",
+  "libraryDressAppearance": "Dress & Appearance",
+  "libraryToiletCleanliness": "Toilet & Cleanliness",
+  "libraryPaper": "Paper",
+  "librarySepia": "Sepia",
+  "libraryBlack": "Black",
+  "libraryNord": "Nord",
+  "libraryForest": "Forest",
+  "libraryFollowDeviceSettings": "Follow device settings",
+  "libraryAlwaysLight": "Always light",
+  "libraryAlwaysDark": "Always dark",
+  "libraryManuscriptWarmthClassicDefault": "Manuscript warmth, classic default",
+  "libraryPastelModernTonesCalmAndClean": "Pastel modern tones, calm and clean",
+  "libraryNeonNightContrastModernAndFocused": "Neon-night contrast, modern and focused",
+  "libraryElegantAndSoftContrastPalette": "Elegant and soft contrast palette",
+  "libraryEarthyVintageContrastTheme": "Earthy vintage contrast theme",
+  "libraryDeveloperFavoriteNeutralPalette": "Developer favorite neutral palette",
+  "libraryTheMostAuthenticCollection": "The most authentic collection",
+  "librarySecondMostAuthenticCollection": "Second most authentic collection",
+  "libraryFocusedOnJurisprudence": "Focused on jurisprudence",
+  "libraryJurisprudenceCommentary": "Jurisprudence & commentary",
+  "libraryStrictAuthenticationCriteria": "Strict authentication criteria",
+  "libraryComprehensiveLegalTraditions": "Comprehensive legal traditions",
+  "creditsText0": "Credits & Licenses",
+  "creditsText1": "📖 Qur'an Text & Translation",
+  "creditsText2": "This application includes Qur'an text and translations for reading and reflection.",
+  "creditsText3": "Arabic Qur'an Text",
+  "creditsText4": "The Arabic Qur'an text is sourced from public domain datasets based on the Uthmanic script.",
+  "creditsText5": "English Translation",
+  "creditsText6": "English translation of the Qur'an meanings provided by public domain sources.\n\nThe translation is used for educational and spiritual purposes.\n\nNote: This is a translation of the meanings and is not a substitute for the original Arabic text.",
+  "creditsText7": "Qur'an Data Source",
+  "creditsText8": "Qur'an data structure and organization inspired by open-source Islamic resources.\n\nWe acknowledge the contributions of the global Muslim open-source community in making Qur'an data accessible.",
+  "creditsText9": "🕌 Prayer Times",
+  "creditsText10": "Accurate prayer time calculation is powered by an external API service.",
+  "creditsText11": "Aladhan Prayer Times API",
+  "creditsText12": "Prayer times are fetched from the Aladhan API (api.aladhan.com).\n\nThis free public API provides prayer times based on multiple calculation methods (ISNA, MWL, Egyptian, Umm Al-Qura, etc.).",
+  "creditsText13": "🔊 Audio & Sounds",
+  "creditsText14": "Ambient sounds and audio used in the app:",
+  "creditsText15": "Ambient Sounds",
+  "creditsText16": "Waterfall and nature ambient sounds sourced from Chosic.com and other royalty-free sound libraries.\n\nUsed for Kahf Mode and Pomodoro focus sessions.",
+  "creditsText17": "🎨 Design & Icons",
+  "creditsText18": "This application uses carefully selected resources:",
+  "creditsText19": "Material Design Icons",
+  "creditsText20": "Icons provided by Google's Material Design.",
+  "creditsText22": "Typography powered by Google Fonts — fonts are downloaded on-demand and cached locally.",
+  "creditsText23": "Lottie Animations",
+  "creditsText24": "Animated backgrounds using Lottie by Airbnb.",
+  "creditsText25": "💳 Payment Processing",
+  "creditsText26": "Donation payments are handled securely:",
+  "creditsText28": "Voluntary donation payments are processed via Razorpay.\n\nWe do not store any payment or card information. All transactions are handled securely by Razorpay.",
+  "creditsText29": "📦 Open-Source Packages",
+  "creditsText30": "This app is built with Flutter and relies on the following open-source packages:",
+  "creditsText32": "Cross-platform UI toolkit by Google.",
+  "creditsText34": "Reactive state management for Flutter.",
+  "creditsText36": "Lightweight, fast key-value database for local storage.",
+  "creditsText38": "GPS location access for prayer time calculation.",
+  "creditsText40": "Local notification scheduling for prayer alarms.",
+  "creditsText42": "Background alarm scheduling for precise prayer times.",
+  "creditsText44": "Audio playback for ambient sounds and alarm tones.",
+  "creditsText45": "Other packages",
+  "creditsText47": "View All Open-Source Licenses",
+  "creditsText48": "💙 Acknowledgments",
+  "creditsText49": "We are deeply grateful to:\n\n• The global Muslim community for preserving and sharing the Qur'an\n\n• Open-source contributors who make Islamic resources accessible\n\n• The Flutter community for building amazing tools\n\n• Aladhan.com for providing free prayer time data\n\n• All users who support this project through donations",
+  "creditsText51": "Important Note",
+  "creditsText52": "While we strive for accuracy, the English translation is a translation of meanings and should not replace reading the original Arabic Qur'an.\n\nFor religious study, please consult qualified scholars and authentic sources.",
+  "privacyText0": "Privacy Policy",
+  "privacyText1": "Last updated: 2 April 2026",
+  "privacyText2": "Sukoon Launcher (\"we\", \"our\", or \"the app\") is a peaceful Islamic launcher application designed for a focused, mindful digital life. Your privacy is very important to us. This Privacy Policy explains how we handle information when you use our application.\n\nBy using this app, you agree to the practices described in this policy.",
+  "privacyText3": "1. Information We Collect",
+  "privacyText4": "• We do not collect, store, or sell any personal data.\n\n• All user preferences — including wallpaper selection, favorites, hidden apps, prayer records, dhikr counts, Pomodoro history, app block rules, fasting logs, charity logs, Calm Watch saved videos, and settings — are stored locally on your device only using Hive local storage.\n\n• We do not require you to create an account.\n\n• No analytics, tracking, or telemetry data is collected or transmitted.",
+  "privacyText5": "2. Location Access",
+  "privacyText6": "• The app requests location permission (GPS and network) solely to calculate accurate prayer times (Salah times) and Qibla direction based on your geographic coordinates.\n\n• Location data is processed on-device only and is never transmitted, stored on any server, or shared with third parties.\n\n• Granting location permission is optional — you can manually set your location in settings if preferred.",
+  "privacyText7": "3. App Usage Access Permission",
+  "privacyText8": "• If you enable the App Timer or App Blocker features, the app may request Usage Access permission.\n\n• Usage data is processed only on your device to show you how long you spend in each app and to enforce time limits you set.\n\n• We do not collect, store, or transmit app usage information to any server.\n\n• Granting this permission is entirely optional.",
+  "privacyText9": "4. Notification Access",
+  "privacyText10": "• If you enable the Notification Filter feature, the app requests Notification Listener permission to capture and display your notifications inside the launcher.\n\n• Notification data is cached locally on your device and never transmitted externally.\n\n• This feature allows you to manage, filter, and dismiss notifications without leaving the launcher.\n\n• Granting this permission is entirely optional.",
+  "privacyText11": "5. Installed Apps Information",
+  "privacyText12": "• As a launcher application, Sukoon reads the list of installed applications that have a launcher activity, in order to display, search, and launch apps on your home screen and app drawer.\n\n• This information is processed entirely on your device and is never transmitted, uploaded, or shared with any server or third party.",
+  "privacyText13": "6. Alarms, Notifications & Background Services",
+  "privacyText14": "• The app uses exact alarm scheduling (SCHEDULE_EXACT_ALARM) to deliver Prayer Alarms (Salah Wake) at precise prayer times.\n\n• The app uses a foreground service for the App Blocker feature to monitor and enforce app time limits you configure.\n\n• The app may show notifications for prayer reminders, Pomodoro timer completion, and app time-limit alerts.\n\n• Wake Lock permission is used to ensure alarm sounds play reliably even when the screen is off.\n\n• Boot Completed permission is used to restart the App Blocker service after device reboot.\n\n• All alarm and notification data is stored and processed locally.",
+  "privacyText15": "7. Overlay & Do Not Disturb",
+  "privacyText16": "• The app uses System Alert Window (overlay) permission for the Kahf Mode feature, which displays a full-screen focus overlay and blocks notification bar pull-down during focus sessions.\n\n• Do Not Disturb (DND) access is requested to silence notifications during Kahf Mode sessions.\n\n• These permissions are only used when you actively start a Kahf Mode session.\n\n• Granting these permissions is entirely optional.",
+  "privacyText17": "8. Device Admin",
+  "privacyText18": "• The app optionally requests Device Admin privilege solely for the double-tap-to-lock-screen feature.\n\n• This permission is never used to control, wipe, or modify your device in any other way.\n\n• You can revoke Device Admin at any time in Android Settings.",
+  "privacyText19": "9. Qur'an & Islamic Content",
+  "privacyText20": "• The app displays Qur'an verses, Hadith, Duas, and Adhkar for inspiration and reading purposes.\n\n• All Islamic content is stored locally for offline use.\n\n• Translation sources are credited in the app's Credits section.\n\n• We do not track or collect reading activity.",
+  "privacyText21": "10. Voluntary Donations & Payment Processing",
+  "privacyText22": "• The app offers optional voluntary donations to support development. Donating is completely optional and does not unlock or restrict any features — the entire app is free.\n\n• Donations may be processed through the following trusted third-party payment processors:\n\n  – Razorpay (razorpay.com) — a PCI-DSS compliant payment gateway regulated by the Reserve Bank of India (RBI).\n  – PayPal (paypal.com) — a globally trusted payment platform.\n  – Ko-fi (ko-fi.com) — a voluntary support platform.\n\n• We do not store, access, or process any payment card details, bank account information, UPI IDs, or billing information. All payment data is handled entirely by the respective payment processor.\n\n• Razorpay may collect certain information (name, email, phone number, payment instrument details) as required to process transactions. This data is governed by Razorpay's own Privacy Policy (https://razorpay.com/privacy/).\n\n• We only receive transaction confirmation (success/failure status and transaction ID) — no sensitive financial data is shared with us.\n\n• All donations are voluntary, and by proceeding with payment, you agree to the terms of the respective payment processor.",
+  "privacyText23": "11. Refund & Cancellation Policy",
+  "privacyText24": "• All donations made through the app are voluntary contributions (sadaqah) to support the development and maintenance of Sukoon Launcher.\n\n• Since donations are not payments for goods or services, they are generally non-refundable.\n\n• However, if a transaction was made in error (e.g., duplicate payment, unauthorized transaction, or technical glitch), you may request a refund by contacting us within 7 days of the transaction.\n\n• To request a refund, please email us at mewatxpro2@gmail.com with your transaction ID, payment method, date of transaction, and reason for the refund request.\n\n• Refund requests will be reviewed within 5–7 business days. If approved, the refund will be processed to the original payment method within 7–10 business days.\n\n• Cancellation: Since donations are one-time voluntary payments (not subscriptions), there is no recurring billing to cancel. Each donation is a single, standalone transaction.",
+  "privacyText25": "12. Terms of Service",
+  "privacyText26": "• By using Sukoon Launcher, you agree to the following terms:\n\n• License: You are granted a non-exclusive, non-transferable license to use the app on your personal Android device.\n\n• Free to Use: All features of the app are provided free of charge. No purchases are required to access any functionality.\n\n• Voluntary Donations: Any donations you make are entirely voluntary and are used to support development, server infrastructure, and community growth. Donations do not constitute a purchase and do not entitle you to any additional features or services beyond what is already freely available.\n\n• Content Accuracy: While we strive to provide accurate Islamic content (prayer times, Qur'an text, Hadith, Duas), we do not guarantee absolute accuracy. Users should verify with qualified scholars for religious rulings.\n\n• No Warranty: The app is provided \"as is\" without warranties of any kind, express or implied.\n\n• Limitation of Liability: We shall not be liable for any direct, indirect, incidental, or consequential damages arising from the use of this app.\n\n• Modifications: We reserve the right to modify, update, or discontinue any feature of the app at any time.\n\n• Governing Law: These terms shall be governed by and construed in accordance with the laws of India.",
+  "privacyText27": "13. Internet Access",
+  "privacyText28": "• Internet permission is used for:\n\n  – Fetching prayer times from the Aladhan API.\n\n  – Processing voluntary donations via Razorpay, PayPal, or Ko-fi.\n\n  – Downloading Hadith content for offline access from hadithapi.com.\n\n  – Fetching video titles from YouTube's public oEmbed API when you save a link to Calm Watch.\n\n• Calm Watch uses the YouTube IFrame Player API (YouTube's official embedding method) to play videos inside the app. No personal data is sent to YouTube.\n\n• No other personal data is ever transmitted over the network.",
+  "privacyText29": "14. Storage & Media Access",
+  "privacyText30": "• The app may request storage/media access to let you select custom alarm sounds from your device.\n\n• Files are read locally and never uploaded or transmitted.",
+  "privacyText31": "15. Third-Party Services",
+  "privacyText32": "The app uses trusted third-party services including:\n\n• Aladhan API (for prayer time calculation)\n\n• Razorpay (for voluntary donation processing — razorpay.com/privacy)\n\n• PayPal (for voluntary donation processing — paypal.com/privacy)\n\n• Ko-fi (for voluntary support — ko-fi.com/privacy)\n\n• hadithapi.com (for Hadith content)\n\n• YouTube IFrame Player API (for Calm Watch in-app video playback)\n\n• YouTube oEmbed API (for fetching video titles in Calm Watch)\n\nThese services operate under their own privacy policies. No personal data is shared with any third-party service except as required for payment processing.",
+  "privacyText33": "16. Children's Privacy",
+  "privacyText34": "This app does not knowingly collect any personal information from children under the age of 13.",
+  "privacyText35": "17. Data Security",
+  "privacyText36": "All user data and settings are stored locally on the device using encrypted local storage. No data is transmitted to external servers. We take reasonable steps to protect the app from unauthorized access.",
+  "privacyText37": "18. Changes to This Policy",
+  "privacyText38": "We may update this Privacy Policy from time to time. Any changes will be reflected on this page with an updated date.",
+  "privacyText39": "19. Merchant / Developer Information",
+  "privacyText40": "App Name: Sukoon Launcher\n\nDeveloper: Abu Bakar (Sukoon Foundation)\n\nRegistered Address: India\n\nEmail: mewatxpro2@gmail.com\n\nWebsite: https://sukoon-launcher.web.app (if applicable)\n\nThis information is provided as required by payment processors (Razorpay, PayPal) for merchant verification.",
+  "privacyText41": "20. Contact Us",
+  "privacyText42": "If you have any questions, concerns, or refund requests regarding this Privacy Policy, you may contact us at:\n\n📧 mewatxpro2@gmail.com\n\n💬 WhatsApp: +91 81711 14186\n\nWe aim to respond to all inquiries within 48 hours.",
+  "creditsLicenseLabel": "License: {license}",
+  "@creditsLicenseLabel": {
+    "placeholders": {
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardPrayerTimes": "Prayer Times",
+  "dashboardPrayerTracker": "Prayer Tracker",
+  "dashboardQadhaNamaz": "Qadha Namaz",
+  "dashboardSadaqah": "Sadaqah",
+  "dashboardZakat": "Zakat",
+  "dashboardKaffarah": "Kaffarah",
+  "dashboardFidyah": "Fidyah",
+  "dashboardLillah": "Lillah",
+  "dashboardHadithGift": "Hadith Gift",
+  "dashboardOther": "Other",
+  "dashboardCategoryAll": "All",
+  "dashboardCategoryFaith": "Faith",
+  "dashboardCategoryCharacter": "Character",
+  "dashboardCategoryWorship": "Worship",
+  "dashboardCategorySocial": "Social",
+  "dashboardCategoryWisdom": "Wisdom",
+  "dashboardCategoryParadise": "Paradise",
+  "dashboardCategoryMorning": "Morning",
+  "dashboardCategoryEvening": "Evening",
+  "dashboardCategoryProtection": "Protection",
+  "dashboardCategoryWaking": "Waking",
+  "dashboardCategorySleeping": "Sleeping",
+  "dashboardCategoryBeforeEating": "Before Eating",
+  "dashboardCategoryAfterEating": "After Eating",
+  "dashboardCategoryEnteringMosque": "Entering Mosque",
+  "dashboardCategoryLeavingMosque": "Leaving Mosque",
+  "dashboardCategoryBeforePrayer": "Before Prayer",
+  "dashboardCategoryAfterPrayer": "After Prayer",
+  "dashboardCategoryTravel": "Travel",
+  "dashboardCategoryReturning": "Returning",
+  "dashboardCategoryEnteringHome": "Entering Home",
+  "dashboardCategoryLeavingHome": "Leaving Home",
+  "dashboardCategoryEnteringBathroom": "Entering Bathroom",
+  "dashboardCategoryLeavingBathroom": "Leaving Bathroom",
+  "dashboardCategoryDistress": "Distress",
+  "dashboardCategoryAnxiety": "Anxiety",
+  "dashboardCategoryDifficulty": "Difficulty",
+  "dashboardCategoryRelief": "Relief",
+  "dashboardCategoryForgiveness": "Forgiveness",
+  "dashboardCategoryMasterIstighfar": "Sayyidul Istighfar",
+  "dashboardCategoryGuidance": "Guidance",
+  "dashboardCategoryIstikhara": "Istikhara",
+  "dashboardCategoryVisitingSick": "Visiting Sick",
+  "dashboardCategoryHealing": "Healing",
+  "dashboardCategoryGratitude": "Gratitude",
+  "dashboardCategoryBlessing": "Blessing",
+  "dashboardCategoryEvilEye": "Evil Eye",
+  "dashboardCategoryParents": "Parents",
+  "dashboardCategoryFamily": "Family",
+  "dashboardCategoryDeceased": "Deceased",
+  "dashboardCategoryPatience": "Patience",
+  "dashboardDuaQadr": "Laylat-al-Qadr",
+  "dashboardDuaIftar": "Iftar Dua",
+  "dashboardDuaSuhoor": "Suhoor Dua",
+  "dashboardDuaBothWorlds": "Best of Both Worlds",
+  "dashboardDuaRamadan": "Approaching Ramadan",
+  "dashboardDuaGuidance": "Guidance",
+  "dashboardDuaDirection": "Direction",
+  "dashboardDuaDeceased": "For the Deceased",
+  "dashboardDuaSteadfast": "Steadfast in Prayer",
+  "dashboardDuaGratitude": "Remembrance & Gratitude",
+  "dashboardDuaCrescent": "Seeing Crescent Moon",
+  "dashboardDuaAnger": "Anger while Fasting",
+  "dashboardReminderBismillah": "Begin with Bismillah",
+  "dashboardReminderHamd": "Say Alhamdulillah",
+  "dashboardReminderSubhan": "Remember SubhanAllah",
+  "dashboardReminderIstighfar": "Seek Istighfar",
+  "dashboardReminderTawhid": "La ilaha illallah",
+  "dashboardReminderTakbir": "Allah is Greatest",
+  "dashboardReminderDua": "Make Dua for goodness",
+  "dashboardReminderSalawat": "Send salawat upon the Prophet ﷺ",
+  "dashboardLessMinute": "less than a minute",
+  "dashboardNotificationsSilent": "🔕 Notifications silenced · Pure focus",
+  "dashboardAlhamdulillah": "AlHamdulillah",
+  "dashboardDeenElapsedTitle": "MashaAllah, {count} minutes!",
+  "@dashboardDeenElapsedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDeenLeaveDelay": "Leave ({count} s)",
+  "@dashboardDeenLeaveDelay": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDeenLeaveBody": "You’ve spent {count} minutes in Deen Mode — MashaAllah!\n\nMay Allah accept your efforts and grant you tranquility.\n\nAre you sure you want to leave?",
+  "@dashboardDeenLeaveBody": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDeenEarlyBefore": "You’ve only been here {duration}.",
+  "@dashboardDeenEarlyBefore": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardDeenEarlyAfter": "Stay a little longer — your soul deserves this peace.",
+  "dashboardDeenMidBefore": "You’re building a beautiful habit.",
+  "dashboardDeenMidAfter": "Continue your journey — every second counts.",
+  "dashboardSurahs114": "114 Surahs",
+  "dashboardBooks9": "9 Books",
+  "dashboardDhikrFallback": "Dhikr {count}",
+  "@dashboardDhikrFallback": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDhikrYear": "Dhikr • {year}",
+  "@dashboardDhikrYear": {
+    "placeholders": {
+      "year": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardSavedVersesCount": "{count, plural, =0{No verses saved} =1{1 verse saved} other{{count} verses saved}}",
+  "@dashboardSavedVersesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardCharityMore": "{count, plural, =1{+ 1 more entry} other{+ {count} more entries}}",
+  "@dashboardCharityMore": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardTotalCount": "{count} total",
+  "@dashboardTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@dashboardDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@dashboardMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@dashboardHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardNow": "now",
+  "dashboardInMinutes": "in {count}m",
+  "@dashboardInMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardInHoursMinutes": "in {hours}h {minutes}m",
+  "@dashboardInHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardInHours": "in {count}h",
+  "@dashboardInHours": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardLastUpdated": "Last updated: {time}",
+  "@dashboardLastUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardSurahsDownloaded": "{count}/114 surahs",
+  "@dashboardSurahsDownloaded": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardLockQadhaTitle": "Lock {count} Qadha Prayers?",
+  "@dashboardLockQadhaTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardQadhaSummary": "Fajr: {fajr} · Dhuhr: {dhuhr} · Asr: {asr}\nMaghrib: {maghrib} · Isha: {isha}",
+  "@dashboardQadhaSummary": {
+    "placeholders": {
+      "fajr": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "dhuhr": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "asr": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "maghrib": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "isha": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardQadhaRemainingOf": "{remaining} remaining of {total}",
+  "@dashboardQadhaRemainingOf": {
+    "placeholders": {
+      "remaining": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardQadhaPrayedCount": "{count} prayed",
+  "@dashboardQadhaPrayedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardRamadanNight": "Night {night} of 30",
+  "@dashboardRamadanNight": {
+    "placeholders": {
+      "night": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardPercentComplete": "{percent}% complete",
+  "@dashboardPercentComplete": {
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardNightsLeft": "{count, plural, =0{No nights left} =1{1 night left} other{{count} nights left}}",
+  "@dashboardNightsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardHideWeek": "Hide Week {week} History",
+  "@dashboardHideWeek": {
+    "placeholders": {
+      "week": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardSeeWeek": "See Week {week} History",
+  "@dashboardSeeWeek": {
+    "placeholders": {
+      "week": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardNextOddNight": "Next odd: Night {night}",
+  "@dashboardNextOddNight": {
+    "placeholders": {
+      "night": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardWeekShort": "Wk {week}",
+  "@dashboardWeekShort": {
+    "placeholders": {
+      "week": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardWeekNights": "Week {week}  ·  Nights {start}–{end}",
+  "@dashboardWeekNights": {
+    "placeholders": {
+      "week": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "start": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "end": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardNightShort": "N{night}",
+  "@dashboardNightShort": {
+    "placeholders": {
+      "night": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardDayStreak": "{count, plural, =1{1 day streak!} other{{count} day streak!}}",
+  "@dashboardDayStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardBarakahScore": "Barakah {score}%",
+  "@dashboardBarakahScore": {
+    "placeholders": {
+      "score": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardWeeklyShare": "📿 My Weekly Barakah Report\n\n✨ Spiritual Score: {score}/100\n🏆 Level: {level}\n\n📊 This Week:\n• {dhikr} dhikr completed\n• {worshipTime} of Islamic time\n• {savedTime} saved from distractions\n• {streak} day streak 🔥\n\nMay Allah bless our efforts. 🤲\n\n#Barakah #IslamicProductivity #SukoonLauncher",
+  "@dashboardWeeklyShare": {
+    "placeholders": {
+      "score": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "level": {
+        "type": "String"
+      },
+      "dhikr": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "worshipTime": {
+        "type": "String"
+      },
+      "savedTime": {
+        "type": "String"
+      },
+      "streak": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryVerseCount": "{count, plural, =1{1 verse} other{{count} verses}}",
+  "@libraryVerseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryChapterCount": "{count, plural, =1{1 chapter} other{{count} chapters}}",
+  "@libraryChapterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryHadithCount": "{count, plural, =1{1 hadith} other{{count} hadiths}}",
+  "@libraryHadithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryDuaCount": "{count, plural, =1{1 supplication} other{{count} supplications}}",
+  "@libraryDuaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryUnitCount": "{count, plural, =1{1 unit} other{{count} units}}",
+  "@libraryUnitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryReciteTimes": "{count, plural, =1{Recite once} other{Recite {count} times}}",
+  "@libraryReciteTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryReadCount": "{count} read",
+  "@libraryReadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryLoadedCount": "{count} loaded",
+  "@libraryLoadedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryRemainingCount": "Load more · {count} remaining",
+  "@libraryRemainingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryQuestionProgress": "Question {current} of {total}",
+  "@libraryQuestionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryCorrectScore": "{score}/{total} Correct",
+  "@libraryCorrectScore": {
+    "placeholders": {
+      "score": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryUnitProgress": "Unit {current} / {total}",
+  "@libraryUnitProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryChapterNumber": "Chapter {number}",
+  "@libraryChapterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryHadithChapterNumber": "Chapter {number}",
+  "@libraryHadithChapterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryReadMinutes": "{count} min read",
+  "@libraryReadMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "librarySurahVerse": "{surah} · verse {verse}",
+  "@librarySurahVerse": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryGoToVerse": "Go to {reference}",
+  "@libraryGoToVerse": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySurahNumber": "Surah {number}",
+  "@librarySurahNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryDownloadProgress": "Downloading… {completed}/{total}",
+  "@libraryDownloadProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "libraryTafseerDownloaded": "{edition} – Tafseer downloaded!",
+  "@libraryTafseerDownloaded": {
+    "placeholders": {
+      "edition": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteTranslation": "Delete {language} Translation?",
+  "@libraryDeleteTranslation": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySavedToCollection": "Saved to {collection}",
+  "@librarySavedToCollection": {
+    "placeholders": {
+      "collection": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryNarratorChain": "Chain: {chain}",
+  "@libraryNarratorChain": {
+    "placeholders": {
+      "chain": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryBookLoadError": "Could not load book",
+  "libraryStudyAidDisclaimer": "The summary, key learnings and quiz below are AI-generated study aids — not from the book — and may contain mistakes. Please verify against the text above and authentic sources.",
+  "libraryHisnulTitle1": "Opening morning remembrance",
+  "libraryHisnulTitle2": "Morning tawhid and gratitude",
+  "libraryHisnulTitle3": "Sayyid al-Istighfar – Master supplication for forgiveness",
+  "libraryHisnulTitle4": "Morning testimony of faith (x4)",
+  "libraryHisnulTitle5": "Morning gratitude for blessings",
+  "libraryHisnulTitle6": "Morning surahs of protection (x3)",
+  "libraryHisnulTitle7": "Contentment with Allah, Islam, and the Prophet",
+  "libraryHisnulTitle8": "Opening evening remembrance",
+  "libraryHisnulTitle9": "Evening tawhid and gratitude",
+  "libraryHisnulTitle10": "Protection in the name of Allah (x3)",
+  "libraryHisnulTitle11": "Evening testimony of faith (x4)",
+  "libraryHisnulTitle12": "Seeking refuge from evil of creation (x3)",
+  "libraryHisnulTitle13": "Evening Sayyid al-Istighfar",
+  "libraryHisnulTitle14": "Evening surahs of protection (x3)",
+  "libraryHisnulTitle15": "Seeking forgiveness and salutation of peace",
+  "libraryHisnulTitle16": "Tahlil after salah",
+  "libraryHisnulTitle17": "Post-salah tasbeeh, tahmid, and takbir",
+  "libraryHisnulTitle18": "Ayat al-Kursi after every obligatory salah",
+  "libraryHisnulTitle19": "Surahs after Fajr and Maghrib (x3)",
+  "libraryHisnulTitle20": "Supplication for help in worship",
+  "libraryHisnulTitle21": "Protection from cowardice, miserliness, and the grave",
+  "libraryHisnulTitle22": "Upon waking from sleep",
+  "libraryHisnulTitle23": "Before going to sleep",
+  "libraryHisnulTitle24": "Protection from punishment before sleep (x3)",
+  "libraryHisnulTitle25": "Tasbeeh, Tahmid, and Takbir before sleep",
+  "libraryHisnulTitle26": "Three surahs before sleep (x3)",
+  "libraryHisnulTitle27": "Ayat al-Kursi before sleeping",
+  "libraryHisnulTitle28": "Glorification before sleep",
+  "libraryHisnulTitle29": "Upon entering the home",
+  "libraryHisnulTitle30": "Upon leaving the home",
+  "libraryHisnulTitle31": "Protection of family and children",
+  "libraryHisnulTitle32": "Before marital relations",
+  "libraryHisnulTitle33": "Entering home greeting",
+  "libraryHisnulTitle34": "Upon wearing new or any clothing",
+  "libraryHisnulTitle35": "Congratulating someone on new clothing",
+  "libraryHisnulTitle36": "Asking good from a new garment",
+  "libraryHisnulTitle37": "Dua when looking in the mirror",
+  "libraryHisnulTitle38": "Before entering the toilet",
+  "libraryHisnulTitle39": "Upon exiting the toilet",
+  "libraryHisnulTitle40": "Before performing wudu",
+  "libraryHisnulTitle41": "Before eating",
+  "libraryHisnulTitle42": "When forgetting to say Bismillah at the start",
+  "libraryHisnulTitle43": "After eating",
+  "libraryHisnulTitle44": "When breaking the fast",
+  "libraryHisnulTitle45": "Supplication for the host who feeds you",
+  "libraryHisnulTitle46": "Upon entering the mosque",
+  "libraryHisnulTitle47": "Upon leaving the mosque",
+  "libraryHisnulTitle48": "After hearing the adhan",
+  "libraryHisnulTitle49": "Opening supplication of prayer (Istiftah)",
+  "libraryHisnulTitle50": "Tasbeeh in ruku (x3)",
+  "libraryHisnulTitle51": "Tasbeeh in sujud (x3)",
+  "libraryHisnulTitle52": "The Tashahud",
+  "libraryHisnulTitle53": "Upon riding a vehicle or starting a journey",
+  "libraryHisnulTitle54": "Returning from a journey",
+  "libraryHisnulTitle55": "Upon entering a new town or city",
+  "libraryHisnulTitle56": "When stopping at a place during travel",
+  "libraryHisnulTitle57": "Dua for protection during travel at night",
+  "libraryHisnulTitle58": "Protection from being led astray",
+  "libraryHisnulTitle59": "Protection from anxiety and grief",
+  "libraryHisnulTitle60": "Dua of Yunus (as) in distress",
+  "libraryHisnulTitle61": "Dua when afflicted by calamity",
+  "libraryHisnulTitle62": "Reliance on Allah when overwhelmed",
+  "libraryHisnulTitle63": "Comprehensive dua for removing sadness",
+  "libraryHisnulTitle64": "Dua when facing a difficult matter",
+  "libraryHisnulTitle65": "Ruqyah – seeking cure from Allah",
+  "libraryHisnulTitle66": "Ruqyah using Allah's name and refuge from pain (x7)",
+  "libraryHisnulTitle67": "Visiting the sick",
+  "libraryHisnulTitle68": "Ruqyah by Jibril (as)",
+  "libraryHisnulTitle69": "Supplication for the deceased in funeral prayer",
+  "libraryHisnulTitle70": "Closing the eyes of the deceased",
+  "libraryHisnulTitle71": "Islamic greeting",
+  "libraryHisnulTitle72": "Response to the Islamic greeting",
+  "libraryHisnulTitle73": "When sneezing",
+  "libraryHisnulTitle74": "When becoming angry",
+  "libraryHisnulTitle75": "Thanking someone for a kindness",
+  "libraryHisnulTitle76": "Responding to good news",
+  "libraryHisnulTitle77": "Response to congratulations",
+  "libraryHisnulTitle78": "Protection from harmful knowledge",
+  "libraryHisnulTitle79": "Asking for beneficial knowledge and pure sustenance",
+  "libraryHisnulTitle80": "Protection from the evil eye",
+  "libraryHisnulTitle81": "Morning supplication for protection of the day",
+  "libraryHisnulTitle82": "Seeking refuge from the punishment of the grave",
+  "libraryHisnulTitle83": "Glorification with praise (x100)",
+  "libraryHisnulTitle84": "The two phrases beloved to the Most Merciful",
+  "libraryHisnulTitle85": "Tahlil – best of dhikr (x100)",
+  "libraryHisnulTitle86": "Complete glorification phrase",
+  "libraryHisnulTitle87": "Seeking forgiveness and acceptance of repentance",
+  "libraryHisnulTitle88": "Comprehensive dua for this world and the hereafter",
+  "libraryHisnulTitle89": "Istighfar – seeking forgiveness throughout the day",
+  "libraryHisnulTitle90": "Glorification in the closing of a gathering (Kaffaratul-Majlis)",
+  "libraryContentLabel1": "Morning Remembrance",
+  "libraryContentLabel2": "Evening Remembrance",
+  "libraryContentLabel3": "Seeking Protection (Morning)",
+  "libraryContentLabel4": "Seeking Refuge",
+  "libraryContentLabel5": "Protection from Evil",
+  "libraryContentLabel6": "Before Sleeping",
+  "libraryContentLabel7": "Sleeping Dua",
+  "libraryContentLabel8": "Upon Waking Up",
+  "libraryContentLabel9": "Before Eating",
+  "libraryContentLabel10": "After Eating",
+  "libraryContentLabel11": "When Forgetting Bismillah",
+  "libraryContentLabel12": "After Drinking Water",
+  "libraryContentLabel13": "Starting a Journey",
+  "libraryContentLabel14": "Returning from Travel",
+  "libraryContentLabel15": "Entering a Town or City",
+  "libraryContentLabel16": "Seeking Forgiveness (Sayyidul Istighfar)",
+  "libraryContentLabel17": "Simple Istighfar",
+  "libraryContentLabel18": "For Anxiety and Sorrow",
+  "libraryContentLabel19": "In Times of Distress",
+  "libraryContentLabel20": "For Guidance",
+  "libraryContentLabel21": "Istikhara (Seeking Guidance)",
+  "libraryContentLabel22": "Expressing Gratitude",
+  "libraryContentLabel23": "When Seeing Someone in Trial",
+  "libraryContentLabel24": "Upon Receiving Good News",
+  "libraryContentLabel25": "For Good Health",
+  "libraryContentLabel26": "For Healing",
+  "libraryContentLabel27": "Visiting the Sick",
+  "libraryContentLabel28": "Seeking Beneficial Knowledge",
+  "libraryContentLabel29": "Increase in Knowledge",
+  "libraryContentLabel30": "Before Studying",
+  "libraryContentLabel31": "Dua for Suhoor",
+  "libraryContentLabel32": "Dua for Breaking Fast (Iftar)",
+  "libraryContentLabel33": "Short Iftar Dua",
+  "libraryContentLabel34": "Before Breaking Fast",
+  "libraryContentLabel35": "Laylatul Qadr - Best Dua",
+  "libraryContentLabel36": "During Ramadan",
+  "libraryContentLabel37": "For Accepted Fasting",
+  "libraryContentLabel38": "After Taraweeh Prayer",
+  "libraryContentLabel39": "Seeking Forgiveness in Ramadan",
+  "libraryContentLabel40": "Last Ten Nights of Ramadan",
+  "libraryContentLabel41": "For Parents",
+  "libraryContentLabel42": "For Spouse and Children",
+  "libraryContentLabel43": "For Righteous Offspring",
+  "libraryContentLabel44": "Comprehensive Dua",
+  "libraryContentLabel45": "For All Good",
+  "libraryContentLabel46": "For Steadfastness",
+  "libraryContentLabel47": "Entering the Masjid",
+  "libraryContentLabel48": "Leaving the Masjid",
+  "libraryContentLabel49": "Takbir after Tasleem",
+  "libraryContentLabel50": "Istighfar (3 times)",
+  "libraryContentLabel51": "Peace and Glory",
+  "libraryContentLabel52": "Tawheed Declaration",
+  "libraryContentLabel53": "Nullifying Dua",
+  "libraryContentLabel54": "Seeking Forgiveness and Help",
+  "libraryContentLabel55": "Subhanallah (33 times)",
+  "libraryContentLabel56": "Alhamdulillah (33 times)",
+  "libraryContentLabel57": "Allahu Akbar (33 times)",
+  "libraryContentLabel58": "Completing to 100",
+  "libraryContentLabel59": "Ayatul Kursi",
+  "libraryContentLabel60": "Darood Ibrahim",
+  "libraryContentLabel61": "Simple Salawat",
+  "libraryContentLabel62": "Darood Lakhi (100,000 rewards)",
+  "libraryContentLabel63": "Durood Tunajjina (Dua of Safety)",
+  "libraryContentLabel64": "Durood Nariya (Dua of Light)",
+  "libraryContentLabel65": "Friday Special Darood",
+  "libraryContentLabel66": "Morning & Evening Darood",
+  "libraryContentLabel67": "Sahih al-Bukhari",
+  "libraryContentLabel68": "Sahih Muslim",
+  "libraryContentLabel69": "Sunan Abu Dawud",
+  "libraryContentLabel70": "Jami at-Tirmidhi",
+  "libraryContentLabel71": "Sunan an-Nasa'i",
+  "libraryContentLabel72": "Sunan Ibn Majah",
+  "libraryContentLabel73": "Bukhari",
+  "libraryContentLabel74": "Muslim",
+  "libraryContentLabel75": "Abu Dawud",
+  "libraryContentLabel76": "Tirmidhi",
+  "libraryContentLabel77": "Nasa'i",
+  "libraryContentLabel78": "Ibn Majah",
+  "libraryContentLabel79": "Da'if",
+  "libraryContentLabel80": "Ungraded",
+  "libraryContentLabel81": "Prayer",
+  "libraryContentLabel82": "Fasting",
+  "libraryContentLabel83": "Charity",
+  "libraryContentLabel84": "Hajj",
+  "libraryContentLabel85": "Character",
+  "libraryContentLabel86": "Knowledge",
+  "libraryContentLabel87": "Family",
+  "libraryContentLabel88": "Faith",
+  "libraryContentLabel89": "Jihad",
+  "libraryContentLabel90": "Business",
+  "libraryContentLabel91": "Health",
+  "libraryContentLabel92": "Marriage",
+  "libraryContentLabel93": "Supplication",
+  "libraryContentLabel94": "Manners",
+  "libraryContentLabel95": "Prophethood",
+  "libraryContentLabel96": "Follow your device setting",
+  "libraryContentLabel97": "Always use light mode",
+  "libraryContentLabel98": "Always use dark mode",
+  "backupFileAccessError": "Could not access the file.",
+  "backupFileMissing": "File not found.",
+  "backupInvalidFormat": "Invalid backup file format.",
+  "backupInvalidApp": "This is not a valid Sukoon Launcher backup.",
+  "backupNewerVersion": "This backup is from a newer app version. Please update the app.",
+  "backupRestoreError": "Could not restore this backup. Please check the file and try again.",
+  "backupUnknownDate": "Unknown date",
+  "backupPrayerRecords": "Prayer Records",
+  "backupDhikrCount": "Total Dhikr Count",
+  "backupNotes": "Notes",
+  "backupTodos": "Todos",
+  "backupEvents": "Events",
+  "backupDoubts": "Academic Doubts",
+  "backupBlockRules": "Block Rules",
+  "backupSavedVerses": "Saved Verses",
+  "backupCharityEntries": "Charity Entries",
+  "dhikrNotificationTitle": "Dhikr Counter",
+  "dhikrNotificationStart": "Tap to count SubhanAllah",
+  "dhikrNotificationTap": "Tap to start counting",
+  "dhikrNotificationSubhanComplete": "SubhanAllah complete! Continue for more",
+  "dhikrNotificationComplete": "Tasbih Complete! MashaAllah ✨",
+  "backupRestored": "Restored {categories} data categories and {settings} settings.\nBackup from: {date}",
+  "@backupRestored": {
+    "placeholders": {
+      "categories": {
+        "type": "int"
+      },
+      "settings": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrNotificationRemaining": "{dhikr} • {count, plural, =1{1 remaining} other{{count} remaining}}",
+  "@dhikrNotificationRemaining": {
+    "placeholders": {
+      "dhikr": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dhikrNotificationToday": "{count, plural, =1{1 counted today 🌟} other{{count} counted today 🌟}}",
+  "@dhikrNotificationToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarHijriDate": "{date} AH",
+  "calendarSourceLanguageNotice": "Source content is shown in its original English.",
+  "calendarCategoryWorship": "Worship",
+  "calendarCategoryBattle": "Battle",
+  "calendarCategoryHistorical": "Historical",
+  "calendarCategoryProphet": "Prophet’s Life",
+  "calendarCategoryCalendar": "Calendar",
+  "@calendarHijriDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryBookLanguageNotice": "Book language is independent of the app language. This book is available in English and Roman Urdu.",
+  "libraryHisnulTitle91": "Upon sighting the Ramadan crescent moon",
+  "libraryHisnulTitle92": "Breaking the fast at Iftar",
+  "libraryHisnulTitle93": "When someone abuses you while fasting",
+  "libraryHisnulTitle94": "Seeking Laylatul Qadr in the last 10 nights",
+  "libraryHisnulTitle95": "Eid Takbir",
+  "libraryHisnulTitle96": "Eid greeting to a fellow Muslim",
+  "libraryHisnulTitle97": "Witr Qunut — supplication in the last rak'ah",
+  "libraryHisnulTitle98": "Abundant istighfar in Ramadan",
+  "libraryHisnulTitle99": "Tasbih of Ramadan nights — abundant in Tarawih",
+  "libraryHisnulTitle100": "Supplication when hearing Fajr adhan in Ramadan",
+  "libraryHisnulTitle101": "Dua for a fasting person who eats at your table",
+  "libraryHisnulTitle102": "Dua at the completion of Ramadan",
+  "libraryAfterlife": "Afterlife",
+  "libraryHadithBookNumber": "Book {number}",
+  "@libraryHadithBookNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "librarySurahTitle": "Surah {name}",
+  "@librarySurahTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

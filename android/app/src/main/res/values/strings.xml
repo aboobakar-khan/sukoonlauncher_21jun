@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sukoon</string>
+    <string name="accessibility_service_label">Sukoon App Timer</string>
+    <string name="accessibility_service_summary">Detects which app is open so your time limits work instantly.</string>
+    <string name="accessibility_service_description" formatted="false">Sukoon uses this only to know which app is currently open, so your App Timer limits trigger the moment you reach them. It never reads screen content, and nothing is collected, stored, or shared — everything stays on your device, 100% offline.</string>
+    <string name="notification_listener_label">Sukoon Notification Filter</string>
+    <string name="device_admin_explanation">Allows Sukoon to lock your screen when you double-tap the home screen.</string>
+    <string name="prayer_generic">Prayer</string>
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_suhoor">Suhoor</string>
+    <string name="prayer_iftar">Iftar</string>
+    <string name="prayer_alarm_title">🕌 %1$s time</string>
+    <string name="prayer_stop_adhan">Stop Adhan</string>
+    <string name="prayer_channel_name">Prayer Adhan</string>
+    <string name="prayer_channel_description">Notification with Adhan sound at alarm volume</string>
+    <string name="prayer_message_fajr">Rise before the sun — the most beloved prayer to Allah ☀️</string>
+    <string name="prayer_message_dhuhr">Pause your day, reconnect with your Lord 🫶</string>
+    <string name="prayer_message_asr">Don’t let this prayer slip away — the angels are witnessing 🌤️</string>
+    <string name="prayer_message_maghrib">The sun has set — rush to meet your Lord 🌅</string>
+    <string name="prayer_message_isha">Close your day with peace and forgiveness 🌙</string>
+    <string name="prayer_message_suhoor">Time for Suhoor — eat well, the fast begins soon 🌙</string>
+    <string name="prayer_message_iftar">Alhamdulillah! Break your fast now 🌅</string>
+    <string name="prayer_message_default">It is time for %1$s</string>
+    <string name="salah_wake_title">SALAH WAKE</string>
+    <string name="salah_snooze">Snooze 5m</string>
+    <string name="salah_silence">Silence alarm</string>
+    <string name="salah_silence_hint">Press either volume key or turn the screen off to silence.</string>
+    <string name="blocked_app_fallback">App</string>
+    <string name="blocked_label">BLOCKED</string>
+    <string name="blocked_go_back">Go Back</string>
+    <string name="blocked_motivation_1">This urge will pass.\nYour discipline won’t.</string>
+    <string name="blocked_motivation_2">Every second of resistance\nrewires your brain.</string>
+    <string name="blocked_motivation_3">You chose to block this.\nTrust your better self.</string>
+    <string name="blocked_motivation_4">The discomfort is temporary.\nThe growth is permanent.</string>
+    <string name="blocked_motivation_5">Stay the course.\nYour future self thanks you.</string>
+    <string name="blocked_motivation_6">Distraction steals time\nyou can never get back.</string>
+    <string name="focus_channel_name">Sukoon Focus</string>
+    <string name="focus_channel_description">Shows active focus state — app timer, blocked apps</string>
+    <string name="focus_timer_title">Timer · %1$s</string>
+    <string name="focus_time_up">Time’s up</string>
+    <string name="focus_timer_return">%1$s · tap to return</string>
+    <string name="focus_muraqaba_title">Kahf Mode</string>
+    <string name="focus_muraqaba_body">Stay focused — all apps blocked</string>
+    <string name="focus_mode_title">Focus Mode</string>
+    <string name="filter_channel_name">Sukoon Filter Status</string>
+    <string name="filter_channel_description">Shows when Sukoon notification filter is active</string>
+    <string name="filter_active_title">Sukoon filter active</string>
+    <string name="filter_active_body">Active · filtering distracting notifications</string>
+    <string name="kahf_mode_title">Kahf Mode</string>
+    <string name="kahf_permission_error">Allow Do Not Disturb access for Sukoon.</string>
+    <string name="native_error_generic">Sukoon could not complete this action. Please try again.</string>
+    <string name="native_error_usage_permission">Usage access has not been granted.</string>
+    <string name="native_error_dnd_permission">Do Not Disturb access has not been granted.</string>
+    <string name="native_error_package_required">Choose an application first.</string>
+    <string name="native_error_app_unavailable">This application is unavailable.</string>
+    <string name="native_error_settings">Could not open Android settings.</string>
+    <string name="native_error_alarms">Could not update the prayer alarm.</string>
+    <plurals name="focus_minutes_left">
+        <item quantity="one">%d minute left</item>
+        <item quantity="other">%d minutes left</item>
+    </plurals>
+    <plurals name="focus_apps_blocked">
+        <item quantity="one">%d app blocked · Stay on track</item>
+        <item quantity="other">%d apps blocked · Stay on track</item>
+    </plurals>
+    <plurals name="filter_notifications_count">
+        <item quantity="one">Active · %d notification filtered</item>
+        <item quantity="other">Active · %d notifications filtered</item>
+    </plurals>
+</resources>

@@ -1,0 +1,17 @@
+{
+  "lib/features/islamic_library/screens/book_home_screen.dart::الرحيق المختوم": "Proper Arabic title of the existing book “The Sealed Nectar”; this is the book’s name, not interface copy.",
+  "lib/features/quran/screens/surah_reader_screen.dart::بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ": "Authentic Arabic Quranic text displayed as devotional source content; preserve verbatim.",
+  "lib/features/quran/screens/quran_settings_screen.dart::بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ": "Authentic Arabic Quranic text used in the Quran reading preview; preserve verbatim.",
+  "lib/screens/dhikr_history_pro_dashboard_redesigned.dart::أسماء الله الحسنى": "Established Arabic religious term retained as calligraphic source text beneath its localized label.",
+  "lib/screens/donation_screen.dart::وَأَحۡسِنُوٓاْۚ إِنَّ ٱللَّهَ يُحِبُّ ٱلۡمُحۡسِنِينَ": "Arabic Quranic quotation displayed as religious source text; preserve the original wording.",
+  "lib/screens/donation_screen.dart::“And do good, for Allah certainly loves the good-doers.”": "Existing English translation of the Quranic quotation; it is religious source content, not interface copy.",
+  "lib/screens/donation_screen.dart::Al-Baqarah 2:195 · excerpt\nDr. Mustafa Khattab, The Clear Quran": "Reference and translator attribution for the preserved Quranic quotation.",
+  "lib/screens/addiction_interrupt_screen.dart::سُبْحَانَ اللّٰهِ": "Arabic dhikr displayed as devotional source text; preserve verbatim.",
+  "lib/screens/deen_mode_screen.dart::بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ": "Authentic Arabic Quranic text displayed as devotional source content; preserve verbatim.",
+  "lib/screens/deen_mode_screen.dart::In the name of Allah, the Most Gracious, the Most Merciful": "Existing English rendering of the basmala shown as religious source text; preserve rather than retranslate it.",
+  "lib/screens/launcher_shell.dart::بِسْمِ اللَّهِ": "Arabic basmala displayed as devotional source text; preserve verbatim.",
+  "lib/widgets/charity_log_widget.dart::الصدقة تطفئ الخطيئة": "Existing Arabic religious quotation used as devotional content; preserve verbatim.",
+  "lib/widgets/charity_log_widget.dart::الصدقة تطفئ غضب الرب": "Existing Arabic religious quotation used as devotional content; preserve verbatim.",
+  "lib/widgets/bismillah_overlay.dart::بِسْمِ ٱللَّٰهِ": "Arabic basmala displayed as devotional source text; preserve verbatim.",
+  "lib/widgets/prayer_tracker_widget.dart::تَقَبَّلَ ٱللّٰهُ مِنَّا وَمِنْكُم": "Established Arabic congratulatory supplication displayed as devotional source text; preserve verbatim."
+}

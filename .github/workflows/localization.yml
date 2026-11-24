@@ -1,0 +1,41 @@
+name: Localization
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  localization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate ARB and Android contracts
+        run: |
+          python3 -m unittest discover -s tool -p test_check_translations.py
+          python3 tool/check_translations.py
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Generate localizations
+        run: flutter gen-l10n
+      - name: Ensure generated files were committed
+        run: git diff --exit-code -- lib/l10n/app_localizations.dart lib/l10n/app_localizations_en.dart lib/l10n/app_localizations_ar.dart
+      - name: Reject unreviewed interface literals
+        run: dart run tool/audit_l10n.dart
+      - name: Analyze Dart errors
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Run regression tests
+        run: flutter test --no-pub
