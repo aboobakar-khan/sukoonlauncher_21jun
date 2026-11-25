@@ -3,7 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../widgets/calendar_widget.dart';
-import '../widgets/pre_review_dialog.dart';
+import 'rate_sukoon_screen.dart';
 import '../widgets/prayer_tracker_widget.dart';
 import '../widgets/dhikr_summary_widget.dart';
 import 'deen_mode_screen.dart';
@@ -170,7 +170,7 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
         label: context.l10n.appListFooterRate,
         color: Colors.white,
         onTap: () async {
-          await showPreReviewDialog(context, accent);
+          await showRateSukoonPage(context);
         },
       ),
       (
@@ -664,11 +664,7 @@ class _EditWidgetsSheet extends ConsumerWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF111111),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border(
-          top: BorderSide(color: accent.withValues(alpha: 0.15)),
-          left: BorderSide(color: accent.withValues(alpha: 0.08)),
-          right: BorderSide(color: accent.withValues(alpha: 0.08)),
-        ),
+        border: Border.all(color: accent.withValues(alpha: 0.12)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -698,32 +694,34 @@ class _EditWidgetsSheet extends ConsumerWidget {
                   color: accent.withValues(alpha: 0.7),
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  context.l10n.dashboardEditWidgets,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing:
-                        Localizations.localeOf(context).languageCode == 'ar'
-                        ? 0
-                        : -0.3,
+                Expanded(
+                  child: Text(
+                    context.l10n.dashboardEditWidgets,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing:
+                          Localizations.localeOf(context).languageCode == 'ar'
+                          ? 0
+                          : -0.3,
+                    ),
                   ),
                 ),
-                const Spacer(),
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      Icons.close_rounded,
-                      size: 16,
-                      color: Colors.white.withValues(alpha: 0.5),
-                    ),
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  onPressed: () => Navigator.pop(context),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 44,
+                    height: 44,
+                  ),
+                  padding: const EdgeInsets.all(12),
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 16,
+                    color: Colors.white.withValues(alpha: 0.5),
                   ),
                 ),
               ],
@@ -765,11 +763,16 @@ class _EditWidgetsSheet extends ConsumerWidget {
                   final widget = widgets[index];
                 final isVisible = notifier.isVisible(widget);
 
-                return GestureDetector(
-                  onTap: () {
-                    notifier.toggle(widget);
-                  },
-                  child: AnimatedContainer(
+                return Semantics(
+                  container: true,
+                  label: context.l10n.dashboardLabel(widget.label),
+                  toggled: isVisible,
+                  button: true,
+                  onTap: () => notifier.toggle(widget),
+                  child: GestureDetector(
+                    onTap: () => notifier.toggle(widget),
+                    behavior: HitTestBehavior.opaque,
+                    child: AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeOutCubic,
                     padding: const EdgeInsets.symmetric(
@@ -855,6 +858,7 @@ class _EditWidgetsSheet extends ConsumerWidget {
                           ),
                         ),
                       ],
+                    ),
                     ),
                   ),
                 );

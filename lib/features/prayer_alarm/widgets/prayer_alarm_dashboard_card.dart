@@ -145,7 +145,7 @@ class _PrayerAlarmDashboardCardState
                       fontWeight: FontWeight.w400,
                       letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.2))),
               const SizedBox(height: 2),
-              Text(l10n.salahWakeCardSub,
+              Text(l10n.salahWakeSetLocation,
                   style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.22),
                       fontSize: 11)),
@@ -330,16 +330,6 @@ class _PrayerAlarmDashboardCardState
     int nextIndex,
     Map<String, bool> enabledMap,
   ) {
-    // Calculate progress position (0.0 to 1.0) along the timeline
-    // If currentIndex == 0 and nextIndex == 1, we're between Fajr and Dhuhr
-    double progress = 0.0;
-    if (currentIndex >= 0) {
-      // Base progress: the dot of the current prayer
-      progress = currentIndex / (_allPrayers.length - 1);
-      // Add partial progress toward next prayer based on time
-      // (we keep it simple: show the line filled up to the current prayer dot)
-    }
-
     return LayoutBuilder(
       builder: (context, constraints) {
         final totalWidth = constraints.maxWidth;

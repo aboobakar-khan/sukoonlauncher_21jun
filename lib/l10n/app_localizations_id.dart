@@ -1016,12 +1016,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String favoritesSelectedCount(int count) {
-    return '$count / 10 dipilih';
+    return '$count / 7 dipilih';
   }
 
   @override
   String get favoritesMaxReached =>
-      'Batas 10 aplikasi tercapai — hapus satu terlebih dahulu';
+      'Batas 7 aplikasi tercapai — hapus satu terlebih dahulu';
 
   @override
   String get foldersEnableTitle => 'Aktifkan pengelompokan folder';
@@ -3113,6 +3113,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get salahWakeTitle => 'Alarm salat';
 
   @override
+  String get salahWakeSetLocation =>
+      'Atur lokasi Anda untuk melihat waktu salat';
+
+  @override
   String get salahWakeCardSub => 'Ketuk untuk mengatur alarm salat';
 
   @override
@@ -4601,6 +4605,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dashboardShareFeedback => 'Sampaikan masukan';
+
+  @override
+  String get reviewFeedbackUnavailable =>
+      'Tautan masukan tidak dapat dibuka. Silakan coba lagi nanti.';
 
   @override
   String get dashboardMaybeLater => 'Nanti saja';

@@ -453,10 +453,9 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
     return _SwipeDetector(
       onSwipeUp: () {
         if (!swipeConfig.hasPromptedSwipeUp) {
-          showSwipeActionPicker(context, ref, direction: context.l10n.settingsSwipeUp, current: swipeConfig.swipeUp, onSelect: (action, {appPackage}) {
-            ref.read(swipeGestureProvider.notifier).setSwipeUp(action, appPackage: appPackage);
-            ref.read(swipeGestureProvider.notifier).markSwipeUpPrompted();
-            _executeSwipeAction(action, appPackage: appPackage);
+          showSwipeActionPicker(context, ref, direction: context.l10n.settingsSwipeUp, current: swipeConfig.swipeUp, onSelect: (action, {appPackage}) async {
+            await ref.read(swipeGestureProvider.notifier).setSwipeUp(action, appPackage: appPackage);
+            if (mounted) _executeSwipeAction(action, appPackage: appPackage);
           });
         } else {
           _executeSwipeAction(swipeConfig.swipeUp, appPackage: swipeConfig.swipeUpApp);
@@ -464,10 +463,9 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
       },
       onSwipeDown: () {
         if (!swipeConfig.hasPromptedSwipeDown) {
-          showSwipeActionPicker(context, ref, direction: context.l10n.settingsSwipeDown, current: swipeConfig.swipeDown, onSelect: (action, {appPackage}) {
-            ref.read(swipeGestureProvider.notifier).setSwipeDown(action, appPackage: appPackage);
-            ref.read(swipeGestureProvider.notifier).markSwipeDownPrompted();
-            _executeSwipeAction(action, appPackage: appPackage);
+          showSwipeActionPicker(context, ref, direction: context.l10n.settingsSwipeDown, current: swipeConfig.swipeDown, onSelect: (action, {appPackage}) async {
+            await ref.read(swipeGestureProvider.notifier).setSwipeDown(action, appPackage: appPackage);
+            if (mounted) _executeSwipeAction(action, appPackage: appPackage);
           });
         } else {
           _executeSwipeAction(swipeConfig.swipeDown, appPackage: swipeConfig.swipeDownApp);

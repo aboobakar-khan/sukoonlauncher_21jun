@@ -398,7 +398,7 @@
   "doubleTapNoneLabel": "Tanpa tindakan",
   "doubleTapNoneDesc": "Nonaktifkan tindakan ketuk dua kali",
   "favoritesSelectTitle": "Pilih favorit",
-  "favoritesSelectedCount": "{count} / 10 dipilih",
+  "favoritesSelectedCount": "{count} / 7 dipilih",
   "@favoritesSelectedCount": {
     "placeholders": {
       "count": {
@@ -406,7 +406,7 @@
       }
     }
   },
-  "favoritesMaxReached": "Batas 10 aplikasi tercapai — hapus satu terlebih dahulu",
+  "favoritesMaxReached": "Batas 7 aplikasi tercapai — hapus satu terlebih dahulu",
   "foldersEnableTitle": "Aktifkan pengelompokan folder",
   "foldersEnableDesc": "Kelompokkan aplikasi ke kategori cerdas di bagian atas daftar aplikasi.",
   "foldersAutoCategorizeNote": "Kategori ditentukan otomatis, tetapi Anda dapat membuat folder sendiri dan memindahkan aplikasi secara manual.",
@@ -1473,6 +1473,7 @@
     }
   },
   "salahWakeTitle": "Alarm salat",
+  "salahWakeSetLocation": "Atur lokasi Anda untuk melihat waktu salat",
   "salahWakeCardSub": "Ketuk untuk mengatur alarm salat",
   "salahStartingIn": "mulai dalam ",
   "salahInPrefix": "dalam {duration}",
@@ -2177,6 +2178,7 @@
   "dashboardImproveFeedback": "Masukan membantu membentuk aplikasi ini",
   "dashboardFeedbackFirst": "Ada kendala? Sampaikan masukan terlebih dahulu agar dapat segera kami perbaiki, insyaallah.",
   "dashboardShareFeedback": "Sampaikan masukan",
+  "reviewFeedbackUnavailable": "Tautan masukan tidak dapat dibuka. Silakan coba lagi nanti.",
   "dashboardMaybeLater": "Nanti saja",
   "dashboardUpgrade": "Tingkatkan",
   "dashboardPremiumActive": "Premium aktif",

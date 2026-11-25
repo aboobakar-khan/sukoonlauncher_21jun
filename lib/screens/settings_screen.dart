@@ -4,8 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../l10n/l10n.dart';
 import '../utils/arabic_text_utils.dart';
-import '../utils/review_helper.dart';
-import '../widgets/pre_review_dialog.dart';
+import 'rate_sukoon_screen.dart';
 import '../providers/locale_provider.dart';
 import '../providers/theme_provider.dart';
 import '../providers/font_provider.dart';
@@ -94,7 +93,7 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 10),
 
                   // Rate Sukoon — in-app review
-                  _buildRateUsBanner(context, currentTheme.color, isLight: isLight),
+                  _buildRateUsBanner(context, isLight: isLight),
                   const SizedBox(height: 24),
 
                   _buildSettingsSection(
@@ -1772,14 +1771,14 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildRateUsBanner(BuildContext context, Color accent, {required bool isLight}) {
+  Widget _buildRateUsBanner(BuildContext context, {required bool isLight}) {
     final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
     final bannerBg = isLight
         ? Colors.black.withValues(alpha: 0.02)
         : Colors.white.withValues(alpha: 0.02);
     return InkWell(
       onTap: () async {
-        await showPreReviewDialog(context, accent);
+        await showRateSukoonPage(context);
       },
       borderRadius: BorderRadius.circular(14),
       child: Container(

@@ -49,7 +49,7 @@ class WidgetVisibilityNotifier extends StateNotifier<Map<String, bool>> {
 
   /// Toggle visibility of a single widget.
   Future<void> toggle(DashboardWidget widget) async {
-    final current = state[widget.key] ?? true;
+    final current = isVisible(widget);
     state = {...state, widget.key: !current};
     await _persist();
   }

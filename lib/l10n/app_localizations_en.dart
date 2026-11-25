@@ -1007,11 +1007,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String favoritesSelectedCount(int count) {
-    return '$count / 10 selected';
+    return '$count / 7 selected';
   }
 
   @override
-  String get favoritesMaxReached => 'Max 10 apps reached — remove one first';
+  String get favoritesMaxReached => 'Max 7 apps reached — remove one first';
 
   @override
   String get foldersEnableTitle => 'Enable Folder Categorization';
@@ -3098,6 +3098,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salahWakeTitle => 'Salah Wake';
 
   @override
+  String get salahWakeSetLocation => 'Set your location to see Salah times';
+
+  @override
   String get salahWakeCardSub => 'Tap to configure prayer alarms';
 
   @override
@@ -4569,6 +4572,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardShareFeedback => 'Share Feedback Instead';
+
+  @override
+  String get reviewFeedbackUnavailable =>
+      'Couldn’t open the feedback link. Please try again later.';
 
   @override
   String get dashboardMaybeLater => 'Maybe later';

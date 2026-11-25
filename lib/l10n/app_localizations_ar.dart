@@ -1014,12 +1014,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String favoritesSelectedCount(int count) {
-    return 'تم اختيار $count / ١٠';
+    return 'تم اختيار $count / ٧';
   }
 
   @override
   String get favoritesMaxReached =>
-      'تم بلوغ الحد الأقصى (١٠ تطبيقات) — أزل واحداً أولاً';
+      'تم بلوغ الحد الأقصى (٧ تطبيقات) — أزل واحداً أولاً';
 
   @override
   String get foldersEnableTitle => 'تفعيل تصنيف المجلدات';
@@ -3114,6 +3114,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get salahWakeTitle => 'منبّه الصلاة';
 
   @override
+  String get salahWakeSetLocation => 'حدّد موقعك لعرض مواقيت الصلاة';
+
+  @override
   String get salahWakeCardSub => 'اضغط لضبط تنبيهات ومواقيت الصلاة';
 
   @override
@@ -4590,6 +4593,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboardShareFeedback => 'إرسال ملاحظات';
+
+  @override
+  String get reviewFeedbackUnavailable =>
+      'تعذّر فتح رابط الملاحظات. يُرجى المحاولة لاحقًا.';
 
   @override
   String get dashboardMaybeLater => 'ربما لاحقًا';

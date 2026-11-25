@@ -1,25 +1,18 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import '../l10n/l10n.dart';
 import '../providers/theme_provider.dart';
 import '../providers/wallpaper_provider.dart';
-import '../providers/premium_provider.dart';
 import '../utils/arabic_text_utils.dart';
 import '../widgets/swipe_back_wrapper.dart';
 import '../widgets/year_dots_wallpaper.dart';
-import 'premium_paywall_screen.dart';
 
 /// Wallpaper Picker Screen
 class WallpaperPickerScreen extends ConsumerWidget {
   const WallpaperPickerScreen({super.key});
 
   // ── Grouped wallpaper sections ──────────────────────────────────────────────
-  static const _darkSection = [
-    WallpaperType.black,
-    WallpaperType.darkGradient,
-  ];
+  static const _darkSection = [WallpaperType.black, WallpaperType.darkGradient];
 
   static const _gradientSection = [
     WallpaperType.desertGradient,
@@ -37,21 +30,9 @@ class WallpaperPickerScreen extends ConsumerWidget {
     WallpaperType.beigeGradient,
   ];
 
-  static const _islamicSection = [
-    WallpaperType.islamicNamazMat,
-    WallpaperType.islamicInshallah,
-    WallpaperType.islamicFlag,
-    WallpaperType.islamicQuranDark,
-  ];
-
-  static const _customSection = [
-    WallpaperType.customImage,
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentWallpaper = ref.watch(wallpaperProvider);
-    final isPremium = ref.watch(premiumProvider).isPremium;
     // NOTE: wallpaper picker doesn't watch themeColorProvider directly
     // but we need isLight for the UI chrome (bg, headers, text)
     // Importing theme_provider to read isLight
@@ -62,38 +43,56 @@ class WallpaperPickerScreen extends ConsumerWidget {
 
     return SwipeBackWrapper(
       child: Scaffold(
-      backgroundColor: bgColor,
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            // Header
-            SliverToBoxAdapter(child: _buildHeader(context, primaryText: primaryText)),
+        backgroundColor: bgColor,
+        body: SafeArea(
+          child: CustomScrollView(
+            slivers: [
+              // Header
+              SliverToBoxAdapter(
+                child: _buildHeader(context, primaryText: primaryText),
+              ),
 
-            // Dark & Minimal
-            _buildSectionHeader(context, context.l10n.wallpaperSectionDarkMinimal, primaryText: primaryText),
-            _buildWallpaperGrid(context, ref, _darkSection, currentWallpaper, isPremium, primaryText: primaryText),
+              // Dark & Minimal
+              _buildSectionHeader(
+                context,
+                context.l10n.wallpaperSectionDarkMinimal,
+                primaryText: primaryText,
+              ),
+              _buildWallpaperGrid(
+                context,
+                ref,
+                _darkSection,
+                currentWallpaper,
+                primaryText: primaryText,
+              ),
 
-            // Color Gradients
-            _buildSectionHeader(context, context.l10n.wallpaperSectionColorGradients, primaryText: primaryText),
-            _buildWallpaperGrid(context, ref, _gradientSection, currentWallpaper, isPremium, primaryText: primaryText),
+              // Color Gradients
+              _buildSectionHeader(
+                context,
+                context.l10n.wallpaperSectionColorGradients,
+                primaryText: primaryText,
+              ),
+              _buildWallpaperGrid(
+                context,
+                ref,
+                _gradientSection,
+                currentWallpaper,
+                primaryText: primaryText,
+              ),
 
-            // Islamic
-            _buildSectionHeader(context, context.l10n.wallpaperSectionIslamicPro, primaryText: primaryText),
-            _buildWallpaperGrid(context, ref, _islamicSection, currentWallpaper, isPremium, primaryText: primaryText),
-
-            // Custom
-            _buildSectionHeader(context, context.l10n.wallpaperSectionCustom, primaryText: primaryText),
-            _buildWallpaperGrid(context, ref, _customSection, currentWallpaper, isPremium, primaryText: primaryText),
-
-            const SliverToBoxAdapter(child: SizedBox(height: 32)),
-          ],
+              const SliverToBoxAdapter(child: SizedBox(height: 32)),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
-  SliverToBoxAdapter _buildSectionHeader(BuildContext context, String label, {required Color primaryText}) {
+  SliverToBoxAdapter _buildSectionHeader(
+    BuildContext context,
+    String label, {
+    required Color primaryText,
+  }) {
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 8),
@@ -114,22 +113,23 @@ class WallpaperPickerScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     List<WallpaperType> wallpapers,
-    WallpaperType currentWallpaper,
-    bool isPremium, {
+    WallpaperType currentWallpaper, {
     required Color primaryText,
   }) {
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       sliver: SliverGrid(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final wallpaper = wallpapers[index];
-            final isSelected = wallpaper == currentWallpaper;
-            final isLocked = premiumWallpapers.contains(wallpaper) && !isPremium;
-            return _buildWallpaperCard(context, ref, wallpaper, isSelected, isLocked, primaryText: primaryText);
-          },
-          childCount: wallpapers.length,
-        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final wallpaper = wallpapers[index];
+          final isSelected = wallpaper == currentWallpaper;
+          return _buildWallpaperCard(
+            context,
+            ref,
+            wallpaper,
+            isSelected,
+            primaryText: primaryText,
+          );
+        }, childCount: wallpapers.length),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           crossAxisSpacing: 12,
@@ -172,23 +172,11 @@ class WallpaperPickerScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     WallpaperType wallpaper,
-    bool isSelected,
-    bool isLocked, {
+    bool isSelected, {
     required Color primaryText,
   }) {
-    final assetPath = wallpaperAssetPath(wallpaper);
     return GestureDetector(
-      onTap: () async {
-        if (isLocked) {
-          showPremiumPaywall(context);
-          return;
-        }
-        if (wallpaper == WallpaperType.customImage) {
-          await _pickImageFromDevice(context, ref);
-        } else {
-          ref.read(wallpaperProvider.notifier).setWallpaper(wallpaper);
-        }
-      },
+      onTap: () => ref.read(wallpaperProvider.notifier).setWallpaper(wallpaper),
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
@@ -208,73 +196,19 @@ class WallpaperPickerScreen extends ConsumerWidget {
                 margin: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  gradient: (assetPath == null && wallpaper != WallpaperType.yearDots)
+                  gradient: (wallpaper != WallpaperType.yearDots)
                       ? _getWallpaperGradient(wallpaper)
                       : null,
-                  color: (wallpaper == WallpaperType.customImage || assetPath != null || wallpaper == WallpaperType.yearDots)
+                  color: (wallpaper == WallpaperType.yearDots)
                       ? Colors.black
                       : null,
                 ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (wallpaper == WallpaperType.yearDots)
-                      ClipRRect(
+                child: wallpaper == WallpaperType.yearDots
+                    ? ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: const YearDotsPreview(),
                       )
-                    else if (assetPath != null)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.asset(
-                          assetPath,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    else if (wallpaper == WallpaperType.customImage)
-                      _buildCustomImagePreview(ref),
-                    // Lock overlay for premium
-                    if (isLocked)
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          color: Colors.black.withValues(alpha: 0.5),
-                        ),
-                        child: Center(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFC2A366).withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: const Color(0xFFC2A366).withValues(alpha: 0.4),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.lock_rounded,
-                                  color: const Color(0xFFC2A366),
-                                  size: 14,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  context.l10n.badgePro,
-                                  style: TextStyle(
-                                    color: const Color(0xFFC2A366),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                    : null,
               ),
             ),
             // Wallpaper info
@@ -292,7 +226,10 @@ class WallpaperPickerScreen extends ConsumerWidget {
                             color: primaryText.withValues(alpha: 0.9),
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                            letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                              context,
+                              0.5,
+                            ),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -312,7 +249,10 @@ class WallpaperPickerScreen extends ConsumerWidget {
                     style: TextStyle(
                       color: primaryText.withValues(alpha: 0.4),
                       fontSize: 11,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.3),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        0.3,
+                      ),
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -481,50 +421,6 @@ class WallpaperPickerScreen extends ConsumerWidget {
             const Color(0xFF0D080A),
           ],
         );
-    }
-  }
-
-  Widget _buildCustomImagePreview(WidgetRef ref) {
-    final imagePath = ref.read(wallpaperProvider.notifier).customImagePath;
-
-    if (imagePath != null && File(imagePath).existsSync()) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Image.file(File(imagePath), fit: BoxFit.cover),
-      );
-    }
-
-    return Center(
-      child: Icon(
-        Icons.add_photo_alternate_outlined,
-        color: Colors.white.withValues(alpha: 0.5),
-        size: 48,
-      ),
-    );
-  }
-
-  Future<void> _pickImageFromDevice(BuildContext context, WidgetRef ref) async {
-    try {
-      final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 85,
-      );
-
-      if (image != null) {
-        await ref
-            .read(wallpaperProvider.notifier)
-            .setWallpaper(WallpaperType.customImage, imagePath: image.path);
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.wallpaperPickFailed(e.toString())),
-            backgroundColor: Colors.red.withValues(alpha: 0.8),
-          ),
-        );
-      }
     }
   }
 }

@@ -11,7 +11,7 @@ import 'package:super_sliver_list/super_sliver_list.dart';
 import '../l10n/l10n.dart';
 import '../utils/arabic_text_utils.dart';
 import '../utils/app_alphabet.dart';
-import '../widgets/pre_review_dialog.dart';
+import 'rate_sukoon_screen.dart';
 import '../utils/launcher_physics.dart';
 import '../models/installed_app.dart';
 import '../providers/favorite_apps_provider.dart';
@@ -945,9 +945,8 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                                                           .l10n
                                                           .appListFooterRate,
                                                       onTap: () async =>
-                                                          await showPreReviewDialog(
+                                                          await showRateSukoonPage(
                                                             context,
-                                                            accent,
                                                           ),
                                                       accent: accent,
                                                     ),

@@ -1993,13 +1993,13 @@ abstract class AppLocalizations {
   /// No description provided for @favoritesSelectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} / 10 selected'**
+  /// **'{count} / 7 selected'**
   String favoritesSelectedCount(int count);
 
   /// No description provided for @favoritesMaxReached.
   ///
   /// In en, this message translates to:
-  /// **'Max 10 apps reached — remove one first'**
+  /// **'Max 7 apps reached — remove one first'**
   String get favoritesMaxReached;
 
   /// No description provided for @foldersEnableTitle.
@@ -5626,6 +5626,12 @@ abstract class AppLocalizations {
   /// **'Salah Wake'**
   String get salahWakeTitle;
 
+  /// No description provided for @salahWakeSetLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your location to see Salah times'**
+  String get salahWakeSetLocation;
+
   /// No description provided for @salahWakeCardSub.
   ///
   /// In en, this message translates to:
@@ -8313,6 +8319,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share Feedback Instead'**
   String get dashboardShareFeedback;
+
+  /// No description provided for @reviewFeedbackUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the feedback link. Please try again later.'**
+  String get reviewFeedbackUnavailable;
 
   /// No description provided for @dashboardMaybeLater.
   ///

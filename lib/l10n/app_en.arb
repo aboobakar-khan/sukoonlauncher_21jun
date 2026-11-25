@@ -428,7 +428,7 @@
   "doubleTapNoneLabel": "Do Nothing",
   "doubleTapNoneDesc": "Disable double-tap action",
   "favoritesSelectTitle": "Select Favorites",
-  "favoritesSelectedCount": "{count} / 10 selected",
+  "favoritesSelectedCount": "{count} / 7 selected",
   "@favoritesSelectedCount": {
     "placeholders": {
       "count": {
@@ -436,7 +436,7 @@
       }
     }
   },
-  "favoritesMaxReached": "Max 10 apps reached — remove one first",
+  "favoritesMaxReached": "Max 7 apps reached — remove one first",
   "foldersEnableTitle": "Enable Folder Categorization",
   "foldersEnableDesc": "Group your apps into smart categories at the top of the app list.",
   "foldersAutoCategorizeNote": "Categories are automatically assigned, but you can create custom folders and manually move apps into them.",
@@ -1503,6 +1503,7 @@
     }
   },
   "salahWakeTitle": "Salah Wake",
+  "salahWakeSetLocation": "Set your location to see Salah times",
   "salahWakeCardSub": "Tap to configure prayer alarms",
   "salahStartingIn": "starting in ",
   "salahInPrefix": "in {duration}",
@@ -2207,6 +2208,7 @@
   "dashboardImproveFeedback": "Your feedback directly shapes the app",
   "dashboardFeedbackFirst": "Facing an issue? Share feedback first — we fix things fast, insha'Allah.",
   "dashboardShareFeedback": "Share Feedback Instead",
+  "reviewFeedbackUnavailable": "Couldn’t open the feedback link. Please try again later.",
   "dashboardMaybeLater": "Maybe later",
   "dashboardUpgrade": "Upgrade",
   "dashboardPremiumActive": "Premium Active",
