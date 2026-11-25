@@ -71,6 +71,7 @@ class AppAlphabet {
   static String letter(String name) {
     final normalized = ArabicTextUtils.normalizeForSearch(
       name,
+      foldIndonesianAliases: false,
     ).replaceFirst(_leadingFormatMarks, '');
     if (normalized.isEmpty) return '#';
     final first = String.fromCharCode(normalized.runes.first);

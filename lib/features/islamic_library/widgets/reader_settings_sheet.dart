@@ -1,89 +1,43 @@
-import '../../../l10n/l10n.dart';
-import '../../islamic_library/library_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../providers/reader_settings_provider.dart';
 
-/// Top-bar button that opens the reader settings sheet.
-class ReaderSettingsButton extends ConsumerWidget {
+import '../../../l10n/l10n.dart';
+import '../library_localizations.dart';
+import '../providers/book_provider.dart';
+import '../providers/reader_settings_provider.dart';
+import 'seerah_ui.dart';
+
+/// One home for appearance, typography, and book language.
+Future<void> showSeerahSettings(BuildContext context) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const _ReaderSettingsSheet(),
+    );
+
+class ReaderSettingsButton extends StatelessWidget {
   final ReaderPalette palette;
+
   const ReaderSettingsButton({super.key, required this.palette});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return IconButton(
-      tooltip: context.l10n.libraryReadingSettings,
-      onPressed: () => showModalBottomSheet(
-        context: context,
-        backgroundColor: Colors.transparent,
-        isScrollControlled: true,
-        builder: (_) => const _ReaderSettingsSheet(),
-      ),
-      icon: Icon(Icons.text_fields_rounded, size: 22, color: palette.text),
-      splashRadius: 20,
-    );
-  }
+  Widget build(BuildContext context) => SeerahIconButton(
+    palette: palette,
+    icon: Icons.text_fields_rounded,
+    tooltip: context.l10n.libraryReadingSettings,
+    onPressed: () => showSeerahSettings(context),
+  );
 }
 
-/// Compact theme-only picker, opened from the library home.
-class ReaderThemeQuickSheet extends ConsumerWidget {
+/// Retained for callers that used the old quick picker. Settings now live in
+/// one place, so opening it never presents a second, competing theme interface.
+class ReaderThemeQuickSheet extends StatelessWidget {
   const ReaderThemeQuickSheet({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(readerSettingsProvider);
-    final notifier = ref.read(readerSettingsProvider.notifier);
-    final p = settings.palette;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-      decoration: BoxDecoration(
-        color: p.bg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: p.divider, width: 0.5),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 36,
-            height: 4,
-            margin: const EdgeInsets.only(bottom: 18),
-            decoration: BoxDecoration(
-              color: p.textFaint.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          Text(
-            context.l10n.libraryReadingTheme,
-            style: libraryUiStyle(
-              context,
-              GoogleFonts.literata(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: p.text,
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            context.l10n.libraryAppliesAcrossTheWholeLibrary,
-            style: libraryUiStyle(
-              context,
-              GoogleFonts.nunitoSans(fontSize: 12.5, color: p.textMuted),
-            ),
-          ),
-          const SizedBox(height: 20),
-          _ThemeGrid(
-            current: settings.theme,
-            accent: p.accent,
-            labelColor: p.text,
-            onPick: notifier.setTheme,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const _ReaderSettingsSheet();
 }
 
 class _ReaderSettingsSheet extends ConsumerWidget {
@@ -93,352 +47,309 @@ class _ReaderSettingsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(readerSettingsProvider);
     final notifier = ref.read(readerSettingsProvider.notifier);
-    // Sheet recolours live as the theme changes.
     final p = settings.palette;
+    final book = ref.watch(bookProvider).asData?.value;
+    final paragraphs = book?.chapters
+        .expand((chapter) => chapter.topics)
+        .expand((topic) => topic.paragraphs)
+        .where((paragraph) => paragraph.text.trim().isNotEmpty)
+        .take(1)
+        .toList();
+    final preview = paragraphs == null || paragraphs.isEmpty
+        ? null
+        : paragraphs.first.text;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-      decoration: BoxDecoration(
-        color: p.bg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: p.divider, width: 0.5),
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 36,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 20),
-              decoration: BoxDecoration(
-                color: p.textFaint.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            Text(
-              context.l10n.libraryReadingSettings,
-              style: libraryUiStyle(
-                context,
-                GoogleFonts.literata(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: p.text,
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // ═══ Language ═══
-            _SectionLabel(
-              label: context.l10n.languageSettingTitle,
-              color: p.textMuted,
-            ),
-            const SizedBox(height: 12),
-            LanguageSegment(palette: p),
-            const SizedBox(height: 10),
-            Text(
-              context.l10n.libraryBookLanguageNotice,
-              style: TextStyle(color: p.textMuted, fontSize: 12, height: 1.5),
-            ),
-            const SizedBox(height: 24),
-
-            // ═══ Reading theme ═══
-            _SectionLabel(
-              label: context.l10n.libraryReadingTheme,
-              color: p.textMuted,
-            ),
-            const SizedBox(height: 12),
-            _ThemeGrid(
-              current: settings.theme,
-              accent: p.accent,
-              labelColor: p.text,
-              onPick: notifier.setTheme,
-            ),
-            const SizedBox(height: 24),
-
-            // ═══ Font size ═══
-            _SectionLabel(
-              label: context.l10n.settingsFontSize,
-              color: p.textMuted,
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(
-                color: p.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: p.divider, width: 0.5),
-              ),
-              child: Row(
-                children: [
-                  Text(
-                    'A',
-                    style: libraryUiStyle(
-                      context,
-                      GoogleFonts.literata(fontSize: 14, color: p.textMuted),
-                    ),
-                  ),
-                  Expanded(
-                    child: SliderTheme(
-                      data: SliderThemeData(
-                        activeTrackColor: p.accent,
-                        inactiveTrackColor: p.accent.withValues(alpha: 0.18),
-                        thumbColor: p.accent,
-                        overlayColor: p.accent.withValues(alpha: 0.12),
-                        trackHeight: 3,
-                        thumbShape: const RoundSliderThumbShape(
-                          enabledThumbRadius: 7,
-                        ),
-                      ),
-                      child: Slider(
-                        value: settings.fontSize,
-                        min: 15,
-                        max: 24,
-                        divisions: 9,
-                        onChanged: (v) => notifier.setFontSize(v),
-                      ),
-                    ),
-                  ),
-                  Text(
-                    'A',
-                    style: libraryUiStyle(
-                      context,
-                      GoogleFonts.literata(fontSize: 22, color: p.text),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // ═══ Line spacing ═══
-            _SectionLabel(
-              label: context.l10n.libraryLineSpacing,
-              color: p.textMuted,
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: p.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: p.divider, width: 0.5),
-              ),
-              child: Row(
-                children: [
-                  _SegOption(
-                    label: context.l10n.clockStyleCompactName,
-                    icon: Icons.density_small_rounded,
-                    selected: settings.lineSpacing == LineSpacingMode.compact,
-                    accent: p.accent,
-                    textColor: p.text,
-                    onTap: () =>
-                        notifier.setLineSpacing(LineSpacingMode.compact),
-                  ),
-                  _SegOption(
-                    label: context.l10n.libraryComfortable,
-                    icon: Icons.density_medium_rounded,
-                    selected:
-                        settings.lineSpacing == LineSpacingMode.comfortable,
-                    accent: p.accent,
-                    textColor: p.text,
-                    onTap: () =>
-                        notifier.setLineSpacing(LineSpacingMode.comfortable),
-                  ),
-                  _SegOption(
-                    label: context.l10n.libraryRelaxed,
-                    icon: Icons.density_large_rounded,
-                    selected: settings.lineSpacing == LineSpacingMode.relaxed,
-                    accent: p.accent,
-                    textColor: p.text,
-                    onTap: () =>
-                        notifier.setLineSpacing(LineSpacingMode.relaxed),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    return Material(
+      color: p.bg,
+      clipBehavior: Clip.antiAlias,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.91,
         ),
-      ),
-    );
-  }
-}
-
-// ── Theme swatch grid ──
-class _ThemeGrid extends StatelessWidget {
-  final ReaderTheme current;
-  final Color accent;
-  final Color labelColor;
-  final ValueChanged<ReaderTheme> onPick;
-
-  const _ThemeGrid({
-    required this.current,
-    required this.accent,
-    required this.labelColor,
-    required this.onPick,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final cardW = (width - 40 - 20) / 3; // padding 20*2, two 10px gaps
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: ReaderTheme.values.map((t) {
-        final pal = kReaderPalettes[t]!;
-        final selected = t == current;
-        return GestureDetector(
-          onTap: () => onPick(t),
-          child: SizedBox(
-            width: cardW,
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 24, 28),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: pal.bg,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: selected ? accent : pal.divider,
-                      width: selected ? 2 : 1,
+                Center(
+                  child: Container(
+                    width: 28,
+                    height: 3,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: p.divider,
+                      borderRadius: BorderRadius.circular(2),
                     ),
-                  ),
-                  padding: const EdgeInsets.all(11),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        height: 5,
-                        width: cardW * 0.34,
-                        decoration: BoxDecoration(
-                          color: pal.accent,
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        height: 4,
-                        width: cardW * 0.6,
-                        decoration: BoxDecoration(
-                          color: pal.text.withValues(alpha: 0.8),
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Container(
-                        height: 4,
-                        width: cardW * 0.46,
-                        decoration: BoxDecoration(
-                          color: pal.textMuted.withValues(alpha: 0.7),
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
-                    ],
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  context.l10n.libraryLabel(pal.label),
-                  style: libraryUiStyle(
-                    context,
-                    GoogleFonts.nunitoSans(
-                      fontSize: 11.5,
-                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                      color: selected
-                          ? accent
-                          : labelColor.withValues(alpha: 0.7),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          context.l10n.libraryReadingSettings,
+                          style: SeerahType.title(context, p, size: 26),
+                        ),
+                      ),
+                    ),
+                    SeerahIconButton(
+                      palette: p,
+                      icon: Icons.close_rounded,
+                      tooltip: context.l10n.commonClose,
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                if (preview != null) ...[
+                  const SizedBox(height: 20),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      preview,
+                      maxLines: 3,
+                      overflow: TextOverflow.fade,
+                      style: SeerahType.body(
+                        p,
+                        size: settings.fontSize,
+                        height: settings.lineHeight,
+                      ),
                     ),
                   ),
+                ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Divider(height: 1, color: p.divider),
+                ),
+                _SectionLabel(
+                  text: context.l10n.settingsFontSize,
+                  palette: p,
+                  trailing: '${settings.fontSize.round()}',
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    SeerahIconButton(
+                      palette: p,
+                      icon: Icons.remove_rounded,
+                      tooltip: '${context.l10n.settingsFontSize} −',
+                      onPressed: settings.fontSize > 15
+                          ? () => notifier.setFontSize(settings.fontSize - 1)
+                          : null,
+                    ),
+                    Expanded(
+                      child: SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          activeTrackColor: p.accent,
+                          inactiveTrackColor: p.divider,
+                          thumbColor: p.accent,
+                          overlayColor: p.accent.withValues(alpha: 0.1),
+                          trackHeight: 2,
+                          thumbShape: const RoundSliderThumbShape(
+                            enabledThumbRadius: 7,
+                          ),
+                        ),
+                        child: Slider(
+                          value: settings.fontSize,
+                          min: 15,
+                          max: 24,
+                          divisions: 9,
+                          label: '${settings.fontSize.round()}',
+                          semanticFormatterCallback: (value) =>
+                              '${value.round()}',
+                          onChanged: notifier.setFontSize,
+                        ),
+                      ),
+                    ),
+                    SeerahIconButton(
+                      palette: p,
+                      icon: Icons.add_rounded,
+                      tooltip: '${context.l10n.settingsFontSize} +',
+                      onPressed: settings.fontSize < 24
+                          ? () => notifier.setFontSize(settings.fontSize + 1)
+                          : null,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                _SectionLabel(
+                  text: context.l10n.libraryReadingTheme,
+                  palette: p,
+                ),
+                const SizedBox(height: 12),
+                _ThemeSwatches(
+                  current: settings.theme,
+                  palette: p,
+                  onPick: notifier.setTheme,
+                ),
+                const SizedBox(height: 24),
+                _SectionLabel(
+                  text: context.l10n.libraryLineSpacing,
+                  palette: p,
+                ),
+                const SizedBox(height: 10),
+                _SpacingChoices(
+                  current: settings.lineSpacing,
+                  palette: p,
+                  onPick: notifier.setLineSpacing,
+                ),
+                const SizedBox(height: 28),
+                _SectionLabel(
+                  text: context.l10n.libraryReadingLanguage,
+                  palette: p,
+                ),
+                const SizedBox(height: 10),
+                LanguageSegment(palette: p),
+                const SizedBox(height: 12),
+                Text(
+                  context.l10n.libraryBookLanguageNotice,
+                  style: SeerahType.label(
+                    context,
+                    p,
+                    size: 13,
+                    color: p.textMuted,
+                  ).copyWith(height: 1.55),
                 ),
               ],
             ),
           ),
-        );
-      }).toList(),
+        ),
+      ),
     );
   }
 }
 
 class _SectionLabel extends StatelessWidget {
-  final String label;
-  final Color color;
-  const _SectionLabel({required this.label, required this.color});
+  final String text;
+  final ReaderPalette palette;
+  final String? trailing;
+
+  const _SectionLabel({
+    required this.text,
+    required this.palette,
+    this.trailing,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Text(
-        label.toUpperCase(),
-        style: libraryUiStyle(
-          context,
-          GoogleFonts.nunitoSans(
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.4,
-            color: color.withValues(alpha: 0.75),
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Text(
+          text,
+          style: SeerahType.label(
+            context,
+            palette,
+            size: 14,
+            weight: FontWeight.w600,
           ),
         ),
       ),
-    );
-  }
+      if (trailing != null)
+        Text(
+          trailing!,
+          style: SeerahType.label(
+            context,
+            palette,
+            size: 14,
+            color: palette.textMuted,
+          ),
+        ),
+    ],
+  );
 }
 
-class _SegOption extends StatelessWidget {
-  final String label;
-  final IconData icon;
+class _ThemeSwatches extends StatelessWidget {
+  final ReaderTheme current;
+  final ReaderPalette palette;
+  final ValueChanged<ReaderTheme> onPick;
+
+  const _ThemeSwatches({
+    required this.current,
+    required this.palette,
+    required this.onPick,
+  });
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final columns = MediaQuery.textScalerOf(context).scale(14) > 20 ? 2 : 3;
+      final width = (constraints.maxWidth - 8 * (columns - 1)) / columns;
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final theme in ReaderTheme.values)
+            SizedBox(
+              width: width,
+              child: _ThemeSwatch(
+                theme: theme,
+                selected: current == theme,
+                palette: palette,
+                onTap: () => onPick(theme),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+class _ThemeSwatch extends StatelessWidget {
+  final ReaderTheme theme;
   final bool selected;
-  final Color accent;
-  final Color textColor;
+  final ReaderPalette palette;
   final VoidCallback onTap;
 
-  const _SegOption({
-    required this.label,
-    required this.icon,
+  const _ThemeSwatch({
+    required this.theme,
     required this.selected,
-    required this.accent,
-    required this.textColor,
+    required this.palette,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
+    final swatch = kReaderPalettes[theme]!;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkWell(
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: selected
-                ? accent.withValues(alpha: 0.15)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: selected
-                ? Border.all(color: accent.withValues(alpha: 0.4))
-                : null,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsetsDirectional.fromSTEB(8, 10, 4, 10),
+          child: Row(
             children: [
-              Icon(
-                icon,
-                size: 18,
-                color: selected ? accent : textColor.withValues(alpha: 0.4),
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: swatch.bg,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected ? palette.accent : palette.divider,
+                    width: selected ? 2 : 1,
+                  ),
+                ),
+                child: selected
+                    ? Icon(Icons.check_rounded, size: 15, color: swatch.text)
+                    : null,
               ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: libraryUiStyle(
-                  context,
-                  GoogleFonts.nunitoSans(
-                    fontSize: 11,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: selected ? accent : textColor.withValues(alpha: 0.5),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  context.l10n.libraryLabel(swatch.label),
+                  style: SeerahType.label(
+                    context,
+                    palette,
+                    size: 13,
+                    weight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
               ),
@@ -450,172 +361,153 @@ class _SegOption extends StatelessWidget {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════════
-// LANGUAGE — English ⇆ Hinglish segmented control (shared by the settings
-// sheet and the home quick-picker), plus the standalone quick sheet.
-// ════════════════════════════════════════════════════════════════════════
+class _SpacingChoices extends StatelessWidget {
+  final LineSpacingMode current;
+  final ReaderPalette palette;
+  final ValueChanged<LineSpacingMode> onPick;
+
+  const _SpacingChoices({
+    required this.current,
+    required this.palette,
+    required this.onPick,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = [
+      context.l10n.clockStyleCompactName,
+      context.l10n.libraryComfortable,
+      context.l10n.libraryRelaxed,
+    ];
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
+    final choices = [
+      for (final spacing in LineSpacingMode.values)
+        _TextChoice(
+          label: labels[spacing.index],
+          selected: current == spacing,
+          palette: palette,
+          onTap: () => onPick(spacing),
+        ),
+    ];
+    if (largeText) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: choices,
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [for (final choice in choices) Expanded(child: choice)],
+    );
+  }
+}
+
+class _TextChoice extends StatelessWidget {
+  final String label;
+  final String? subtitle;
+  final bool selected;
+  final ReaderPalette palette;
+  final VoidCallback onTap;
+
+  const _TextChoice({
+    required this.label,
+    required this.selected,
+    required this.palette,
+    required this.onTap,
+    this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              width: selected ? 2 : 1,
+              color: selected ? palette.accent : palette.divider,
+            ),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: SeerahType.label(
+                context,
+                palette,
+                size: 14,
+                weight: selected ? FontWeight.w600 : FontWeight.w400,
+                color: selected ? palette.text : palette.textMuted,
+              ),
+            ),
+            if (subtitle != null) ...[
+              const SizedBox(height: 3),
+              Text(
+                subtitle!,
+                textAlign: TextAlign.center,
+                style: SeerahType.label(
+                  context,
+                  palette,
+                  size: 13,
+                  color: palette.textMuted,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
 
 class LanguageSegment extends ConsumerWidget {
   final ReaderPalette palette;
+
   const LanguageSegment({super.key, required this.palette});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lang = ref.watch(readerLanguageProvider);
+    final current = ref.watch(readerLanguageProvider);
     final notifier = ref.read(readerLanguageProvider.notifier);
-    final p = palette;
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: p.divider, width: 0.5),
-      ),
-      child: Row(
-        children: [
-          _LangOption(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: _TextChoice(
             label: context.l10n.languageEnglish,
-            sub: context.l10n.libraryOriginal,
-            selected: lang == ReaderLanguage.english,
-            accent: p.accent,
-            textColor: p.text,
+            subtitle: context.l10n.libraryOriginal,
+            selected: current == ReaderLanguage.english,
+            palette: palette,
             onTap: () => notifier.setLanguage(ReaderLanguage.english),
           ),
-          _LangOption(
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _TextChoice(
             label: context.l10n.libraryHinglish,
-            sub: context.l10n.libraryRomanUrdu,
-            selected: lang == ReaderLanguage.hinglish,
-            accent: p.accent,
-            textColor: p.text,
+            subtitle: context.l10n.libraryRomanUrdu,
+            selected: current == ReaderLanguage.hinglish,
+            palette: palette,
             onTap: () => notifier.setLanguage(ReaderLanguage.hinglish),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LangOption extends StatelessWidget {
-  final String label;
-  final String sub;
-  final bool selected;
-  final Color accent;
-  final Color textColor;
-  final VoidCallback onTap;
-
-  const _LangOption({
-    required this.label,
-    required this.sub,
-    required this.selected,
-    required this.accent,
-    required this.textColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: selected
-                ? accent.withValues(alpha: 0.15)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: selected
-                ? Border.all(color: accent.withValues(alpha: 0.4))
-                : null,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: libraryUiStyle(
-                  context,
-                  GoogleFonts.nunitoSans(
-                    fontSize: 13.5,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                    color: selected
-                        ? accent
-                        : textColor.withValues(alpha: 0.55),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                sub,
-                style: libraryUiStyle(
-                  context,
-                  GoogleFonts.nunitoSans(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w500,
-                    color: selected
-                        ? accent.withValues(alpha: 0.8)
-                        : textColor.withValues(alpha: 0.4),
-                  ),
-                ),
-              ),
-            ],
-          ),
         ),
-      ),
+      ],
     );
   }
 }
 
-/// Compact language-only picker, opened from the library home header.
-class ReaderLanguageQuickSheet extends ConsumerWidget {
+/// Compatibility entry point: all reading preferences now share one sheet.
+class ReaderLanguageQuickSheet extends StatelessWidget {
   const ReaderLanguageQuickSheet({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = ref.watch(readerSettingsProvider).palette;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-      decoration: BoxDecoration(
-        color: p.bg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: p.divider, width: 0.5),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 36,
-            height: 4,
-            margin: const EdgeInsets.only(bottom: 18),
-            decoration: BoxDecoration(
-              color: p.textFaint.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          Text(
-            context.l10n.libraryReadingLanguage,
-            style: libraryUiStyle(
-              context,
-              GoogleFonts.literata(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: p.text,
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            context.l10n.libraryAppliesAcrossTheWholeBook,
-            style: libraryUiStyle(
-              context,
-              GoogleFonts.nunitoSans(fontSize: 12.5, color: p.textMuted),
-            ),
-          ),
-          const SizedBox(height: 20),
-          LanguageSegment(palette: p),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const _ReaderSettingsSheet();
 }

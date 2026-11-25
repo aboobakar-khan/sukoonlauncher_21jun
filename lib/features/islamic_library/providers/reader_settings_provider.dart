@@ -46,13 +46,13 @@ const Map<ReaderTheme, ReaderPalette> kReaderPalettes = {
   ReaderTheme.paper: ReaderPalette(
     label: 'Paper',
     icon: Icons.article_outlined,
-    bg: Color(0xFFFBFAF7),
-    surface: Color(0xFFFFFFFF),
-    text: Color(0xFF23211D),
-    textMuted: Color(0xFF6E6A62),
-    textFaint: Color(0xFFA8A39A),
-    accent: Color(0xFFB07A2E),
-    divider: Color(0xFFECE8E0),
+    bg: Color(0xFFF7F5F0),
+    surface: Color(0xFFEEEFE7),
+    text: Color(0xFF242821),
+    textMuted: Color(0xFF62675F),
+    textFaint: Color(0xFF6D7269),
+    accent: Color(0xFF405B49),
+    divider: Color(0xFFDCDDD4),
     isDark: false,
   ),
   ReaderTheme.sepia: ReaderPalette(
@@ -61,22 +61,22 @@ const Map<ReaderTheme, ReaderPalette> kReaderPalettes = {
     bg: Color(0xFFF3E9D6),
     surface: Color(0xFFF8F1E2),
     text: Color(0xFF4A3B2A),
-    textMuted: Color(0xFF897359),
-    textFaint: Color(0xFFB3A187),
-    accent: Color(0xFF9A6E3A),
+    textMuted: Color(0xFF74604B),
+    textFaint: Color(0xFF7B6651),
+    accent: Color(0xFF795737),
     divider: Color(0xFFE2D4BC),
     isDark: false,
   ),
   ReaderTheme.night: ReaderPalette(
     label: 'Night',
     icon: Icons.nightlight_round,
-    bg: Color(0xFF16161A),
-    surface: Color(0xFF1E1E24),
-    text: Color(0xFFDAD4C8),
-    textMuted: Color(0xFF9A958A),
-    textFaint: Color(0xFF6A655C),
-    accent: Color(0xFFD8B26A),
-    divider: Color(0xFF2A2A30),
+    bg: Color(0xFF171B18),
+    surface: Color(0xFF202720),
+    text: Color(0xFFE6E8DF),
+    textMuted: Color(0xFFA8B0A5),
+    textFaint: Color(0xFF9CA698),
+    accent: Color(0xFFB1C5AD),
+    divider: Color(0xFF343D33),
     isDark: true,
   ),
   ReaderTheme.black: ReaderPalette(
@@ -85,10 +85,10 @@ const Map<ReaderTheme, ReaderPalette> kReaderPalettes = {
     bg: Color(0xFF000000),
     surface: Color(0xFF0E0E0E),
     text: Color(0xFFD6D1C6),
-    textMuted: Color(0xFF8C887E),
-    textFaint: Color(0xFF5A574F),
-    accent: Color(0xFFC9A24B),
-    divider: Color(0xFF1A1A1A),
+    textMuted: Color(0xFFA6ABA1),
+    textFaint: Color(0xFF969D91),
+    accent: Color(0xFFC0CFB7),
+    divider: Color(0xFF30352C),
     isDark: true,
   ),
   ReaderTheme.nord: ReaderPalette(
@@ -98,7 +98,7 @@ const Map<ReaderTheme, ReaderPalette> kReaderPalettes = {
     surface: Color(0xFF3B4252),
     text: Color(0xFFE5E9F0),
     textMuted: Color(0xFFA9B2C3),
-    textFaint: Color(0xFF6E7689),
+    textFaint: Color(0xFFA0ABBD),
     accent: Color(0xFF88C0D0),
     divider: Color(0xFF434C5E),
     isDark: true,
@@ -110,7 +110,7 @@ const Map<ReaderTheme, ReaderPalette> kReaderPalettes = {
     surface: Color(0xFF1C2A22),
     text: Color(0xFFDCE7DD),
     textMuted: Color(0xFF97A99A),
-    textFaint: Color(0xFF677A6A),
+    textFaint: Color(0xFF9CAD9C),
     accent: Color(0xFFA3C9A8),
     divider: Color(0xFF25382C),
     isDark: true,
@@ -123,8 +123,8 @@ class ReaderSettings {
   final LineSpacingMode lineSpacing;
 
   const ReaderSettings({
-    this.fontSize = 17.0,
-    this.theme = ReaderTheme.night,
+    this.fontSize = 19.0,
+    this.theme = ReaderTheme.paper,
     this.lineSpacing = LineSpacingMode.comfortable,
   });
 
@@ -165,14 +165,22 @@ class ReaderSettingsNotifier extends StateNotifier<ReaderSettings> {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     final themeIdx = prefs.getInt('${_prefix}theme');
+    final spacingIdx = prefs.getInt('${_prefix}line_spacing');
+    final savedFontSize = prefs.getDouble('${_prefix}font_size') ?? 19.0;
     state = ReaderSettings(
-      fontSize: prefs.getDouble('${_prefix}font_size') ?? 17.0,
-      theme: (themeIdx != null && themeIdx >= 0 && themeIdx < ReaderTheme.values.length)
+      fontSize: savedFontSize.clamp(15.0, 24.0),
+      theme:
+          (themeIdx != null &&
+              themeIdx >= 0 &&
+              themeIdx < ReaderTheme.values.length)
           ? ReaderTheme.values[themeIdx]
-          : ReaderTheme.night,
-      lineSpacing: LineSpacingMode.values[
-          prefs.getInt('${_prefix}line_spacing') ??
-              LineSpacingMode.comfortable.index],
+          : ReaderTheme.paper,
+      lineSpacing:
+          spacingIdx != null &&
+              spacingIdx >= 0 &&
+              spacingIdx < LineSpacingMode.values.length
+          ? LineSpacingMode.values[spacingIdx]
+          : LineSpacingMode.comfortable,
     );
   }
 
@@ -197,8 +205,8 @@ class ReaderSettingsNotifier extends StateNotifier<ReaderSettings> {
 
 final readerSettingsProvider =
     StateNotifierProvider<ReaderSettingsNotifier, ReaderSettings>(
-  (ref) => ReaderSettingsNotifier(),
-);
+      (ref) => ReaderSettingsNotifier(),
+    );
 
 // ══════════════════════════════════════════════════════════════════════
 // READER LANGUAGE — English vs Hinglish (Roman Urdu)
@@ -244,5 +252,5 @@ class ReaderLanguageNotifier extends StateNotifier<ReaderLanguage> {
 
 final readerLanguageProvider =
     StateNotifierProvider<ReaderLanguageNotifier, ReaderLanguage>(
-  (ref) => ReaderLanguageNotifier(),
-);
+      (ref) => ReaderLanguageNotifier(),
+    );

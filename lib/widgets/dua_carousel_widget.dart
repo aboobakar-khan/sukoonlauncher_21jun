@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../l10n/dashboard_labels.dart';
 import 'dart:async';
 import 'dart:math';
@@ -816,16 +817,19 @@ class _DuaPageState extends State<_DuaPage>
                 ),
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
-                  child: Text(
-                    Localizations.localeOf(context).languageCode == 'ar'
-                        ? dua.arabic
-                        : '" ${dua.translation} "',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontStyle: FontStyle.italic,
-                      color: Colors.white.withValues(alpha: 0.65),
-                      height: 1.55,
+                  child: ReligiousContentNotice.english(
+                    color: Colors.white70,
+                    child: Text(
+                      Localizations.localeOf(context).languageCode == 'ar'
+                          ? dua.arabic
+                          : '" ${dua.translation} "',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontStyle: FontStyle.italic,
+                        color: Colors.white.withValues(alpha: 0.65),
+                        height: 1.55,
+                      ),
                     ),
                   ),
                 ),

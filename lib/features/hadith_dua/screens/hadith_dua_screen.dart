@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
 import 'package:flutter/material.dart';
@@ -319,12 +320,15 @@ class _HadithDuaScreenState extends ConsumerState<HadithDuaScreen>
           const SizedBox(height: 8),
 
           // Translation
-          Text(
-            dua.translation,
-            style: TextStyle(
-              color: Colors.grey[300],
-              fontSize: 13,
-              height: 1.5,
+          ReligiousContentNotice.english(
+            color: Colors.grey[300],
+            child: Text(
+              dua.translation,
+              style: TextStyle(
+                color: Colors.grey[300],
+                fontSize: 13,
+                height: 1.5,
+              ),
             ),
           ),
 
@@ -571,7 +575,10 @@ class _HadithDuaScreenState extends ConsumerState<HadithDuaScreen>
                 ),
               ),
               const SizedBox(width: 8),
-              Text(context.l10n.libraryContentLabel79, style: TextStyle(fontSize: 13)),
+              Text(
+                context.l10n.libraryContentLabel79,
+                style: TextStyle(fontSize: 13),
+              ),
             ],
           ),
         ),
@@ -1075,12 +1082,15 @@ class _EnhancedHadithCardState extends ConsumerState<EnhancedHadithCard> {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            widget.hadith.text,
-            style: TextStyle(
-              color: Colors.grey[300],
-              fontSize: 13,
-              height: 1.6,
+          ReligiousContentNotice.source(
+            color: Colors.grey[300],
+            child: Text(
+              widget.hadith.text,
+              style: TextStyle(
+                color: Colors.grey[300],
+                fontSize: 13,
+                height: 1.6,
+              ),
             ),
           ),
           const SizedBox(height: 8),

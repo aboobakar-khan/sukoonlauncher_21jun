@@ -1,3 +1,4 @@
+import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../utils/hive_box_manager.dart';
@@ -36,7 +37,12 @@ class TimeFormatNotifier extends StateNotifier<TimeFormat> {
   static const String _formatKey = 'timeFormat';
   Box? _box;
 
-  TimeFormatNotifier() : super(TimeFormat.hour24) {
+  static TimeFormat get _systemFormat =>
+      PlatformDispatcher.instance.alwaysUse24HourFormat
+      ? TimeFormat.hour24
+      : TimeFormat.hour12;
+
+  TimeFormatNotifier() : super(_systemFormat) {
     _init();
   }
 
@@ -48,13 +54,13 @@ class TimeFormatNotifier extends StateNotifier<TimeFormat> {
       if (savedFormat != null) {
         final format = TimeFormat.values.firstWhere(
           (f) => f.name == savedFormat,
-          orElse: () => TimeFormat.hour24,
+          orElse: () => _systemFormat,
         );
         state = format;
       }
     } catch (e) {
       // Handle error, use default format
-      state = TimeFormat.hour24;
+      state = _systemFormat;
     }
   }
 

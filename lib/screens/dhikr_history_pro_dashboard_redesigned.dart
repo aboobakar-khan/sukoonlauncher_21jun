@@ -1,3 +1,4 @@
+import '../l10n/locale_formats.dart';
 import 'package:intl/intl.dart';
 import '../l10n/dashboard_labels.dart';
 import 'package:flutter/material.dart';
@@ -675,7 +676,7 @@ class _OverviewTab extends StatelessWidget {
           ),
           _buildWeeklyStat(
             context,
-            '~${(avgPerDay * 7).toStringAsFixed(0)}',
+            '~${context.l10n.decimal(avgPerDay * 7, digits: 0)}',
             context.l10n.dashboardWeeklyEstimate,
             isPrimary: false,
           ),
@@ -686,7 +687,7 @@ class _OverviewTab extends StatelessWidget {
           ),
           _buildWeeklyStat(
             context,
-            avgPerDay.toStringAsFixed(1),
+            context.l10n.decimal(avgPerDay, digits: 1),
             context.l10n.dashboardDailyAverage,
             isPrimary: false,
           ),

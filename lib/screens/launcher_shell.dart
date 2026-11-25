@@ -128,7 +128,9 @@ class _LauncherPagePhysics extends PageScrollPhysics {
   // release (_killBallisticIfSettling) keeps working — never a plain jump.
   @override
   Simulation? createBallisticSimulation(
-      ScrollMetrics position, double velocity) {
+    ScrollMetrics position,
+    double velocity,
+  ) {
     final tol = toleranceFor(position);
     final dim = position.viewportDimension;
     if (dim <= 0) return super.createBallisticSimulation(position, velocity);
@@ -164,8 +166,12 @@ class _LauncherPagePhysics extends PageScrollPhysics {
       return null; // already there — rest, freeing the gesture arena cleanly
     }
     return ScrollSpringSimulation(
-        spring, position.pixels, targetPixels, velocity,
-        tolerance: tol);
+      spring,
+      position.pixels,
+      targetPixels,
+      velocity,
+      tolerance: tol,
+    );
   }
 
   // ── Boundary: hard clamp (zero overscroll at first/last page) ──
@@ -215,8 +221,7 @@ class _PageInnerScrollBehavior extends ScrollBehavior {
     BuildContext context,
     Widget child,
     ScrollableDetails details,
-  ) =>
-      child;
+  ) => child;
 }
 
 /// Main launcher shell with swipeable pages
@@ -232,6 +237,7 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   late PageController _pageController;
   late AnimationController _animController;
+
   /// Return-from-app animation: fade+scale when coming back from external app.
   late AnimationController _returnFromAppController;
   bool _animRunning = false;
@@ -279,7 +285,10 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _pageController = PageController(initialPage: _homeIndex, viewportFraction: 1.0);
+    _pageController = PageController(
+      initialPage: _homeIndex,
+      viewportFraction: 1.0,
+    );
     // Share the page controller so other screens can navigate
     Future.microtask(() {
       ref.read(launcherPageControllerProvider.notifier).state = _pageController;
@@ -315,11 +324,9 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
       if (!mounted) return;
       final zen = ref.read(zenModeProvider);
       if (zen.isActive && !zen.hasExpired) {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const ZenModeActiveScreen(),
-          ),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const ZenModeActiveScreen()));
       } else if (zen.isActive && zen.hasExpired) {
         ref.read(zenModeProvider.notifier).endZenMode();
       }
@@ -340,8 +347,9 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           onUpdateReady: () {
             // Update downloaded — set provider for inline display
             if (mounted) {
-              ref.read(appUpdateStateProvider.notifier).state =
-                  ref.read(appUpdateStateProvider).copyWith(updateReady: true);
+              ref.read(appUpdateStateProvider.notifier).state = ref
+                  .read(appUpdateStateProvider)
+                  .copyWith(updateReady: true);
             }
           },
         );
@@ -383,7 +391,8 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
 
   Future<void> _checkIsScreenOff() async {
     try {
-      final isInteractive = await _powerChannel.invokeMethod<bool>('isInteractive') ?? true;
+      final isInteractive =
+          await _powerChannel.invokeMethod<bool>('isInteractive') ?? true;
       _wasScreenOff = !isInteractive;
     } catch (_) {
       // Channel not implemented yet — fall back to heuristic:
@@ -460,7 +469,8 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
       // popups, and notification permission flows often take 3-10 seconds.
       // With the old 3s threshold, these were falsely detected as "genuine
       // returns" causing the homepage jump the user reported.
-      final isGenuineReturn = !isScreenOffCycle && pauseDuration.inMilliseconds > 8000;
+      final isGenuineReturn =
+          !isScreenOffCycle && pauseDuration.inMilliseconds > 8000;
 
       if (isScreenOffCycle) {
         // Lock/unlock: restore the saved page silently — no route popping,
@@ -562,8 +572,12 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
       final packageName = promptData['packageName'] as String? ?? '';
       if (packageName.isNotEmpty) {
         final installedApps = ref.read(installedAppsProvider);
-        final matchingApp = installedApps.where((a) => a.packageName == packageName).toList();
-        final appName = matchingApp.isNotEmpty ? matchingApp.first.appName : _friendlyName(packageName);
+        final matchingApp = installedApps
+            .where((a) => a.packageName == packageName)
+            .toList();
+        final appName = matchingApp.isNotEmpty
+            ? matchingApp.first.appName
+            : _friendlyName(packageName);
         final config = screenTimeState.appConfigs[packageName];
 
         if (config != null) {
@@ -611,11 +625,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           ? nativeMinutesSpent
           : (session != null ? session.elapsedMinutes : 0);
 
-      final todayDuration = ref.read(screenTimeProvider.notifier).getTodayUsage(packageName);
-      final weekDuration = ref.read(screenTimeProvider.notifier).getWeekUsage(packageName);
+      final todayDuration = ref
+          .read(screenTimeProvider.notifier)
+          .getTodayUsage(packageName);
+      final weekDuration = ref
+          .read(screenTimeProvider.notifier)
+          .getWeekUsage(packageName);
 
       final installedApps = ref.read(installedAppsProvider);
-      final matchingApp = installedApps.where((a) => a.packageName == packageName).toList();
+      final matchingApp = installedApps
+          .where((a) => a.packageName == packageName)
+          .toList();
       final appName = matchingApp.isNotEmpty
           ? matchingApp.first.appName
           : (session?.appName ?? _friendlyName(packageName));
@@ -654,8 +674,9 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
   /// Open an app by package via the native launch channel.
   void _launchPkg(String packageName) {
     try {
-      const MethodChannel('com.sukoon.launcher/apps')
-          .invokeMethod('launchApp', {'packageName': packageName});
+      const MethodChannel(
+        'com.sukoon.launcher/apps',
+      ).invokeMethod('launchApp', {'packageName': packageName});
     } catch (_) {}
   }
 
@@ -666,7 +687,12 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
     final parts = packageName.split('.');
     // Drop common noise segments
     final meaningful = parts.where(
-      (p) => p != 'com' && p != 'org' && p != 'net' && p != 'android' && p != 'app',
+      (p) =>
+          p != 'com' &&
+          p != 'org' &&
+          p != 'net' &&
+          p != 'android' &&
+          p != 'app',
     );
     final label = meaningful.isNotEmpty ? meaningful.last : parts.last;
     // Capitalise first letter
@@ -715,7 +741,9 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
 
     // Scale duration by distance so multi-page jumps feel proportional
     // but never too slow. 1 page = 250ms, 2 pages = 350ms.
-    final duration = Duration(milliseconds: 200 + (distance * 75).clamp(0, 150));
+    final duration = Duration(
+      milliseconds: 200 + (distance * 75).clamp(0, 150),
+    );
 
     _pageController
         .animateToPage(
@@ -790,7 +818,9 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
   Future<void> _checkDefaultLauncher() async {
     if (_hasShownLauncherPrompt) return;
     try {
-      final isDefault = await _launcherChannel.invokeMethod<bool>('isDefaultLauncher') ?? false;
+      final isDefault =
+          await _launcherChannel.invokeMethod<bool>('isDefaultLauncher') ??
+          false;
       if (!isDefault && mounted) {
         _hasShownLauncherPrompt = true;
         _showDefaultLauncherDialog();
@@ -826,11 +856,11 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
               child: Text(
                 context.l10n.launcherDefaultTitle,
                 style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
               ),
+            ),
             ),
           ],
         ),
@@ -861,7 +891,9 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
             style: TextButton.styleFrom(
               backgroundColor: accent.withValues(alpha: 0.15),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
             child: Text(
               context.l10n.commonSetNow,
@@ -879,7 +911,8 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
 
   /// Start/stop gradient animation based on wallpaper type
   void _syncAnimController(WallpaperType wallpaper) {
-    final needsAnimation = wallpaper != WallpaperType.black &&
+    final needsAnimation =
+        wallpaper != WallpaperType.black &&
         wallpaper != WallpaperType.customImage &&
         wallpaper != WallpaperType.islamicNamazMat &&
         wallpaper != WallpaperType.islamicInshallah &&
@@ -913,8 +946,9 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
     if (!mounted) return;
     final hasUpdate = await AppUpdateService().checkForUpdate(silent: true);
     if (hasUpdate && mounted) {
-      ref.read(appUpdateStateProvider.notifier).state =
-          ref.read(appUpdateStateProvider).copyWith(updateAvailable: true);
+      ref.read(appUpdateStateProvider.notifier).state = ref
+          .read(appUpdateStateProvider)
+          .copyWith(updateAvailable: true);
     }
   }
 
@@ -924,7 +958,9 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
       if (prev?.showStatusBar != next.showStatusBar) {
         SystemChrome.setEnabledSystemUIMode(
           next.showStatusBar ? SystemUiMode.edgeToEdge : SystemUiMode.manual,
-          overlays: next.showStatusBar ? SystemUiOverlay.values : [SystemUiOverlay.bottom],
+          overlays: next.showStatusBar
+              ? SystemUiOverlay.values
+              : [SystemUiOverlay.bottom],
         );
       }
     });
@@ -1039,28 +1075,20 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
                   children: [
                     pageContent(
                       RepaintBoundary(
-                        child: IslamicHubScreen(pageController: _pageController),
+                        child: IslamicHubScreen(
+                          pageController: _pageController,
+                    ),
                       ),
                     ),
                     pageContent(
-                      const RepaintBoundary(
-                        child: WidgetDashboardScreen(),
-                      ),
+                      const RepaintBoundary(child: WidgetDashboardScreen()),
                     ),
                     pageContent(
-                      const RepaintBoundary(
-                        child: HomeClockScreen(),
-                      ),
+                      const RepaintBoundary(child: HomeClockScreen()),
                     ),
+                    pageContent(const RepaintBoundary(child: AppListScreen())),
                     pageContent(
-                      const RepaintBoundary(
-                        child: AppListScreen(),
-                      ),
-                    ),
-                    pageContent(
-                      const RepaintBoundary(
-                        child: ProductivityHubScreen(),
-                      ),
+                      const RepaintBoundary(child: ProductivityHubScreen()),
                     ),
                   ],
                 ),
@@ -1113,7 +1141,6 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
                   accentColor: ref.watch(islamicThemeColorsProvider).accent,
                 ),
               ),
-
           ],
         ),
       ),
@@ -1149,10 +1176,7 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
       final imagePath = ref.read(wallpaperProvider.notifier).customImagePath;
       if (imagePath != null && File(imagePath).existsSync()) {
         return Positioned.fill(
-          child: Image.file(
-            File(imagePath),
-            fit: BoxFit.cover,
-          ),
+          child: Image.file(File(imagePath), fit: BoxFit.cover),
         );
       }
     }
@@ -1195,9 +1219,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF0a0a0a), const Color(0xFF1a1a1a), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF0a0a0a),
+              const Color(0xFF1a1a1a),
+              _animController.value,
+            )!,
             const Color(0xFF000000),
-            Color.lerp(const Color(0xFF0f0f0f), const Color(0xFF1a1a1a), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF0f0f0f),
+              const Color(0xFF1a1a1a),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1207,9 +1239,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF1A150D), const Color(0xFF2A1F12), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF1A150D),
+              const Color(0xFF2A1F12),
+              _animController.value,
+            )!,
             const Color(0xFF0A0805),
-            Color.lerp(const Color(0xFF1F180E), const Color(0xFF2A1F12), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF1F180E),
+              const Color(0xFF2A1F12),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1218,9 +1258,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF0d1b2a), const Color(0xFF1b263b), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF0d1b2a),
+              const Color(0xFF1b263b),
+              _animController.value,
+            )!,
             const Color(0xFF000000),
-            Color.lerp(const Color(0xFF0f1f2f), const Color(0xFF1b263b), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF0f1f2f),
+              const Color(0xFF1b263b),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1229,9 +1277,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF1a0a2e), const Color(0xFF16213e), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF1a0a2e),
+              const Color(0xFF16213e),
+              _animController.value,
+            )!,
             const Color(0xFF000000),
-            Color.lerp(const Color(0xFF0f0a1f), const Color(0xFF1a0a2e), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF0f0a1f),
+              const Color(0xFF1a0a2e),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1240,9 +1296,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF2d0a0a), const Color(0xFF1a0a0a), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF2d0a0a),
+              const Color(0xFF1a0a0a),
+              _animController.value,
+            )!,
             const Color(0xFF000000),
-            Color.lerp(const Color(0xFF1f0a0a), const Color(0xFF2d0a0a), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF1f0a0a),
+              const Color(0xFF2d0a0a),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1251,9 +1315,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF0a2d0a), const Color(0xFF0a1a0a), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF0a2d0a),
+              const Color(0xFF0a1a0a),
+              _animController.value,
+            )!,
             const Color(0xFF000000),
-            Color.lerp(const Color(0xFF0a1f0a), const Color(0xFF0a2d0a), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF0a1f0a),
+              const Color(0xFF0a2d0a),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1272,9 +1344,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF0D1F0D), const Color(0xFF1A3A1A), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF0D1F0D),
+              const Color(0xFF1A3A1A),
+              _animController.value,
+            )!,
             const Color(0xFF071007),
-            Color.lerp(const Color(0xFF142814), const Color(0xFF1F3D1F), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF142814),
+              const Color(0xFF1F3D1F),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1283,9 +1363,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF1F1A12), const Color(0xFF302818), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF1F1A12),
+              const Color(0xFF302818),
+              _animController.value,
+            )!,
             const Color(0xFF0D0B07),
-            Color.lerp(const Color(0xFF2A2218), const Color(0xFF352C1C), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF2A2218),
+              const Color(0xFF352C1C),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1294,9 +1382,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF2A1A1A), const Color(0xFF3A2222), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF2A1A1A),
+              const Color(0xFF3A2222),
+              _animController.value,
+            )!,
             const Color(0xFF0D0808),
-            Color.lerp(const Color(0xFF2D1C18), const Color(0xFF3D2820), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF2D1C18),
+              const Color(0xFF3D2820),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1305,9 +1401,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF1A142A), const Color(0xFF251C3A), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF1A142A),
+              const Color(0xFF251C3A),
+              _animController.value,
+            )!,
             const Color(0xFF0A0810),
-            Color.lerp(const Color(0xFF1E1830), const Color(0xFF2A2040), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF1E1830),
+              const Color(0xFF2A2040),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1316,9 +1420,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF0A1F1F), const Color(0xFF0F2D2A), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF0A1F1F),
+              const Color(0xFF0F2D2A),
+              _animController.value,
+            )!,
             const Color(0xFF050E0E),
-            Color.lerp(const Color(0xFF0D2525), const Color(0xFF123530), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF0D2525),
+              const Color(0xFF123530),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1327,9 +1439,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF2A1810), const Color(0xFF3A2215), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF2A1810),
+              const Color(0xFF3A2215),
+              _animController.value,
+            )!,
             const Color(0xFF0D0905),
-            Color.lerp(const Color(0xFF2D1A12), const Color(0xFF3D2618), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF2D1A12),
+              const Color(0xFF3D2618),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1338,9 +1458,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF0D2018), const Color(0xFF143025), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF0D2018),
+              const Color(0xFF143025),
+              _animController.value,
+            )!,
             const Color(0xFF060E0A),
-            Color.lerp(const Color(0xFF10281E), const Color(0xFF18382A), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF10281E),
+              const Color(0xFF18382A),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1349,9 +1477,17 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(const Color(0xFF221418), const Color(0xFF301C22), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF221418),
+              const Color(0xFF301C22),
+              _animController.value,
+            )!,
             const Color(0xFF0D080A),
-            Color.lerp(const Color(0xFF28181E), const Color(0xFF352028), _animController.value)!,
+            Color.lerp(
+              const Color(0xFF28181E),
+              const Color(0xFF352028),
+              _animController.value,
+            )!,
           ],
           stops: const [0.0, 0.5, 1.0],
         );
@@ -1369,11 +1505,10 @@ class IslamicHubScreen extends ConsumerStatefulWidget {
 }
 
 class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
-
   String _prayerContextLabel(AppLocalizations l10n) {
     final h = DateTime.now().hour;
-    if (h >= 4  && h < 6)  return l10n.islamicGreetingFajr;
-    if (h >= 6  && h < 12) return l10n.islamicGreetingMorning;
+    if (h >= 4 && h < 6) return l10n.islamicGreetingFajr;
+    if (h >= 6 && h < 12) return l10n.islamicGreetingMorning;
     if (h >= 12 && h < 13) return l10n.islamicGreetingDhuhr;
     if (h >= 13 && h < 16) return l10n.islamicGreetingAfternoon;
     if (h >= 16 && h < 18) return l10n.islamicGreetingAsr;
@@ -1409,7 +1544,6 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-
                   // ── Header ──────────────────────────────────────────────
                   Padding(
                     padding: const EdgeInsets.fromLTRB(0, 24, 0, 6),
@@ -1421,12 +1555,16 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _prayerContextLabel(l10n),
+                              _prayerContextLabel(l10n),
                                 style: TextStyle(
                                   color: Colors.white.withValues(alpha: 0.82),
                                   fontSize: 20,
                                   fontWeight: FontWeight.w300,
-                                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.5),
+                                letterSpacing:
+                                    ArabicTextUtils.safeLetterSpacing(
+                                      context,
+                                      -0.5,
+                                    ),
                                   height: 1.25,
                                 ),
                               ),
@@ -1444,7 +1582,7 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                         ),
                         const SizedBox(width: 12),
                         IconButton(
-                          tooltip: l10n.islamicHubLibraryThemeTooltip,
+                        tooltip: l10n.islamicHubLibraryThemeTooltip,
                           onPressed: () => _showThemePicker(context),
                           icon: Icon(
                             Icons.palette_rounded,
@@ -1474,7 +1612,10 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                           color: Colors.white.withValues(alpha: 0.25),
                           fontSize: 9,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.8),
+                          letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                            context,
+                            1.8,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -1494,8 +1635,12 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                   onTap: () => Navigator.push(
                     context,
                     SmoothForwardRoute(
-                        child: _IslamicSubScreen(
-                            title: l10n.islamicHubQuranTitle, child: const SurahListScreen()))),
+                      child: _IslamicSubScreen(
+                        title: l10n.islamicHubQuranTitle,
+                        child: const SurahListScreen(),
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 8),
 
@@ -1512,9 +1657,12 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                         onTap: () => Navigator.push(
                             context,
                             SmoothForwardRoute(
-                                child: _IslamicSubScreen(
-                                    title: l10n.islamicHubDuaScreenTitle,
-                                    child: const MinimalistDuaScreen()))),
+                            child: _IslamicSubScreen(
+                              title: l10n.islamicHubDuaScreenTitle,
+                              child: const MinimalistDuaScreen(),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1530,8 +1678,11 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                               context,
                               SmoothForwardRoute(
                                   child: _IslamicSubScreen(
-                                      title: l10n.islamicHubHadithTitle,
-                                      child: const MinimalistHadithScreen())));
+                                title: l10n.islamicHubHadithTitle,
+                                child: const MinimalistHadithScreen(),
+                              ),
+                            ),
+                          );
                         },
                       ),
                     ),
@@ -1544,13 +1695,12 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                         accentColor: hubGreen,
                         onTap: () => Navigator.push(
                             context,
-                            SmoothForwardRoute(
-                                child: const BookHomeScreen())),
+                          SmoothForwardRoute(child: const BookHomeScreen()),
+                        ),
                       ),
                     ),
                   ],
                 ),
-
               ],
             ),
           ),
@@ -1591,7 +1741,8 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              Consumer(builder: (context, ref, _) {
+              Consumer(
+                builder: (context, ref, _) {
                 final master = ref.watch(masterThemeProvider);
                 final mode = ref.watch(islamicThemeProvider);
                 final darkColors = master.colorsFor(IslamicThemeMode.dark);
@@ -1600,10 +1751,13 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                   accent: accent,
                   currentMaster: master,
                   currentMode: mode,
-                  onSelectMaster: (t) => ref.read(masterThemeProvider.notifier).select(t),
-                  onToggleMode: () => ref.read(islamicThemeProvider.notifier).toggle(),
+                    onSelectMaster: (t) =>
+                        ref.read(masterThemeProvider.notifier).select(t),
+                    onToggleMode: () =>
+                        ref.read(islamicThemeProvider.notifier).toggle(),
                 );
-              }),
+                },
+              ),
             ],
           ),
         );
@@ -1611,8 +1765,6 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
     );
   }
 }
-
-
 
 // ── Inline Theme Picker Row ───────────────────────────────────────────────────
 // Shows palette dots (one per MasterTheme) + a light/dark segmented toggle
@@ -1662,13 +1814,25 @@ class _ThemePickerRow extends StatelessWidget {
                           height: isSelected ? 28 : 20,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: RadialGradient(colors: [def.dots[0], def.dots[1]]),
+                            gradient: RadialGradient(
+                              colors: [def.dots[0], def.dots[1]],
+                            ),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: isSelected ? 0.60 : 0.12),
+                              color: Colors.white.withValues(
+                                alpha: isSelected ? 0.60 : 0.12,
+                              ),
                               width: isSelected ? 2 : 1,
                             ),
                             boxShadow: isSelected
-                                ? [BoxShadow(color: def.dots.first.withValues(alpha: 0.45), blurRadius: 8, spreadRadius: 1)]
+                                ? [
+                                    BoxShadow(
+                                      color: def.dots.first.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                      blurRadius: 8,
+                                      spreadRadius: 1,
+                                    ),
+                                  ]
                                 : [],
                           ),
                         ),
@@ -1714,7 +1878,10 @@ class _ThemePickerRow extends StatelessWidget {
                       color: accent.withValues(alpha: 0.75),
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.2),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        0.2,
+                      ),
                     ),
                   ),
                 ],
@@ -1736,7 +1903,8 @@ class _WisdomWidget extends ConsumerStatefulWidget {
   ConsumerState<_WisdomWidget> createState() => _WisdomWidgetState();
 }
 
-class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindingObserver {
+class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
+    with WidgetsBindingObserver {
   late Future<WisdomEntry> _wisdom;
 
   @override
@@ -1783,7 +1951,8 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
               Padding(
                 padding: const EdgeInsets.only(top: 12, bottom: 8),
                 child: Container(
-                  width: 36, height: 4,
+                  width: 36,
+                  height: 4,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(2),
@@ -1800,15 +1969,24 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
                       children: [
                         _pill(sheetCtx, e.category, accent),
                         const SizedBox(width: 6),
-                        _pill(sheetCtx, e.sourceType, Colors.white.withValues(alpha: 0.3)),
+                        _pill(
+                          sheetCtx,
+                          e.sourceType,
+                          Colors.white.withValues(alpha: 0.3),
+                        ),
                         const Spacer(),
                         if (e.hadithReference != null)
-                          Text(e.hadithReference!,
+                          Text(
+                            e.hadithReference!,
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.20),
-                                fontSize: 9,
-                                letterSpacing: ArabicTextUtils.safeLetterSpacing(sheetCtx, 0.1),
-                              )),
+                              fontSize: 9,
+                              letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                                sheetCtx,
+                                0.1,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -1820,7 +1998,10 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
                         fontSize: 18,
                         fontWeight: FontWeight.w500,
                         height: 1.55,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(sheetCtx, -0.2),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          sheetCtx,
+                          -0.2,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -1830,7 +2011,10 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
                         color: accent.withValues(alpha: 0.65),
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(sheetCtx, 0.1),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          sheetCtx,
+                          0.1,
+                        ),
                       ),
                     ),
                     Text(
@@ -1841,11 +2025,36 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
                       ),
                     ),
                     const SizedBox(height: 24),
-                    _detailSection(sheetCtx, l10n.wisdomRelatedAyah, e.detail.relatedAyah, tc),
-                    _detailSection(sheetCtx, l10n.wisdomLesson, e.detail.lesson, tc),
-                    _detailSection(sheetCtx, l10n.wisdomContext, e.detail.context, tc),
-                    _detailSection(sheetCtx, l10n.wisdomDeedReward, e.detail.deedOrReward, tc),
-                    _detailSection(sheetCtx, l10n.wisdomAbout, e.detail.biography, tc),
+                    _detailSection(
+                      sheetCtx,
+                      l10n.wisdomRelatedAyah,
+                      e.detail.relatedAyah,
+                      tc,
+                    ),
+                    _detailSection(
+                      sheetCtx,
+                      l10n.wisdomLesson,
+                      e.detail.lesson,
+                      tc,
+                    ),
+                    _detailSection(
+                      sheetCtx,
+                      l10n.wisdomContext,
+                      e.detail.context,
+                      tc,
+                    ),
+                    _detailSection(
+                      sheetCtx,
+                      l10n.wisdomDeedReward,
+                      e.detail.deedOrReward,
+                      tc,
+                    ),
+                    _detailSection(
+                      sheetCtx,
+                      l10n.wisdomAbout,
+                      e.detail.biography,
+                      tc,
+                    ),
                     const SizedBox(height: 20),
                     Center(
                       child: Text(
@@ -1874,15 +2083,23 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
           color: color.withValues(alpha: 0.10),
           border: Border.all(color: color.withValues(alpha: 0.18)),
         ),
-        child: Text(label, style: TextStyle(
+    child: Text(
+      label,
+      style: TextStyle(
           color: color.withValues(alpha: 0.80),
-          fontSize: 9,
-          fontWeight: FontWeight.w600,
-          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.4),
-        )),
+        fontSize: 9,
+        fontWeight: FontWeight.w600,
+        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.4),
+      ),
+    ),
       );
 
-  Widget _detailSection(BuildContext context, String title, String body, IslamicThemeColors tc) {
+  Widget _detailSection(
+    BuildContext context,
+    String title,
+    String body,
+    IslamicThemeColors tc,
+  ) {
     if (body.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
@@ -1892,18 +2109,21 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
           Text(
             ArabicTextUtils.isRtl(context) ? title : title.toUpperCase(),
             style: TextStyle(
-              color: tc.accent,
+            color: tc.accent,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.2),
             ),
           ),
           const SizedBox(height: 6),
-          Text(body, style: TextStyle(
+          Text(
+            body,
+            style: TextStyle(
             color: tc.textSecondary,
             fontSize: 14.5,
             height: 1.6,
-          )),
+            ),
+          ),
         ],
       ),
     );
@@ -1918,7 +2138,8 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return TextButton.icon(
-            onPressed: () => setState(() => _wisdom = WisdomService.todaysWisdom()),
+            onPressed: () =>
+                setState(() => _wisdom = WisdomService.todaysWisdom()),
             icon: const Icon(Icons.refresh_rounded),
             label: Text(l10n.wisdomReload),
           );
@@ -1928,7 +2149,11 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
     );
   }
 
-  Widget _buildCard(BuildContext context, IslamicThemeColors tc, WisdomEntry? e) {
+  Widget _buildCard(
+    BuildContext context,
+    IslamicThemeColors tc,
+    WisdomEntry? e,
+  ) {
     final accent = tc.accent;
     final l10n = context.l10n;
 
@@ -1953,27 +2178,46 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
                     color: accent.withValues(alpha: 0.4),
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      1.5,
+                    ),
                   ),
                 ),
-                Icon(Icons.more_horiz_rounded, size: 16, color: Colors.white.withValues(alpha: 0.1)),
+                Icon(
+                  Icons.more_horiz_rounded,
+                  size: 16,
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
               ],
             ),
             const SizedBox(height: 12),
-            Container(height: 8, width: double.infinity,
+            Container(
+              height: 8,
+              width: double.infinity,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(4))),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
             const SizedBox(height: 6),
-            Container(height: 8, width: 200,
+            Container(
+              height: 8,
+              width: 200,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(4))),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
             const SizedBox(height: 10),
-            Container(height: 6, width: 80,
+            Container(
+              height: 6,
+              width: 80,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.03),
-                  borderRadius: BorderRadius.circular(3))),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
           ],
         ),
       );
@@ -2005,12 +2249,19 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
                         color: accent.withValues(alpha: 0.7),
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          1.5,
+                        ),
                       ),
                     ),
                   ],
                 ),
-                Icon(Icons.more_horiz_rounded, size: 16, color: Colors.white.withValues(alpha: 0.3)),
+                Icon(
+                  Icons.more_horiz_rounded,
+                  size: 16,
+                  color: Colors.white.withValues(alpha: 0.3),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -2022,7 +2273,10 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget> with WidgetsBindin
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
                 height: 1.55,
-                letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.15),
+                letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                  context,
+                  -0.15,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -2074,27 +2328,34 @@ class _QuranHeroCardState extends State<_QuranHeroCard> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             color: accent.withValues(alpha: 0.08),
-            border: Border.all(color: accent.withValues(alpha: 0.25), width: 1.5),
+            border: Border.all(
+              color: accent.withValues(alpha: 0.25),
+              width: 1.5,
+            ),
             boxShadow: [
               BoxShadow(
                 color: accent.withValues(alpha: 0.05),
                 blurRadius: 15,
                 spreadRadius: 2,
-              )
-            ]
+              ),
+            ],
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Icon
               Container(
-                width: 52, height: 52,
+                width: 52,
+                height: 52,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: accent.withValues(alpha: 0.15),
                 ),
-                child: Icon(Icons.menu_book_rounded, size: 24,
-                    color: accent.withValues(alpha: 0.95)),
+                child: Icon(
+                  Icons.menu_book_rounded,
+                  size: 24,
+                  color: accent.withValues(alpha: 0.95),
+                ),
               ),
               const SizedBox(width: 18),
               // Text block
@@ -2108,7 +2369,10 @@ class _QuranHeroCardState extends State<_QuranHeroCard> {
                         color: Colors.white.withValues(alpha: 0.95),
                         fontSize: 19,
                         fontWeight: FontWeight.w500,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.3),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          -0.3,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -2117,7 +2381,10 @@ class _QuranHeroCardState extends State<_QuranHeroCard> {
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.35),
                         fontSize: 12,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.1),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          0.1,
+                        ),
                       ),
                     ),
                   ],
@@ -2180,38 +2447,57 @@ class _SmallHubCardState extends State<_SmallHubCard> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             color: Colors.white.withValues(alpha: 0.04),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 1.2),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.15),
+              width: 1.2,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Icon circle
               Container(
-                width: 40, height: 40,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: accent.withValues(alpha: 0.12),
                 ),
-                child: Icon(widget.icon, size: 18,
-                    color: accent.withValues(alpha: 0.85)),
+                child: Icon(
+                  widget.icon,
+                  size: 18,
+                  color: accent.withValues(alpha: 0.85),
+                ),
               ),
               const SizedBox(height: 14),
-              Text(widget.label,
+              Text(
+                widget.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.95),
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.2))),
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    -0.2,
+                  ),
+                ),
+              ),
               const SizedBox(height: 3),
-              Text(widget.sublabel,
+              Text(
+                widget.sublabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.35),
                       fontSize: 11,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.1))),
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    0.1,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -2305,7 +2591,8 @@ class _TransientPageIndicator extends StatefulWidget {
   });
 
   @override
-  State<_TransientPageIndicator> createState() => _TransientPageIndicatorState();
+  State<_TransientPageIndicator> createState() =>
+      _TransientPageIndicatorState();
 }
 
 class _TransientPageIndicatorState extends State<_TransientPageIndicator> {
@@ -2389,4 +2676,3 @@ class _TransientPageIndicatorState extends State<_TransientPageIndicator> {
     );
   }
 }
-

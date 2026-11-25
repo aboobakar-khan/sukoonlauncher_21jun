@@ -21,6 +21,10 @@ class AlQuranApiService {
   static Box<String>? _translationBox;
   static bool _isInitialized = false;
 
+  static Uri surahSourceUri(int surahId, String lang) => Uri.parse(
+    '$_baseUrl/surah/$surahId?lang=${Uri.encodeQueryComponent(lang)}',
+  );
+
   /// Initialize cache boxes
   Future<void> init() async {
     if (_isInitialized && _cacheBox != null && _cacheBox!.isOpen) return;
@@ -151,7 +155,7 @@ class AlQuranApiService {
 
     try {
       final response = await http
-          .get(Uri.parse('$_baseUrl/surah/$surahId?lang=$lang'))
+          .get(surahSourceUri(surahId, lang))
           .timeout(const Duration(seconds: 20));
 
       if (response.statusCode == 200) {
@@ -430,7 +434,7 @@ class ApiVerse {
 
 /// Full surah detail from the API
 class ApiSurahDetail {
-  final String language;
+  final String? language;
   final int id;
   final String name;
   final String transliteration;
@@ -471,7 +475,7 @@ class ApiSurahDetail {
         .toList();
 
     return ApiSurahDetail(
-      language: json['language'] as String? ?? 'en',
+      language: json['language'] as String?,
       id: json['id'] as int? ?? 0,
       name: json['name'] as String? ?? '',
       transliteration: json['transliteration'] as String? ?? '',

@@ -2434,6 +2434,21 @@ class _SearchOnStripState extends State<_SearchOnStrip>
     with SingleTickerProviderStateMixin {
   late AnimationController _staggerCtrl;
 
+  @override
+  void initState() {
+    super.initState();
+    _staggerCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 450),
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    _staggerCtrl.dispose();
+    super.dispose();
+  }
+
   void _handleAction(String actionKey) {
     final q = Uri.encodeComponent(widget.query);
     switch (actionKey) {
@@ -2528,7 +2543,10 @@ class _SearchOnStripState extends State<_SearchOnStrip>
                 animation: animation,
                 builder: (context, child) => Transform.scale(
                   scale: 0.6 + (0.4 * animation.value),
-                  child: Opacity(opacity: animation.value, child: child),
+                  child: Opacity(
+                    opacity: animation.value.clamp(0.0, 1.0).toDouble(),
+                    child: child,
+                  ),
                 ),
                 child: _SearchActionPill(
                   icon: action.icon,

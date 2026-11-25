@@ -7,7 +7,10 @@ import '../models/verse.dart';
 import 'alquran_api_service.dart';
 
 class QuranService {
-  final AlQuranApiService _apiService = AlQuranApiService();
+  final AlQuranApiService _apiService;
+
+  QuranService({AlQuranApiService? apiService})
+    : _apiService = apiService ?? AlQuranApiService();
 
   static Future<List<dynamic>>? _cachedQuranJson;
 
@@ -16,11 +19,15 @@ class QuranService {
     return json.decode(jsonString) as List<dynamic>;
   }
 
-  Future<List<dynamic>> _getQuranJson() => _cachedQuranJson ??= _loadQuranJson();
+  Future<List<dynamic>> _getQuranJson() =>
+      _cachedQuranJson ??= _loadQuranJson();
 
   Future<List<dynamic>> _loadQuranJson() async {
     try {
-      final raw = await rootBundle.loadString('assets/quran/quran_en.json', cache: false);
+      final raw = await rootBundle.loadString(
+        'assets/quran/quran_en.json',
+        cache: false,
+      );
       return await compute(_parseJson, raw);
     } catch (_) {
       _cachedQuranJson = null;
@@ -36,13 +43,15 @@ class QuranService {
         final apiSurahs = await _apiService.getAllSurahs(lang: lang);
         if (apiSurahs.isNotEmpty) {
           return apiSurahs
-              .map((s) => Surah(
-                    id: s.id,
-                    name: s.name,
-                    transliteration: s.transliteration,
-                    type: s.type,
-                    totalVerses: s.totalVerses,
-                  ))
+              .map(
+                (s) => Surah(
+                  id: s.id,
+                  name: s.name,
+                  transliteration: s.transliteration,
+                  type: s.type,
+                  totalVerses: s.totalVerses,
+                ),
+              )
               .toList();
         }
       } catch (e) {
@@ -56,34 +65,71 @@ class QuranService {
 
   Future<List<Surah>> _loadLocalSurahs() async {
     final raw = await rootBundle.loadString('assets/quran/surah_index.json');
-    return (jsonDecode(raw) as List).cast<Map<String, dynamic>>()
-        .map(Surah.fromJson).toList();
+    return (jsonDecode(raw) as List)
+        .cast<Map<String, dynamic>>()
+        .map(Surah.fromJson)
+        .toList();
   }
 
-  /// Load verses — API-first with local JSON fallback.
-  /// When [lang] != 'en', fetches translation from API.
-  /// Returns verses with translations in the requested language.
+  /// Load Arabic locally if needed, but only expose a language-matched API translation.
   Future<List<Verse>> loadVerses(int surahId, {String lang = 'en'}) async {
-    // Try API (especially for non-English)
-    if (lang != 'en') {
-      try {
-        final apiDetail = await _apiService.getSurah(surahId, lang: lang);
-        if (apiDetail != null && apiDetail.verses.isNotEmpty) {
-          return apiDetail.verses
-              .map((v) => Verse(
-                    id: v.id,
-                    arabic: v.text,
-                    translation: v.translation,
-                  ))
-              .toList();
-        }
-      } catch (e) {
-        debugPrint('QuranService: API verse fetch failed, using local: $e');
+    try {
+      final apiDetail = await _apiService.getSurah(surahId, lang: lang);
+      final requestedLanguage = _canonicalLanguage(lang);
+      final responseLanguage = _canonicalLanguage(apiDetail?.language);
+      if (apiDetail != null &&
+          apiDetail.verses.isNotEmpty &&
+          requestedLanguage != null &&
+          responseLanguage == requestedLanguage) {
+        final sourceUrl = AlQuranApiService.surahSourceUri(
+          surahId,
+          lang,
+        ).toString();
+        return apiDetail.verses
+            .map(
+              (v) => Verse(
+                id: v.id,
+                arabic: v.text,
+                translation: v.translation,
+                translationLanguage: responseLanguage,
+                translationSourceUrl: v.translation?.trim().isNotEmpty == true
+                    ? sourceUrl
+                    : null,
+              ),
+            )
+            .toList();
       }
+    } catch (e) {
+      debugPrint('QuranService: API verse fetch failed, using Arabic only: $e');
     }
 
-    // Fallback to local JSON (English only)
+    // The bundled file supplies Arabic; its English prose is never displayed.
     return _loadLocalVerses(surahId);
+  }
+
+  String? _canonicalLanguage(String? language) {
+    final value = language?.trim().toLowerCase().replaceAll('_', '-');
+    if (value == null || value.isEmpty) return null;
+    const names = {
+      'arabic': 'ar',
+      'bengali': 'bn',
+      'chinese': 'zh',
+      'english': 'en',
+      'french': 'fr',
+      'german': 'de',
+      'hindi': 'hi',
+      'indonesian': 'id',
+      'malay': 'ms',
+      'russian': 'ru',
+      'spanish': 'es',
+      'turkish': 'tr',
+      'urdu': 'ur',
+    };
+    final byName = names[value];
+    if (byName != null) return byName;
+    final code = value.split('-').first;
+    if (code == 'in') return 'id';
+    return RegExp(r'^[a-z]{2,3}$').hasMatch(code) ? code : null;
   }
 
   Future<List<Verse>> _loadLocalVerses(int surahId) async {
@@ -99,7 +145,12 @@ class QuranService {
 
       final List<dynamic> versesJson = surahData['verses'] as List<dynamic>;
       return versesJson
-          .map((json) => Verse.fromJson(json as Map<String, dynamic>))
+          .map(
+            (json) => Verse(
+              id: (json as Map<String, dynamic>)['id'] as int,
+              arabic: json['text'] as String,
+            ),
+          )
           .toList();
     } catch (e) {
       return [];
@@ -135,14 +186,30 @@ class QuranService {
       // Pick a random verse from that surah
       final randomVerseIndex = random.nextInt(verses.length);
       final verseData = verses[randomVerseIndex];
+      final surahId = surahData['id'] as int;
+      final verseNumber = verseData['id'] as int;
+      final apiDetail = await _apiService.getSurah(surahId, lang: lang);
+      final requestedLanguage = _canonicalLanguage(lang);
+      final responseLanguage = _canonicalLanguage(apiDetail?.language);
+      final apiVerse = apiDetail?.verses
+          .where((verse) => verse.id == verseNumber)
+          .firstOrNull;
+      final translation = requestedLanguage != null &&
+              responseLanguage == requestedLanguage
+          ? apiVerse?.translation
+          : null;
 
       return {
-        'surahId': surahData['id'] as int,
+        'surahId': surahId,
         'surahName': surahData['name'] as String,
         'surahTransliteration': surahData['transliteration'] as String,
-        'verseNumber': verseData['id'] as int,
+        'verseNumber': verseNumber,
         'arabic': verseData['text'] as String,
-        'translation': verseData['translation'] as String?,
+        'translation': translation,
+        'translationLanguage': translation == null ? null : responseLanguage,
+        'translationSourceUrl': translation == null
+            ? null
+            : AlQuranApiService.surahSourceUri(surahId, lang).toString(),
       };
     } catch (e) {
       return null;

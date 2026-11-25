@@ -156,10 +156,43 @@ flutter:
           weight: 600
         - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
+    - family: SeerahDisplay
+      fonts:
+        - asset: assets/fonts/seerah/cormorant-garamond/CormorantGaramond-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/seerah/cormorant-garamond/CormorantGaramond-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/seerah/cormorant-garamond/CormorantGaramond-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/seerah/cormorant-garamond/CormorantGaramond-Variable.ttf
+          weight: 700
+    - family: SeerahProse
+      fonts:
+        - asset: assets/fonts/seerah/source-serif-4/SourceSerif4-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/seerah/source-serif-4/SourceSerif4-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/seerah/source-serif-4/SourceSerif4-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/seerah/source-serif-4/SourceSerif4-Variable.ttf
+          weight: 700
+    - family: SeerahUI
+      fonts:
+        - asset: assets/fonts/seerah/dm-sans/DMSans-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/seerah/dm-sans/DMSans-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/seerah/dm-sans/DMSans-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/seerah/dm-sans/DMSans-Variable.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/fonts/OFL.txt
+    - assets/fonts/seerah/cormorant-garamond/OFL.txt
+    - assets/fonts/seerah/source-serif-4/OFL.txt
+    - assets/fonts/seerah/dm-sans/OFL.txt
     - .env
     - assets/
     - assets/lottie/

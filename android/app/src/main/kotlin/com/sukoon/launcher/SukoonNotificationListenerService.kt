@@ -42,7 +42,7 @@ class SukoonNotificationListenerService : NotificationListenerService() {
         private const val PREFS_KEY_ALLOWED = "allowed_packages"
         private const val PREFS_KEY_SUPPRESSED = "total_suppressed"
         private const val PREFS_KEY_SESSION_SUPPRESSED = "session_suppressed"
-        private const val HINT_CHANNEL_ID = "sukoon_filter_v2"   // v2 — IMPORTANCE_DEFAULT so icon shows in status bar
+        internal const val HINT_CHANNEL_ID = "sukoon_filter_v2"   // v2 — IMPORTANCE_DEFAULT so icon shows in status bar
         private const val HINT_NOTIFICATION_ID = 99001
 
         // In-memory cache of recent notifications (thread-safe via synchronized)
@@ -175,12 +175,10 @@ class SukoonNotificationListenerService : NotificationListenerService() {
                 return
             }
 
-            // Create channel (Android 8+) — delete legacy channel only once
+            // Create or relabel the channel without deleting legacy preferences.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val existing = nm.getNotificationChannel(HINT_CHANNEL_ID)
                 if (existing == null) {
-                    // Kill old channel whose importance is stuck at LOW
-                    nm.deleteNotificationChannel("sukoon_filter_hint")
                     val channel = NotificationChannel(
                         HINT_CHANNEL_ID,
                         NativeAppLocale.text(context, R.string.filter_channel_name),

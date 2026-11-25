@@ -280,7 +280,7 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
         final themeMode = ref.read(islamicThemeProvider);
         final isDark = themeMode == IslamicThemeMode.dark;
         final tc = IslamicThemeColors.fromMode(themeMode);
-
+        
         return Dialog(
           backgroundColor: tc.background,
           shape: RoundedRectangleBorder(
@@ -431,24 +431,24 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                 // ── Content ──
                 Expanded(
                   child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
+                  physics: const BouncingScrollPhysics(),
                     padding: const EdgeInsetsDirectional.fromSTEB(
                       20,
                       8,
                       20,
                       24,
                     ),
-                    child: Column(
-                      children: [
-                        // Bismillah greeting
+                  child: Column(
+                    children: [
+                      // Bismillah greeting
                         _buildBismillah(
                           isDark: isDark,
                           cardColor: cardColor,
                           borderColor: borderColor,
                         ),
-                        const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                        // Verse of the Moment
+                      // Verse of the Moment
                         _buildVerseCard(
                           ref,
                           arabicFont,
@@ -458,9 +458,9 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                           textPrimary: textPrimary,
                           textSecondary: textSecondary,
                         ),
-                        const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                        // Dhikr Counter (inline)
+                      // Dhikr Counter (inline)
                         _buildDhikrCounter(
                           tasbih,
                           isDark: isDark,
@@ -469,9 +469,9 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                           textPrimary: textPrimary,
                           textSecondary: textSecondary,
                         ),
-                        const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                        // Islamic Hub — Quran, Hadith, Dua
+                      // Islamic Hub — Quran, Hadith, Dua
                         _buildIslamicHub(
                           context,
                           isDark: isDark,
@@ -479,9 +479,9 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                           borderColor: borderColor,
                           textPrimary: textPrimary,
                         ),
-                        const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                        // Quick Call
+                      // Quick Call
                         _buildCallCard(
                           context,
                           isDark: isDark,
@@ -490,15 +490,15 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                           textPrimary: textPrimary,
                           textSecondary: textSecondary,
                         ),
-                        const SizedBox(height: 16),
-                      ],
-                    ),
+                      const SizedBox(height: 16),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -682,21 +682,21 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
               ),
               const SizedBox(height: 8),
               if (Localizations.localeOf(context).languageCode != 'ar')
-                Text(
-                  'In the name of Allah, the Most Gracious, the Most Merciful',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
+              Text(
+                'In the name of Allah, the Most Gracious, the Most Merciful',
+                textAlign: TextAlign.center,
+                style: TextStyle(
                     color: isDark
                         ? const Color(0xFFA89880).withValues(alpha: 0.8)
                         : _brownLight.withValues(alpha: 0.6),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w400,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w400,
                     letterSpacing:
                         Localizations.localeOf(context).languageCode == 'ar'
                         ? 0
                         : 0.2,
-                  ),
                 ),
+              ),
             ],
           ),
         );
@@ -1150,13 +1150,13 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
           ),
           const SizedBox(height: 4),
           if (Localizations.localeOf(context).languageCode != 'ar')
-            Text(
-              current['meaning']!,
-              style: TextStyle(
-                color: textSecondary.withValues(alpha: 0.6),
-                fontSize: 12,
-              ),
+          Text(
+            current['meaning']!,
+            style: TextStyle(
+              color: textSecondary.withValues(alpha: 0.6),
+              fontSize: 12,
             ),
+          ),
           const SizedBox(height: 20),
 
           // Counter circle — tap to increment
@@ -1239,7 +1239,7 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                 Icons.refresh_rounded,
                 context.l10n.commonReset,
                 () {
-                  ref.read(tasbihProvider.notifier).reset();
+                ref.read(tasbihProvider.notifier).reset();
                 },
               ),
               const SizedBox(width: 24),
@@ -1249,7 +1249,7 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                 () {
                   final next =
                       (tasbih.selectedDhikrIndex + 1) % dhikrList.length;
-                  ref.read(tasbihProvider.notifier).selectDhikr(next);
+                ref.read(tasbihProvider.notifier).selectDhikr(next);
                 },
               ),
             ],
@@ -1682,7 +1682,7 @@ class _DeenSubScreen extends ConsumerWidget {
                           color: _gold.withValues(alpha: isDark ? 0.12 : 0.08),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: _gold.withValues(
+                              color: _gold.withValues(
                               alpha: isDark ? 0.25 : 0.15,
                             ),
                           ),
@@ -1729,7 +1729,7 @@ class _DeenSubScreen extends ConsumerWidget {
 class _ExitButton extends StatefulWidget {
   final VoidCallback onConfirm;
   final Color textColor;
-
+  
   const _ExitButton({required this.onConfirm, required this.textColor});
 
   @override

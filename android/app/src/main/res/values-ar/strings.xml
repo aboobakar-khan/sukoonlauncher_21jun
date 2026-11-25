@@ -19,6 +19,12 @@
     <string name="prayer_stop_adhan">إيقاف الأذان</string>
     <string name="prayer_channel_name">أذان الصلاة</string>
     <string name="prayer_channel_description">إشعار بصوت الأذان وفق مستوى صوت المنبّه</string>
+    <string name="prayer_reminder_channel_name">تذكيرات الصلاة</string>
+    <string name="prayer_reminder_channel_description">إشعار بصوت النظام — وضع التنبيه</string>
+    <string name="prayer_adhan_channel_name">أذان الصلاة</string>
+    <string name="prayer_adhan_channel_description">إشعار بصوت الأذان — وضع الأذان</string>
+    <string name="prayer_preview_channel_name">معاينة منبّه الصلاة</string>
+    <string name="prayer_preview_channel_description">أمثلة لإشعارات تنبيه الصلاة</string>
     <string name="prayer_message_fajr">استيقظ قبل الشروق لأداء صلاة الفجر ☀️</string>
     <string name="prayer_message_dhuhr">توقّف قليلًا عن مشاغلك وأقبل على ربّك 🫶</string>
     <string name="prayer_message_asr">حافظ على صلاة العصر في وقتها 🌤️</string>

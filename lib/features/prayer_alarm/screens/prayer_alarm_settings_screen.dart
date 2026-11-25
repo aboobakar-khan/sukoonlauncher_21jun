@@ -8,6 +8,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:location/location.dart' as loc;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../l10n/l10n.dart';
+import '../../../l10n/locale_formats.dart';
+import '../../../providers/time_format_provider.dart';
 import '../../../providers/fasting_provider.dart';
 import '../../../providers/display_settings_provider.dart';
 import '../../../utils/arabic_text_utils.dart';
@@ -47,7 +49,7 @@ class _PrayerAlarmSettingsScreenState
   bool _showCalcMethod = false;
   bool _showAsrSchool = false;
   String? _autoDetectedCity;
-  
+
   final LayerLink _searchLayerLink = LayerLink();
   final FocusNode _searchFocusNode = FocusNode();
   OverlayEntry? _searchOverlay;
@@ -66,9 +68,9 @@ class _PrayerAlarmSettingsScreenState
 
   // Fasting alarm modes — persisted via SharedPreferences
   String _suhoorMode = 'off';
-  String _iftarMode  = 'off';
+  String _iftarMode = 'off';
   static const _kSuhoorModeKey = 'fasting_suhoor_alarm_mode';
-  static const _kIftarModeKey  = 'fasting_iftar_alarm_mode';
+  static const _kIftarModeKey = 'fasting_iftar_alarm_mode';
 
   @override
   void initState() {
@@ -82,7 +84,7 @@ class _PrayerAlarmSettingsScreenState
       _loadViewDate(DateTime.now());
       _startCountdown();
     });
-    
+
     _searchFocusNode.addListener(() {
       if (!_searchFocusNode.hasFocus) {
         _removeSearchOverlay();
@@ -104,7 +106,7 @@ class _PrayerAlarmSettingsScreenState
     if (mounted) {
       setState(() {
         _suhoorMode = prefs.getString(_kSuhoorModeKey) ?? 'off';
-        _iftarMode  = prefs.getString(_kIftarModeKey)  ?? 'off';
+        _iftarMode = prefs.getString(_kIftarModeKey) ?? 'off';
       });
     }
   }
@@ -117,7 +119,11 @@ class _PrayerAlarmSettingsScreenState
   Future<void> _loadViewDate(DateTime d) async {
     if (!mounted) return;
     final request = ++_dateRequest;
-    setState(() { _viewDate = d; _viewTimes = null; _viewLoading = true; });
+    setState(() {
+      _viewDate = d;
+      _viewTimes = null;
+      _viewLoading = true;
+    });
     final stateNow = ref.read(prayerAlarmProvider);
     final key = dateKeyFor(d);
     final todayKey = todayDateKey();
@@ -127,7 +133,11 @@ class _PrayerAlarmSettingsScreenState
     } else {
       times = await ref.read(prayerAlarmProvider.notifier).fetchTimesForDate(d);
     }
-    if (mounted && request == _dateRequest) setState(() { _viewTimes = times; _viewLoading = false; });
+    if (mounted && request == _dateRequest)
+      setState(() {
+        _viewTimes = times;
+        _viewLoading = false;
+      });
   }
 
   // ── COUNTDOWN ──
@@ -135,7 +145,9 @@ class _PrayerAlarmSettingsScreenState
   void _startCountdown() {
     _tickCountdown();
     _countdownTimer = Timer.periodic(
-      const Duration(seconds: 1), (_) => _tickCountdown());
+      const Duration(seconds: 1),
+      (_) => _tickCountdown(),
+    );
   }
 
   void _tickCountdown() {
@@ -156,15 +168,23 @@ class _PrayerAlarmSettingsScreenState
       if (t.isEmpty) continue;
       final parts = t.split(':');
       if (parts.length != 2) continue;
-      final prayerDt = DateTime(now.year, now.month, now.day,
-        int.tryParse(parts[0]) ?? 0, int.tryParse(parts[1]) ?? 0);
+      final prayerDt = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        int.tryParse(parts[0]) ?? 0,
+        int.tryParse(parts[1]) ?? 0,
+      );
       if (prayerDt.isAfter(now)) {
         final remaining = prayerDt.difference(now);
         final shouldTick = remaining.inMinutes < 1
             ? remaining.inSeconds != _timeUntilNext.inSeconds
             : remaining.inMinutes != _timeUntilNext.inMinutes;
         if (_nextPrayerName != p || shouldTick) {
-          setState(() { _nextPrayerName = p; _timeUntilNext = remaining; });
+          setState(() {
+            _nextPrayerName = p;
+            _timeUntilNext = remaining;
+          });
         }
         return;
       }
@@ -175,8 +195,13 @@ class _PrayerAlarmSettingsScreenState
     if (fajr.isNotEmpty) {
       final parts = fajr.split(':');
       if (parts.length == 2) {
-        final fajrDt = DateTime(tomorrow.year, tomorrow.month, tomorrow.day,
-            int.tryParse(parts[0]) ?? 0, int.tryParse(parts[1]) ?? 0);
+        final fajrDt = DateTime(
+          tomorrow.year,
+          tomorrow.month,
+          tomorrow.day,
+          int.tryParse(parts[0]) ?? 0,
+          int.tryParse(parts[1]) ?? 0,
+        );
         final remaining = fajrDt.difference(now);
         if (_nextPrayerName.isNotEmpty ||
             remaining.inMinutes != _timeUntilNext.inMinutes) {
@@ -189,7 +214,10 @@ class _PrayerAlarmSettingsScreenState
       }
     }
     if (_nextPrayerName.isNotEmpty || _timeUntilNext != Duration.zero) {
-      setState(() { _nextPrayerName = ''; _timeUntilNext = Duration.zero; });
+      setState(() {
+        _nextPrayerName = '';
+        _timeUntilNext = Duration.zero;
+      });
     }
   }
 
@@ -259,14 +287,18 @@ class _PrayerAlarmSettingsScreenState
             onTap: () => Navigator.pop(context),
             behavior: HitTestBehavior.opaque,
             child: Container(
-              width: 38, height: 38,
+              width: 38,
+              height: 38,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white.withAlpha(10),
               ),
-              child: Icon(Icons.arrow_back_ios_new_rounded,
-                  size: 15, color: kSwTextPrimary.withAlpha(180)),
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 15,
+                color: kSwTextPrimary.withAlpha(180),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -274,17 +306,28 @@ class _PrayerAlarmSettingsScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.salahWakeTitle, style: TextStyle(
-                  fontSize: 25, fontWeight: FontWeight.w700,
-                  color: kSwTextPrimary,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.6),
-                  height: 1.05,
-                )),
+                Text(
+                  l10n.salahWakeTitle,
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w700,
+                    color: kSwTextPrimary,
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      -0.6,
+                    ),
+                    height: 1.05,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(l10n.salahSettingsSubtitle, style: TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w500,
-                  color: kSwTextSecondary.withAlpha(160),
-                )),
+                Text(
+                  l10n.salahSettingsSubtitle,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: kSwTextSecondary.withAlpha(160),
+                  ),
+                ),
               ],
             ),
           ),
@@ -334,14 +377,21 @@ class _PrayerAlarmSettingsScreenState
                     active: _showLocationSearch,
                     trailing: _isLocating
                         ? SizedBox(
-                            width: 12, height: 12,
+                            width: 12,
+                            height: 12,
                             child: CircularProgressIndicator(
-                                strokeWidth: 1.3, color: kSwActive.withAlpha(130)))
+                              strokeWidth: 1.3,
+                              color: kSwActive.withAlpha(130),
+                            ),
+                          )
                         : GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: _detectLocation,
-                            child: Icon(Icons.gps_fixed_rounded,
-                                size: 14, color: kSwActive.withAlpha(150)),
+                            child: Icon(
+                              Icons.gps_fixed_rounded,
+                              size: 14,
+                              color: kSwActive.withAlpha(150),
+                            ),
                           ),
                     onTap: () async {
                       final on = await _ensureLocationOn();
@@ -401,10 +451,10 @@ class _PrayerAlarmSettingsScreenState
   String _shortCity(String s) => s.split(',').first.trim();
 
   Widget _cellDivider() => Container(
-        width: 1,
-        margin: const EdgeInsets.symmetric(vertical: 12),
-        color: Colors.white.withAlpha(12),
-      );
+    width: 1,
+    margin: const EdgeInsets.symmetric(vertical: 12),
+    color: Colors.white.withAlpha(12),
+  );
 
   // One modern cell of the config strip: small caps label over its value.
   Widget _configCell({
@@ -436,40 +486,51 @@ class _PrayerAlarmSettingsScreenState
             children: [
               Row(
                 children: [
-                  Icon(icon,
-                      size: 13,
-                      color: iconColor ?? (active ? kSwActive : kSwTextMuted)),
+                  Icon(
+                    icon,
+                    size: 13,
+                    color: iconColor ?? (active ? kSwActive : kSwTextMuted),
+                  ),
                   const SizedBox(width: 5),
                   Expanded(
-                    child: Text(label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing:
-                                ArabicTextUtils.safeLetterSpacing(context, 0.8),
-                            color: kSwTextMuted)),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          0.8,
+                        ),
+                        color: kSwTextMuted,
+                      ),
+                    ),
                   ),
                   Icon(
-                      active
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.keyboard_arrow_down_rounded,
-                      size: 14,
-                      color: kSwTextMuted.withAlpha(130)),
+                    active
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    size: 14,
+                    color: kSwTextMuted.withAlpha(130),
+                  ),
                 ],
               ),
               const SizedBox(height: 5),
               Row(
                 children: [
                   Flexible(
-                    child: Text(value,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: active ? kSwTextPrimary : kSwTextSecondary)),
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: active ? kSwTextPrimary : kSwTextSecondary,
+                      ),
+                    ),
                   ),
                   if (trailing != null) ...[const SizedBox(width: 5), trailing],
                 ],
@@ -484,8 +545,13 @@ class _PrayerAlarmSettingsScreenState
   Widget _animatedPanel(bool show, Widget child) {
     return AnimatedCrossFade(
       firstChild: const SizedBox(height: 0),
-      secondChild: Padding(padding: const EdgeInsets.only(top: 6), child: child),
-      crossFadeState: show ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+      secondChild: Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: child,
+      ),
+      crossFadeState: show
+          ? CrossFadeState.showSecond
+          : CrossFadeState.showFirst,
       duration: const Duration(milliseconds: 220),
       sizeCurve: Curves.easeOut,
     );
@@ -508,10 +574,10 @@ class _PrayerAlarmSettingsScreenState
     final rawBadge = dayDiff == 0
         ? l10n.commonToday
         : dayDiff == 1
-            ? l10n.commonTomorrow
-            : dayDiff == -1
-                ? l10n.commonYesterday
-                : null;
+        ? l10n.commonTomorrow
+        : dayDiff == -1
+        ? l10n.commonYesterday
+        : null;
     final dayBadge = rawBadge == null
         ? null
         : (isRtl ? rawBadge : rawBadge.toUpperCase());
@@ -532,16 +598,26 @@ class _PrayerAlarmSettingsScreenState
                     : Icons.chevron_left_rounded,
                 onTap: () {
                   HapticFeedback.selectionClick();
-                  _loadViewDate(DateTime(_viewDate.year, _viewDate.month, _viewDate.day - 1));
+                  _loadViewDate(
+                    DateTime(
+                      _viewDate.year,
+                      _viewDate.month,
+                      _viewDate.day - 1,
+                    ),
+                  );
                 },
               ),
               Expanded(
                 child: Column(
                   children: [
-                    Text(dateStr, style: TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w600,
-                      color: kSwTextPrimary.withAlpha(200),
-                    )),
+                    Text(
+                      dateStr,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: kSwTextPrimary.withAlpha(200),
+                      ),
+                    ),
                     if (dayBadge != null || !isToday) ...[
                       const SizedBox(height: 3),
                       Row(
@@ -549,12 +625,19 @@ class _PrayerAlarmSettingsScreenState
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (dayBadge != null)
-                            Text(dayBadge, style: TextStyle(
-                              fontSize: 9, fontWeight: FontWeight.w800,
-                              letterSpacing:
-                                  ArabicTextUtils.safeLetterSpacing(context, 1.5),
-                              color: isToday ? kSwActive : kSwTextSecondary,
-                            )),
+                            Text(
+                              dayBadge,
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing:
+                                    ArabicTextUtils.safeLetterSpacing(
+                                      context,
+                                      1.5,
+                                    ),
+                                color: isToday ? kSwActive : kSwTextSecondary,
+                              ),
+                            ),
                           if (!isToday) ...[
                             if (dayBadge != null) const SizedBox(width: 8),
                             GestureDetector(
@@ -565,15 +648,21 @@ class _PrayerAlarmSettingsScreenState
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 2),
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: kSwActive.withAlpha(24),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: Text(l10n.commonToday, style: const TextStyle(
-                                  fontSize: 9.5, fontWeight: FontWeight.w700,
-                                  color: kSwActive,
-                                )),
+                                child: Text(
+                                  l10n.commonToday,
+                                  style: const TextStyle(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: kSwActive,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
@@ -589,15 +678,27 @@ class _PrayerAlarmSettingsScreenState
                     : Icons.chevron_right_rounded,
                 onTap: () {
                   HapticFeedback.selectionClick();
-                  _loadViewDate(DateTime(_viewDate.year, _viewDate.month, _viewDate.day + 1));
+                  _loadViewDate(
+                    DateTime(
+                      _viewDate.year,
+                      _viewDate.month,
+                      _viewDate.day + 1,
+                    ),
+                  );
                 },
               ),
             ],
           ),
           if (_viewLoading) ...[
             const SizedBox(height: 8),
-            SizedBox(width: 16, height: 16,
-              child: CircularProgressIndicator(strokeWidth: 1.5, color: kSwActive)),
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 1.5,
+                color: kSwActive,
+              ),
+            ),
           ],
         ],
       ),
@@ -607,7 +708,6 @@ class _PrayerAlarmSettingsScreenState
   // ══════════════════════════════════════════════════════
   //  PRAYER ROWS
   // ══════════════════════════════════════════════════════
-
 
   // Determine the time state of each prayer
   PrayerTimeState _prayerTimeState(String prayer, DailyPrayerTimes times) {
@@ -624,8 +724,13 @@ class _PrayerAlarmSettingsScreenState
     if (t.isEmpty) return PrayerTimeState.future;
     final parts = t.split(':');
     if (parts.length != 2) return PrayerTimeState.future;
-    final prayerDt = DateTime(now.year, now.month, now.day,
-      int.tryParse(parts[0]) ?? 0, int.tryParse(parts[1]) ?? 0);
+    final prayerDt = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      int.tryParse(parts[0]) ?? 0,
+      int.tryParse(parts[1]) ?? 0,
+    );
 
     if (prayerDt.isAfter(now)) {
       // This prayer is in the future
@@ -635,28 +740,43 @@ class _PrayerAlarmSettingsScreenState
         if (prevT.isEmpty) continue;
         final prevParts = prevT.split(':');
         if (prevParts.length != 2) continue;
-        final prevDt = DateTime(now.year, now.month, now.day,
-          int.tryParse(prevParts[0]) ?? 0, int.tryParse(prevParts[1]) ?? 0);
-        if (prevDt.isAfter(now)) return PrayerTimeState.future; // earlier prayer also future
+        final prevDt = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          int.tryParse(prevParts[0]) ?? 0,
+          int.tryParse(prevParts[1]) ?? 0,
+        );
+        if (prevDt.isAfter(now))
+          return PrayerTimeState.future; // earlier prayer also future
       }
       return PrayerTimeState.current; // This is the next upcoming prayer
     }
     return PrayerTimeState.past;
   }
 
-  List<Widget> _buildPrayerRows(PrayerAlarmState state, PrayerReminderSettings s) {
+  List<Widget> _buildPrayerRows(
+    PrayerAlarmState state,
+    PrayerReminderSettings s,
+  ) {
+    final use24h = ref.watch(timeFormatProvider) == TimeFormat.hour24;
     final key = dateKeyFor(_viewDate);
-    final times = state.cachedDays[key] ?? (state.todayTimes?.dateKey == key ? state.todayTimes : null) ?? (_viewTimes?.dateKey == key ? _viewTimes : null);
+    final times =
+        state.cachedDays[key] ??
+        (state.todayTimes?.dateKey == key ? state.todayTimes : null) ??
+        (_viewTimes?.dateKey == key ? _viewTimes : null);
     if (times == null) {
-      return [Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40),
-        child: Center(
-          child: TextButton(
-            onPressed: () => _loadViewDate(_viewDate),
-            child: Text(context.l10n.salahSettingsTimesUnavailableRetry),
+      return [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 40),
+          child: Center(
+            child: TextButton(
+              onPressed: () => _loadViewDate(_viewDate),
+              child: Text(context.l10n.salahSettingsTimesUnavailableRetry),
+            ),
           ),
         ),
-      )];
+      ];
     }
 
     const prayers = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -666,7 +786,8 @@ class _PrayerAlarmSettingsScreenState
 
       final mode = s.notifTypeFor(prayer);
       final adj = s.adjustmentFor(prayer);
-      final effectiveTime = state.effectiveTimeFor(prayer, _viewDate) ?? apiTime;
+      final effectiveTime =
+          state.effectiveTimeFor(prayer, _viewDate) ?? apiTime;
       final timeState = _prayerTimeState(prayer, times);
 
       return PrayerRow(
@@ -676,14 +797,19 @@ class _PrayerAlarmSettingsScreenState
         adjustment: adj,
         mode: mode,
         timeState: timeState,
+        use24h: use24h,
         onModeChanged: (newMode) async {
           // Check required permissions for the selected mode before saving
           final ok = await _checkPermissionsForMode(newMode);
           if (!ok) return; // user was prompted — don't save until they grant
-          ref.read(prayerAlarmProvider.notifier).setPrayerNotifType(prayer, newMode);
+          ref
+              .read(prayerAlarmProvider.notifier)
+              .setPrayerNotifType(prayer, newMode);
         },
         onAdjustmentChanged: (newAdj) {
-          ref.read(prayerAlarmProvider.notifier).setPrayerAdjustment(prayer, newAdj);
+          ref
+              .read(prayerAlarmProvider.notifier)
+              .setPrayerAdjustment(prayer, newAdj);
         },
       );
     }).toList();
@@ -701,11 +827,13 @@ class _PrayerAlarmSettingsScreenState
     // Required permissions per mode:
     //  notify     → Notifications
     //  adhan      → Notifications + Exact Alarms
-    final needNotif      = mode == 'notify' || mode == 'adhan';
-    final needExact      = needNotif;
+    final needNotif = mode == 'notify' || mode == 'adhan';
+    final needExact = needNotif;
 
-    final notifOk      = needNotif      ? await Permission.notification.isGranted : true;
-    final exactOk      = needExact      ? await PrayerAlarmService.canScheduleExactAlarms() : true;
+    final notifOk = needNotif ? await Permission.notification.isGranted : true;
+    final exactOk = needExact
+        ? await PrayerAlarmService.canScheduleExactAlarms()
+        : true;
 
     if (notifOk && exactOk) return true;
 
@@ -723,46 +851,80 @@ class _PrayerAlarmSettingsScreenState
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF161616),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(children: [
-          const Icon(Icons.warning_amber_rounded, color: Colors.amber, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              ctx.l10n.salahSettingsModeNeedsPerms(modeLabel),
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700,
-                color: Color(0xFFE8E8E8)),
+        title: Row(
+          children: [
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: Colors.amber,
+              size: 20,
             ),
-          ),
-        ]),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                ctx.l10n.salahSettingsModeNeedsPerms(modeLabel),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFE8E8E8),
+                ),
+              ),
+            ),
+          ],
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(ctx.l10n.salahSettingsAlarmRequires, style: TextStyle(
-              fontSize: 12, color: Colors.white.withAlpha(120))),
+            Text(
+              ctx.l10n.salahSettingsAlarmRequires,
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.white.withAlpha(120),
+              ),
+            ),
             const SizedBox(height: 8),
-            ...missing.map((p) => Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(children: [
-                Icon(Icons.circle, size: 5, color: Colors.amber.withAlpha(180)),
-                const SizedBox(width: 8),
-                Text(p, style: const TextStyle(fontSize: 12,
-                  color: Color(0xFFE8E8E8), fontWeight: FontWeight.w500)),
-              ]),
-            )),
+            ...missing.map(
+              (p) => Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.circle,
+                      size: 5,
+                      color: Colors.amber.withAlpha(180),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      p,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFFE8E8E8),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(ctx.l10n.commonCancel, style: TextStyle(
-              color: Colors.white.withAlpha(80), fontSize: 12)),
+            child: Text(
+              ctx.l10n.commonCancel,
+              style: TextStyle(color: Colors.white.withAlpha(80), fontSize: 12),
+            ),
           ),
           TextButton(
-            onPressed: () { Navigator.pop(ctx, true); },
+            onPressed: () {
+              Navigator.pop(ctx, true);
+            },
             style: TextButton.styleFrom(foregroundColor: Colors.amber),
-            child: Text(ctx.l10n.commonGrantAccess, style: const TextStyle(
-              fontSize: 12, fontWeight: FontWeight.w700)),
+            child: Text(
+              ctx.l10n.commonGrantAccess,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -772,8 +934,6 @@ class _PrayerAlarmSettingsScreenState
     return await _openPermissionSetup(); // don't save mode until permissions granted
   }
 
-
-
   // ── Small caps section label (iOS grouped-list style) ──
   Widget _sectionLabel(String label, {String? subtitle}) {
     return Padding(
@@ -782,14 +942,25 @@ class _PrayerAlarmSettingsScreenState
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          Text(label, style: TextStyle(
-            fontSize: 11.5, fontWeight: FontWeight.w700,
-            letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.4),
-            color: kSwTextSecondary.withAlpha(150))),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.4),
+              color: kSwTextSecondary.withAlpha(150),
+            ),
+          ),
           if (subtitle != null) ...[
             const Spacer(),
-            Text(subtitle, style: TextStyle(
-              fontSize: 10.5, color: kSwTextMuted, fontWeight: FontWeight.w500)),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 10.5,
+                color: kSwTextMuted,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ],
         ],
       ),
@@ -801,13 +972,16 @@ class _PrayerAlarmSettingsScreenState
   // ══════════════════════════════════════════════════════
 
   Widget _buildNextPrayerHero(PrayerAlarmState state) {
+    final use24h = ref.watch(timeFormatProvider) == TimeFormat.hour24;
     final l10n = context.l10n;
     final isRtl = ArabicTextUtils.isRtl(context);
     final localeTag = Localizations.localeOf(context).toLanguageTag();
     final times = state.todayTimes;
     if (times == null && state.config.locationLabel.isNotEmpty) {
       return InkWell(
-        onTap: state.isLoading ? null : ref.read(prayerAlarmProvider.notifier).fetchTodayPrayerTimes,
+        onTap: state.isLoading
+            ? null
+            : ref.read(prayerAlarmProvider.notifier).fetchTodayPrayerTimes,
         child: _heroShell(
           icon: Icons.schedule,
           title: state.isLoading
@@ -846,8 +1020,8 @@ class _PrayerAlarmSettingsScreenState
         final m = _timeUntilNext.inMinutes.remainder(60);
         final countdown = _timeUntilNext > Duration.zero
             ? (h > 0
-                ? l10n.commonHoursMinutes(h, m)
-                : l10n.commonMinutesShort(m))
+                  ? l10n.commonHoursMinutes(h, m)
+                  : l10n.commonMinutesShort(m))
             : null;
         return Container(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -859,10 +1033,17 @@ class _PrayerAlarmSettingsScreenState
           child: Row(
             children: [
               Container(
-                width: 46, height: 46,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle, color: kSwActive.withAlpha(28)),
-                child: const Icon(Icons.wb_twilight_rounded, size: 22, color: kSwActive),
+                  shape: BoxShape.circle,
+                  color: kSwActive.withAlpha(28),
+                ),
+                child: const Icon(
+                  Icons.wb_twilight_rounded,
+                  size: 22,
+                  color: kSwActive,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -870,25 +1051,46 @@ class _PrayerAlarmSettingsScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isRtl ? l10n.commonTomorrow : l10n.commonTomorrow.toUpperCase(),
+                      isRtl
+                          ? l10n.commonTomorrow
+                          : l10n.commonTomorrow.toUpperCase(),
                       style: TextStyle(
-                        fontSize: 10, fontWeight: FontWeight.w800,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
-                        color: kSwActive.withAlpha(180))),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          1.5,
+                        ),
+                        color: kSwActive.withAlpha(180),
+                      ),
+                    ),
                     const SizedBox(height: 3),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(l10n.prayerName('Fajr'), style: TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w700,
-                          color: kSwTextPrimary,
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.4))),
+                        Text(
+                          l10n.prayerName('Fajr'),
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: kSwTextPrimary,
+                            letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                              context,
+                              -0.4,
+                            ),
+                          ),
+                        ),
                         const SizedBox(width: 8),
-                        Text(swFmt12h(fajr, locale: localeTag), style: TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w500,
-                          color: kSwTextSecondary,
-                          fontFeatures: const [FontFeature.tabularFigures()])),
+                        Text(
+                          swFmt12h(fajr, locale: localeTag, use24h: use24h),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: kSwTextSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -899,10 +1101,19 @@ class _PrayerAlarmSettingsScreenState
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(l10n.salahSettingsInWord, style: TextStyle(fontSize: 10, color: kSwTextMuted)),
-                    Text(countdown, style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w700, color: kSwActive,
-                      fontFeatures: const [FontFeature.tabularFigures()])),
+                    Text(
+                      l10n.salahSettingsInWord,
+                      style: TextStyle(fontSize: 10, color: kSwTextMuted),
+                    ),
+                    Text(
+                      countdown,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: kSwActive,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -923,11 +1134,12 @@ class _PrayerAlarmSettingsScreenState
     final countdown = h > 0
         ? l10n.commonHoursMinutes(h, m)
         : m > 0
-            ? l10n.commonMinutesShort(m)
-            : l10n.commonSecondsShort(s);
+        ? l10n.commonMinutesShort(m)
+        : l10n.commonSecondsShort(s);
     final timeStr = swFmt12h(
       state.effectiveTimeFor(_nextPrayerName) ?? '',
       locale: localeTag,
+      use24h: use24h,
     );
     final icon = kPrayerIcons[_nextPrayerName] ?? Icons.access_time_rounded;
 
@@ -941,9 +1153,12 @@ class _PrayerAlarmSettingsScreenState
       child: Row(
         children: [
           Container(
-            width: 46, height: 46,
+            width: 46,
+            height: 46,
             decoration: BoxDecoration(
-              shape: BoxShape.circle, color: kSwActive.withAlpha(28)),
+              shape: BoxShape.circle,
+              color: kSwActive.withAlpha(28),
+            ),
             child: Icon(icon, size: 22, color: kSwActive),
           ),
           const SizedBox(width: 16),
@@ -951,28 +1166,49 @@ class _PrayerAlarmSettingsScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.salahSettingsNextPrayerUpper, style: TextStyle(
-                  fontSize: 10, fontWeight: FontWeight.w800,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
-                  color: kSwActive.withAlpha(180))),
+                Text(
+                  l10n.salahSettingsNextPrayerUpper,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      1.5,
+                    ),
+                    color: kSwActive.withAlpha(180),
+                  ),
+                ),
                 const SizedBox(height: 3),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Flexible(
-                      child: Text(l10n.prayerName(_nextPrayerName),
-                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                      child: Text(
+                        l10n.prayerName(_nextPrayerName),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w700,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
                           color: kSwTextPrimary,
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.4))),
+                          letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                            context,
+                            -0.4,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    Text(timeStr, style: TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w500,
-                      color: kSwTextSecondary,
-                      fontFeatures: const [FontFeature.tabularFigures()])),
+                    Text(
+                      timeStr,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: kSwTextSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -982,10 +1218,19 @@ class _PrayerAlarmSettingsScreenState
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(l10n.salahSettingsInWord, style: TextStyle(fontSize: 10, color: kSwTextMuted)),
-              Text(countdown, style: TextStyle(
-                fontSize: 18, fontWeight: FontWeight.w700, color: kSwActive,
-                fontFeatures: const [FontFeature.tabularFigures()])),
+              Text(
+                l10n.salahSettingsInWord,
+                style: TextStyle(fontSize: 10, color: kSwTextMuted),
+              ),
+              Text(
+                countdown,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: kSwActive,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
             ],
           ),
         ],
@@ -994,8 +1239,10 @@ class _PrayerAlarmSettingsScreenState
   }
 
   Widget _heroShell({
-    required IconData icon, required String title,
-    required String subtitle, required Color accent,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color accent,
   }) {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -1004,34 +1251,50 @@ class _PrayerAlarmSettingsScreenState
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: Colors.white.withAlpha(10)),
       ),
-      child: Row(children: [
-        Container(
-          width: 46, height: 46,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle, color: accent.withAlpha(22)),
-          child: Icon(icon, size: 22, color: accent.withAlpha(210))),
-        const SizedBox(width: 16),
-        Expanded(child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: TextStyle(
-              fontSize: 16, fontWeight: FontWeight.w700,
-              color: kSwTextPrimary.withAlpha(230))),
-            const SizedBox(height: 2),
-            Text(subtitle, style: TextStyle(
-              fontSize: 12, height: 1.3,
-              color: kSwTextSecondary.withAlpha(160))),
-          ])),
-      ]),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: accent.withAlpha(22),
+            ),
+            child: Icon(icon, size: 22, color: accent.withAlpha(210)),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: kSwTextPrimary.withAlpha(230),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.3,
+                    color: kSwTextSecondary.withAlpha(160),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
-
 
   // ══════════════════════════════════════════════════════
   //  FASTING FOOTER
   // ══════════════════════════════════════════════════════
-
-
 
   // ══════════════════════════════════════════════════════
   //  LOCATION EXPANDED PANEL
@@ -1051,13 +1314,23 @@ class _PrayerAlarmSettingsScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (_isLocating) ...[
-            Row(children: [
-              SizedBox(width: 11, height: 11,
-                child: CircularProgressIndicator(strokeWidth: 1.3, color: kSwActive.withAlpha(130))),
-              const SizedBox(width: 8),
-              Text(l10n.salahSettingsDetectingLocation,
-                style: TextStyle(fontSize: 11, color: kSwTextMuted)),
-            ]),
+            Row(
+              children: [
+                SizedBox(
+                  width: 11,
+                  height: 11,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 1.3,
+                    color: kSwActive.withAlpha(130),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.salahSettingsDetectingLocation,
+                  style: TextStyle(fontSize: 11, color: kSwTextMuted),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
           ] else if (_autoDetectedCity != null) ...[
             Container(
@@ -1067,15 +1340,31 @@ class _PrayerAlarmSettingsScreenState
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: kSwActive.withAlpha(40)),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.my_location_rounded, size: 12, color: kSwActive.withAlpha(150)),
-                const SizedBox(width: 6),
-                Text(l10n.salahSettingsAutoDetected(_autoDetectedCity!),
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500,
-                    color: kSwActive.withAlpha(190))),
-                const SizedBox(width: 8),
-                Icon(Icons.check_circle_outline_rounded, size: 12, color: kSwActive.withAlpha(130)),
-              ]),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.my_location_rounded,
+                    size: 12,
+                    color: kSwActive.withAlpha(150),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    l10n.salahSettingsAutoDetected(_autoDetectedCity!),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: kSwActive.withAlpha(190),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.check_circle_outline_rounded,
+                    size: 12,
+                    color: kSwActive.withAlpha(130),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 8),
           ],
@@ -1084,38 +1373,73 @@ class _PrayerAlarmSettingsScreenState
             child: TextField(
               controller: _cityController,
               focusNode: _searchFocusNode,
-              style: TextStyle(color: kSwTextPrimary.withAlpha(220), fontSize: 13),
+              style: TextStyle(
+                color: kSwTextPrimary.withAlpha(220),
+                fontSize: 13,
+              ),
               decoration: InputDecoration(
                 hintText: l10n.salahSettingsSearchCityHint,
-                hintStyle: TextStyle(color: kSwTextMuted.withAlpha(80), fontSize: 13),
-                prefixIcon: Icon(Icons.search_rounded, size: 15, color: kSwTextMuted.withAlpha(60)),
+                hintStyle: TextStyle(
+                  color: kSwTextMuted.withAlpha(80),
+                  fontSize: 13,
+                ),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  size: 15,
+                  color: kSwTextMuted.withAlpha(60),
+                ),
                 suffixIcon: _isLocating || _isSearching
-                    ? const Padding(padding: EdgeInsets.all(12),
-                        child: SizedBox(width: 14, height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 1.5)))
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 1.5),
+                        ),
+                      )
                     : _cityController.text.isNotEmpty
-                        ? IconButton(
-                            icon: Icon(Icons.close_rounded, size: 14, color: kSwTextMuted),
-                            onPressed: () {
-                              _cityController.clear();
-                              setState(() { _searchResults = []; _autoDetectedCity = null; });
-                              _removeSearchOverlay();
-                            },
-                          )
-                        : IconButton(
-                            icon: Icon(Icons.my_location_rounded, size: 16, color: kSwTextMuted),
-                            tooltip: l10n.salahSettingsAutoDetectTooltip,
-                            onPressed: _detectLocation,
-                          ),
+                    ? IconButton(
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 14,
+                          color: kSwTextMuted,
+                        ),
+                        onPressed: () {
+                          _cityController.clear();
+                          setState(() {
+                            _searchResults = [];
+                            _autoDetectedCity = null;
+                          });
+                          _removeSearchOverlay();
+                        },
+                      )
+                    : IconButton(
+                        icon: Icon(
+                          Icons.my_location_rounded,
+                          size: 16,
+                          color: kSwTextMuted,
+                        ),
+                        tooltip: l10n.salahSettingsAutoDetectTooltip,
+                        onPressed: _detectLocation,
+                      ),
                 filled: true,
                 fillColor: const Color(0xFF131313),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: Colors.white.withAlpha(15))),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: Colors.white.withAlpha(15)),
+                ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: Colors.white.withAlpha(15))),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: Colors.white.withAlpha(15)),
+                ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: kSwActive.withAlpha(100))),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: kSwActive.withAlpha(100)),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 isDense: true,
               ),
               onChanged: (v) {
@@ -1137,7 +1461,9 @@ class _PrayerAlarmSettingsScreenState
     _searchOverlay = OverlayEntry(
       builder: (context) {
         return Positioned(
-          width: MediaQuery.of(context).size.width - 60, // Match panel width minus margins
+          width:
+              MediaQuery.of(context).size.width -
+              60, // Match panel width minus margins
           child: CompositedTransformFollower(
             link: _searchLayerLink,
             showWhenUnlinked: false,
@@ -1151,7 +1477,11 @@ class _PrayerAlarmSettingsScreenState
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.white.withAlpha(25)),
                   boxShadow: [
-                    BoxShadow(color: Colors.black.withAlpha(150), blurRadius: 15, offset: const Offset(0, 8))
+                    BoxShadow(
+                      color: Colors.black.withAlpha(150),
+                      blurRadius: 15,
+                      offset: const Offset(0, 8),
+                    ),
                   ],
                 ),
                 child: ListView.builder(
@@ -1163,10 +1493,19 @@ class _PrayerAlarmSettingsScreenState
                     return InkWell(
                       onTap: () => _selectSearchResult(r),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        child: Text(r['name'] as String,
-                          style: TextStyle(fontSize: 13, color: kSwTextPrimary.withAlpha(220)),
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Text(
+                          r['name'] as String,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: kSwTextPrimary.withAlpha(220),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     );
                   },
@@ -1201,10 +1540,15 @@ class _PrayerAlarmSettingsScreenState
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Text(l10n.salahSettingsCalcMethodUpper, style: TextStyle(
-              fontSize: 10, fontWeight: FontWeight.w700,
-              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.0),
-              color: kSwTextMuted)),
+            child: Text(
+              l10n.salahSettingsCalcMethodUpper,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.0),
+                color: kSwTextMuted,
+              ),
+            ),
           ),
           // On-theme scrollable selection list — replaces the stock
           // DropdownButtonFormField (whose Material popup clashed with the
@@ -1228,32 +1572,51 @@ class _PrayerAlarmSettingsScreenState
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
-                    ref.read(prayerAlarmProvider.notifier).setCalculationMethod(id);
+                    ref
+                        .read(prayerAlarmProvider.notifier)
+                        .setCalculationMethod(id);
                     setState(() => _showCalcMethod = false);
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 140),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 11,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      color: sel ? kSwActive.withAlpha(18) : Colors.white.withAlpha(4),
+                      color: sel
+                          ? kSwActive.withAlpha(18)
+                          : Colors.white.withAlpha(4),
                       border: Border.all(
-                        color: sel ? kSwActive.withAlpha(50) : Colors.white.withAlpha(8)),
+                        color: sel
+                            ? kSwActive.withAlpha(50)
+                            : Colors.white.withAlpha(8),
+                      ),
                     ),
                     child: Row(
                       children: [
                         Icon(
-                          sel ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                          size: 15, color: sel ? kSwActive : kSwTextMuted),
+                          sel
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                          size: 15,
+                          color: sel ? kSwActive : kSwTextMuted,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(name,
-                            maxLines: 1, overflow: TextOverflow.ellipsis,
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12.5,
-                              fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
+                              fontWeight: sel
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
                               color: sel ? kSwTextPrimary : kSwTextSecondary,
-                            )),
+                            ),
+                          ),
                         ),
                         if (sel)
                           Icon(Icons.check_rounded, size: 14, color: kSwActive),
@@ -1285,26 +1648,43 @@ class _PrayerAlarmSettingsScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.salahSettingsAsrSchoolTitle, style: TextStyle(
-            fontSize: 10, fontWeight: FontWeight.w600,
-            letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.6),
-            color: kSwTextMuted)),
+          Text(
+            l10n.salahSettingsAsrSchoolTitle,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.6),
+              color: kSwTextMuted,
+            ),
+          ),
           const SizedBox(height: 10),
-          Row(children: [
-            AsrOption(label: l10n.asrSchoolShafii, sublabel: l10n.asrSchoolStandard,
-              selected: state.config.asrCalculationSchool == 0,
-              onTap: () {
-                ref.read(prayerAlarmProvider.notifier).setAsrCalculationSchool(0);
-                setState(() => _showAsrSchool = false);
-              }),
-            const SizedBox(width: 8),
-            AsrOption(label: l10n.asrSchoolHanafi, sublabel: l10n.asrSchoolIndoPak,
-              selected: state.config.asrCalculationSchool == 1,
-              onTap: () {
-                ref.read(prayerAlarmProvider.notifier).setAsrCalculationSchool(1);
-                setState(() => _showAsrSchool = false);
-              }),
-          ]),
+          Row(
+            children: [
+              AsrOption(
+                label: l10n.asrSchoolShafii,
+                sublabel: l10n.asrSchoolStandard,
+                selected: state.config.asrCalculationSchool == 0,
+                onTap: () {
+                  ref
+                      .read(prayerAlarmProvider.notifier)
+                      .setAsrCalculationSchool(0);
+                  setState(() => _showAsrSchool = false);
+                },
+              ),
+              const SizedBox(width: 8),
+              AsrOption(
+                label: l10n.asrSchoolHanafi,
+                sublabel: l10n.asrSchoolIndoPak,
+                selected: state.config.asrCalculationSchool == 1,
+                onTap: () {
+                  ref
+                      .read(prayerAlarmProvider.notifier)
+                      .setAsrCalculationSchool(1);
+                  setState(() => _showAsrSchool = false);
+                },
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -1330,18 +1710,21 @@ class _PrayerAlarmSettingsScreenState
 
   Future<bool> _openPermissionSetup() async {
     return await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => PermissionSetupScreen(
-          onAllGranted: () async {
-            await ref.read(prayerAlarmProvider.notifier).rescheduleAllAlarms();
-            if (!mounted) return;
-            Navigator.of(context).pop(true);
-          },
-          onSkipped: () => Navigator.of(context).pop(false),
-        ),
-        fullscreenDialog: true,
-      ),
-    ) ?? false;
+          MaterialPageRoute(
+            builder: (_) => PermissionSetupScreen(
+              onAllGranted: () async {
+                await ref
+                    .read(prayerAlarmProvider.notifier)
+                    .rescheduleAllAlarms();
+                if (!mounted) return;
+                Navigator.of(context).pop(true);
+              },
+              onSkipped: () => Navigator.of(context).pop(false),
+            ),
+            fullscreenDialog: true,
+          ),
+        ) ??
+        false;
   }
 
   Future<bool> _isLocationServiceEnabled() async {
@@ -1370,16 +1753,18 @@ class _PrayerAlarmSettingsScreenState
     var locationStatus = await Permission.location.status;
     if (locationStatus.isPermanentlyDenied) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(l10n.salahSettingsLocPermPermanent),
-        backgroundColor: Colors.red.shade800,
-        behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(
-          label: l10n.salahSettingsOpenSettingsAction,
-          textColor: Colors.white,
-          onPressed: () => openAppSettings(),
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.salahSettingsLocPermPermanent),
+          backgroundColor: Colors.red.shade800,
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: l10n.salahSettingsOpenSettingsAction,
+            textColor: Colors.white,
+            onPressed: () => openAppSettings(),
+          ),
         ),
-      ));
+      );
       return;
     }
     if (locationStatus.isDenied) {
@@ -1407,47 +1792,79 @@ class _PrayerAlarmSettingsScreenState
       );
       if (!mounted) return;
       _cityController.text = cityName;
-      setState(() { _searchResults = []; _isLocating = false; _autoDetectedCity = cityName; });
-      ref.read(prayerAlarmProvider.notifier).updateConfig(
-        latitude: lat, longitude: lng,
-        timezone: await AladhanApiService.deviceTimeZone(), locationLabel: cityName);
+      setState(() {
+        _searchResults = [];
+        _isLocating = false;
+        _autoDetectedCity = cityName;
+      });
+      ref
+          .read(prayerAlarmProvider.notifier)
+          .updateConfig(
+            latitude: lat,
+            longitude: lng,
+            timezone: await AladhanApiService.deviceTimeZone(),
+            locationLabel: cityName,
+          );
     } on LocationException catch (e) {
       if (!mounted) return;
       final errL10n = context.l10n;
-      setState(() { _isLocating = false; _autoDetectedCity = null; });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(e.localizedMessage(errL10n)),
-        backgroundColor: Colors.red.shade800,
-        behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(
-          label: errL10n.settingsTitle,
-          textColor: Colors.white,
-          onPressed: () => openAppSettings(),
+      setState(() {
+        _isLocating = false;
+        _autoDetectedCity = null;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.localizedMessage(errL10n)),
+          backgroundColor: Colors.red.shade800,
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: errL10n.settingsTitle,
+            textColor: Colors.white,
+            onPressed: () => openAppSettings(),
+          ),
         ),
-      ));
+      );
     } catch (_) {
       if (!mounted) return;
-      setState(() { _isLocating = false; _autoDetectedCity = null; });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(context.l10n.salahSettingsCouldNotDetectLoc),
-        backgroundColor: Colors.black54, behavior: SnackBarBehavior.floating,
-      ));
+      setState(() {
+        _isLocating = false;
+        _autoDetectedCity = null;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.salahSettingsCouldNotDetectLoc),
+          backgroundColor: Colors.black54,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
   Future<void> _onCitySearch(String query) async {
     final lang = Localizations.localeOf(context).languageCode;
     final request = ++_cityQuery;
-    if (query.trim().length < 2) { _removeSearchOverlay(); setState(() { _isSearching = false; _searchResults = []; }); return; }
+    if (query.trim().length < 2) {
+      _removeSearchOverlay();
+      setState(() {
+        _isSearching = false;
+        _searchResults = [];
+      });
+      return;
+    }
     await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     if (request != _cityQuery) return;
     setState(() => _isSearching = true);
     try {
-      final results =
-          await LocationService.searchCity(query, acceptLanguage: lang);
+      final results = await LocationService.searchCity(
+        query,
+        acceptLanguage: lang,
+      );
       if (!mounted || request != _cityQuery) return;
-      setState(() { _searchResults = results; _isSearching = false; });
+      setState(() {
+        _searchResults = results;
+        _isSearching = false;
+      });
       if (results.isNotEmpty && _searchFocusNode.hasFocus) {
         if (_searchOverlay == null) {
           _showSearchOverlay();
@@ -1473,14 +1890,19 @@ class _PrayerAlarmSettingsScreenState
     setState(() => _searchResults = []);
     _removeSearchOverlay();
     FocusScope.of(context).unfocus();
-    ref.read(prayerAlarmProvider.notifier).updateConfig(
-      latitude: lat, longitude: lng,
-      timezone: await AladhanApiService.deviceTimeZone(), locationLabel: name);
+    ref
+        .read(prayerAlarmProvider.notifier)
+        .updateConfig(
+          latitude: lat,
+          longitude: lng,
+          timezone: await AladhanApiService.deviceTimeZone(),
+          locationLabel: name,
+        );
   }
 
   Future<void> _setFastingMode(String label, String mode) async {
     final l10n = context.l10n;
-    final localeTag = Localizations.localeOf(context).toLanguageTag();
+    final use24h = ref.read(timeFormatProvider) == TimeFormat.hour24;
     final isSuhoor = label == 'Suhoor';
     final displayLabel = isSuhoor ? l10n.fastingSuhoor : l10n.fastingIftar;
     try {
@@ -1500,14 +1922,29 @@ class _PrayerAlarmSettingsScreenState
           'en_US',
         ).parseStrict(time);
         final now = DateTime.now();
-        var target = DateTime(now.year, now.month, now.day, parsed.hour, parsed.minute);
-        if (!target.isAfter(now)) {
-          target = DateTime(now.year, now.month, now.day + 1, parsed.hour, parsed.minute);
-        }
-        await PrayerAlarmService.scheduleFastingAlarm(
-          label: label, alarmTime: target, alarmId: alarmId, notifType: mode,
+        var target = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          parsed.hour,
+          parsed.minute,
         );
-        final formattedTime = DateFormat('h:mm a', localeTag).format(target);
+        if (!target.isAfter(now)) {
+          target = DateTime(
+            now.year,
+            now.month,
+            now.day + 1,
+            parsed.hour,
+            parsed.minute,
+          );
+        }
+        final formattedTime = localeTime(context, target, use24Hour: use24h);
+        await PrayerAlarmService.scheduleFastingAlarm(
+          label: label,
+          alarmTime: target,
+          alarmId: alarmId,
+          notifType: mode,
+        );
         message = l10n.salahSettingsAlarmSetFor(displayLabel, formattedTime);
       }
       final prefs = await SharedPreferences.getInstance();
@@ -1520,19 +1957,23 @@ class _PrayerAlarmSettingsScreenState
             _iftarMode = mode;
           }
         });
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(message),
-          backgroundColor: kSwCard,
-          behavior: SnackBarBehavior.floating,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            backgroundColor: kSwCard,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(context.l10n.salahSettingsCouldNotSetAlarm('$e')),
-          backgroundColor: Colors.red.shade900,
-          behavior: SnackBarBehavior.floating,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.salahSettingsCouldNotSetAlarm('$e')),
+            backgroundColor: Colors.red.shade900,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       }
     }
   }
@@ -1563,20 +2004,33 @@ class _PrayerAlarmSettingsScreenState
                     color: kSwActive.withAlpha(20),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(Icons.widgets_rounded, size: 18, color: kSwActive.withAlpha(200)),
+                  child: Icon(
+                    Icons.widgets_rounded,
+                    size: 18,
+                    color: kSwActive.withAlpha(200),
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(context.l10n.salahSettingsHomeWidget, style: TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600, color: kSwTextPrimary.withAlpha(230),
-                      )),
+                      Text(
+                        context.l10n.salahSettingsHomeWidget,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: kSwTextPrimary.withAlpha(230),
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(context.l10n.salahSettingsHomeWidgetSub, style: TextStyle(
-                        fontSize: 11, color: kSwTextMuted.withAlpha(150),
-                      )),
+                      Text(
+                        context.l10n.salahSettingsHomeWidgetSub,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: kSwTextMuted.withAlpha(150),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1585,13 +2039,15 @@ class _PrayerAlarmSettingsScreenState
                   activeTrackColor: kSwActive,
                   inactiveTrackColor: Colors.white.withAlpha(20),
                   onChanged: (val) {
-                    ref.read(displaySettingsProvider.notifier).setShowPrayerWidget(val);
+                    ref
+                        .read(displaySettingsProvider.notifier)
+                        .setShowPrayerWidget(val);
                   },
                 ),
               ],
             ),
           ),
-          
+
           // Expanded options
           AnimatedCrossFade(
             firstChild: const SizedBox(width: double.infinity, height: 0),
@@ -1600,17 +2056,27 @@ class _PrayerAlarmSettingsScreenState
                 Divider(height: 1, color: Colors.white.withAlpha(10)),
                 // Style Selector
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
                   child: Row(
                     children: [
                       const SizedBox(width: 44),
                       Expanded(
-                        child: Text(context.l10n.salahSettingsWidgetStyle, style: TextStyle(
-                          fontSize: 13, color: kSwTextPrimary.withAlpha(200),
-                        )),
+                        child: Text(
+                          context.l10n.salahSettingsWidgetStyle,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: kSwTextPrimary.withAlpha(200),
+                          ),
+                        ),
                       ),
                       Container(
-                        padding: const EdgeInsetsDirectional.only(start: 10, end: 4),
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 10,
+                          end: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white.withAlpha(10),
                           borderRadius: BorderRadius.circular(8),
@@ -1618,17 +2084,34 @@ class _PrayerAlarmSettingsScreenState
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
                             value: displaySettings.homePrayerWidgetType,
-                            icon: Icon(Icons.arrow_drop_down, color: Colors.white.withAlpha(150), size: 16),
+                            icon: Icon(
+                              Icons.arrow_drop_down,
+                              color: Colors.white.withAlpha(150),
+                              size: 16,
+                            ),
                             isDense: true,
                             dropdownColor: const Color(0xFF141418),
-                            style: TextStyle(fontSize: 12, color: Colors.white.withAlpha(200)),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white.withAlpha(200),
+                            ),
                             items: [
-                              DropdownMenuItem(value: 'prayer_time', child: Text(context.l10n.salahSettingsWidgetStandard)),
-                              DropdownMenuItem(value: 'salah_wake', child: Text(context.l10n.salahWakeTitle)),
+                              DropdownMenuItem(
+                                value: 'prayer_time',
+                                child: Text(
+                                  context.l10n.salahSettingsWidgetStandard,
+                                ),
+                              ),
+                              DropdownMenuItem(
+                                value: 'salah_wake',
+                                child: Text(context.l10n.salahWakeTitle),
+                              ),
                             ],
                             onChanged: (val) {
                               if (val != null) {
-                                ref.read(displaySettingsProvider.notifier).setHomePrayerWidgetType(val);
+                                ref
+                                    .read(displaySettingsProvider.notifier)
+                                    .setHomePrayerWidgetType(val);
                               }
                             },
                           ),
@@ -1639,7 +2122,9 @@ class _PrayerAlarmSettingsScreenState
                 ),
               ],
             ),
-            crossFadeState: isEnabled ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+            crossFadeState: isEnabled
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
             duration: const Duration(milliseconds: 250),
             sizeCurve: Curves.easeOutCubic,
           ),
@@ -1647,7 +2132,4 @@ class _PrayerAlarmSettingsScreenState
       ),
     );
   }
-
-
-
 }

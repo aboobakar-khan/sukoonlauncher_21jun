@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../../../utils/arabic_text_utils.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
@@ -941,14 +942,14 @@ class _HisnulCardState extends ConsumerState<_HisnulCard>
                 ),
               ),
             ),
-            child: Text(
+            child: ReligiousContentNotice.english(color: tc.textSecondary, child: Text(
               e.translation,
               style: TextStyle(
                 color: tc.text.withValues(alpha: 0.75),
                 fontSize: 13,
                 height: 1.6,
               ),
-            ),
+            )),
           ),
           const SizedBox(height: 10),
           // ── Reference pill ──
@@ -1033,14 +1034,14 @@ class _HisnulCardState extends ConsumerState<_HisnulCard>
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: ReligiousContentNotice.english(color: tc.textSecondary, child: Text(
                         e.reward!,
                         style: TextStyle(
                           color: tc.text.withValues(alpha: 0.7),
                           fontSize: 12,
                           height: 1.6,
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),

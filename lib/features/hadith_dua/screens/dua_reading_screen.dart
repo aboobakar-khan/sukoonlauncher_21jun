@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
 import 'package:flutter/material.dart';
@@ -256,13 +257,16 @@ class _DuaReadingScreenState extends ConsumerState<DuaReadingScreen> {
           if (_showTranslation) ...[
             _buildSectionLabel(context.l10n.libraryTranslation, tc),
             const SizedBox(height: 10),
-            Text(
-              dua.translation,
-              style: TextStyle(
-                color: tc.text.withValues(alpha: 0.85),
-                fontSize: 17,
-                height: 1.9,
-                letterSpacing: 0.1,
+            ReligiousContentNotice.english(
+              color: tc.textSecondary,
+              child: Text(
+                dua.translation,
+                style: TextStyle(
+                  color: tc.text.withValues(alpha: 0.85),
+                  fontSize: 17,
+                  height: 1.9,
+                  letterSpacing: 0.1,
+                ),
               ),
             ),
             const SizedBox(height: 24),

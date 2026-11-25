@@ -1,494 +1,457 @@
-import '../../../l10n/l10n.dart';
-import '../../islamic_library/library_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../../../l10n/l10n.dart';
+import '../../../utils/arabic_text_utils.dart';
+import '../library_localizations.dart';
 import '../models/book_models.dart';
 import '../providers/book_provider.dart';
 import '../providers/reader_settings_provider.dart';
 import '../widgets/chapter_card.dart';
 import '../widgets/reader_settings_sheet.dart';
+import '../widgets/seerah_ui.dart';
 import 'chapter_screen.dart';
 
-/// Book home screen — shows book header + chapter list.
+/// An editorial contents page with one reading action and a searchable index.
 class BookHomeScreen extends ConsumerStatefulWidget {
   const BookHomeScreen({super.key});
-
   @override
   ConsumerState<BookHomeScreen> createState() => _BookHomeScreenState();
 }
 
-class _BookHomeScreenState extends ConsumerState<BookHomeScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _progressAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _progressAnim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
-    _progressAnim.forward();
-  }
+class _BookHomeScreenState extends ConsumerState<BookHomeScreen> {
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+  bool _searching = false;
+  bool _showAll = false;
 
   @override
   void dispose() {
-    _progressAnim.dispose();
+    _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
+  void _toggleSearch() {
+    setState(() {
+      _searching = !_searching;
+      if (!_searching) _search.clear();
+    });
+    if (_searching) {
+      _searchFocus.requestFocus();
+    } else {
+      _searchFocus.unfocus();
+    }
+  }
+
+  void _open(ChapterModel chapter, {String? topicId}) {
+    if (!chapter.hasContent) return;
+    final book = ref.read(bookProvider).asData?.value;
+    if (book == null) return;
+    _searchFocus.unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ChapterScreen(
+          book: book,
+          initialChapterId: chapter.id,
+          initialTopicId: topicId,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bookAsync = ref.watch(bookProvider);
-    final settings = ref.watch(readerSettingsProvider);
-    final p = settings.palette;
-    final progress = ref.watch(readingProgressProvider);
-
-    final gold = p.accent;
-    final bgColor = p.bg;
-    final textColor = p.text;
-
-    return Scaffold(
-      backgroundColor: bgColor,
-      body: bookAsync.when(
-        // Keep the current chapter list on screen while switching language,
-        // instead of flashing a full-screen spinner over a quick local reload.
-        skipLoadingOnReload: true,
-        loading: () => Center(child: CircularProgressIndicator(color: gold)),
-        error: (e, _) => Center(
-          child: Text(
-            context.l10n.libraryBookLoadError,
-            style: TextStyle(color: textColor),
-          ),
-        ),
-        data: (book) => CustomScrollView(
-          slivers: [
-            // ══════════════════════════════════════
-            // HEADER
-            // ══════════════════════════════════════
-            SliverToBoxAdapter(
-              child: _BookHeader(
-                book: book,
-                progress: progress,
-                progressAnim: _progressAnim,
-                palette: p,
-              ),
-            ),
-
-            // ══════════════════════════════════════
-            // CONTINUE READING BANNER
-            // ══════════════════════════════════════
-            if (progress.hasProgress)
-              SliverToBoxAdapter(
-                child: _ContinueReadingBanner(
-                  progress: progress,
-                  palette: p,
-                  onTap: () {
-                    final chapter = book.chapters.firstWhere(
-                      (c) => c.id == progress.lastChapterId,
-                      orElse: () => book.chapters.first,
-                    );
-                    if (chapter.hasContent) {
-                      Navigator.push(
-                        context,
-                        _smoothRoute(
-                          ChapterScreen(
-                            book: book,
-                            initialChapterId: chapter.id,
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                ),
-              ),
-
-            // ══════════════════════════════════════
-            // SECTION TITLE
-            // ══════════════════════════════════════
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 4),
-                child: Text(
-                  context.l10n.libraryChapters,
-                  style: libraryUiStyle(
-                    context,
-                    GoogleFonts.nunitoSans(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: p.textFaint,
-                      letterSpacing: 1.4,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            // ══════════════════════════════════════
-            // CHAPTER LIST
-            // ══════════════════════════════════════
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final ch = book.chapters[index];
-
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: ChapterCard(
-                      chapter: ch,
-                      palette: p,
-                      index: index,
-                      onTap: () {
-                        if (ch.hasContent) {
-                          Navigator.push(
+    final p = ref.watch(readerSettingsProvider).palette;
+    final book = ref.watch(bookProvider);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: seerahSystemUi(p),
+      child: Scaffold(
+        backgroundColor: p.bg,
+        body: SafeArea(
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 0),
+                    child: Row(
+                      children: [
+                        SeerahIconButton(
+                          icon: Icons.arrow_back_rounded,
+                          tooltip: MaterialLocalizations.of(
                             context,
-                            _smoothRoute(
-                              ChapterScreen(
-                                book: book,
-                                initialChapterId: ch.id,
-                              ),
-                            ),
-                          );
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                context.l10n.libraryContentComingSoonStayTuned,
-                                style: libraryUiStyle(
-                                  context,
-                                  GoogleFonts.nunitoSans(),
-                                ),
-                              ),
-                              behavior: SnackBarBehavior.floating,
-                              backgroundColor: const Color(0xFF1A2B22),
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        }
-                      },
+                          ).backButtonTooltip,
+                          onPressed: () => Navigator.maybePop(context),
+                          palette: p,
+                        ),
+                        const Spacer(),
+                        SeerahIconButton(
+                          key: const Key('seerah-search-toggle'),
+                          icon: _searching
+                              ? Icons.close_rounded
+                              : Icons.search_rounded,
+                          tooltip: _searching
+                              ? context.l10n.commonClose
+                              : context.l10n.commonSearch,
+                          onPressed: _toggleSearch,
+                          palette: p,
+                        ),
+                        ReaderSettingsButton(palette: p),
+                      ],
                     ),
-                  );
-                }, childCount: book.chapters.length),
+                  ),
+                  if (_searching)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(28, 8, 28, 8),
+                      child: TextField(
+                        key: const Key('seerah-search'),
+                        controller: _search,
+                        focusNode: _searchFocus,
+                        onChanged: (_) => setState(() {}),
+                        style: SeerahType.label(
+                          context,
+                          p,
+                          size: 16,
+                          color: p.text,
+                        ),
+                        cursorColor: p.accent,
+                        decoration: InputDecoration(
+                          hintText: context.l10n.seerahSearchHint,
+                          hintStyle: SeerahType.label(context, p, size: 14),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: p.divider),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: p.accent),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: book.when(
+                      skipLoadingOnReload: true,
+                      loading: () => Center(
+                        child: CircularProgressIndicator(
+                          color: p.accent,
+                          strokeWidth: 2,
+                        ),
+                      ),
+                      error: (_, _) => _error(p),
+                      data: (book) => _contents(book, p),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Route _smoothRoute(Widget child) {
-    return PageRouteBuilder(
-      pageBuilder: (_, __, ___) => child,
-      transitionsBuilder: (_, animation, __, child) {
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position:
-                Tween<Offset>(
-                  begin: const Offset(0, 0.05),
-                  end: Offset.zero,
-                ).animate(
-                  CurvedAnimation(parent: animation, curve: Curves.easeOut),
-                ),
-            child: child,
+  Widget _error(ReaderPalette p) => Padding(
+    padding: const EdgeInsets.all(28),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          context.l10n.libraryBookLoadError,
+          style: SeerahType.title(context, p),
+        ),
+        const SizedBox(height: 24),
+        TextButton.icon(
+          onPressed: () => ref.invalidate(bookProvider),
+          icon: const Icon(Icons.refresh_rounded),
+          label: Text(context.l10n.commonRetry),
+          style: TextButton.styleFrom(
+            foregroundColor: p.accent,
+            minimumSize: const Size(48, 48),
           ),
-        );
-      },
-      transitionDuration: const Duration(milliseconds: 300),
-    );
-  }
-}
+        ),
+      ],
+    ),
+  );
 
-// ═══════════════════════════════════════════════════════════════════════
-// BOOK HEADER - Premium typography design
-// ═══════════════════════════════════════════════════════════════════════
+  Widget _contents(BookModel book, ReaderPalette p) {
+    final progress = ref.watch(readingProgressProvider);
+    final language = ref.watch(readerLanguageProvider);
+    final available = book.chapters
+        .where((chapter) => chapter.hasContent)
+        .toList();
+    final readableIds = available
+        .expand((chapter) => chapter.topics)
+        .map((topic) => topic.id)
+        .toSet();
+    final completed = readableIds
+        .intersection(progress.completedTopicIds)
+        .length;
+    final query = ArabicTextUtils.normalizeForSearch(_search.text.trim());
+    final searching = query.isNotEmpty;
+    final chapters = (_showAll || searching ? book.chapters : available).where((
+      chapter,
+    ) {
+      return !searching ||
+          _matches(chapter.title, query) ||
+          chapter.topics.any((topic) => _matches(topic.title, query));
+    }).toList();
+    ChapterModel? resume;
+    for (final chapter in available) {
+      if (chapter.id == progress.lastChapterId) resume = chapter;
+    }
+    resume ??= available.firstOrNull;
+    final resumeChapter = resume;
+    TopicModel? resumeTopic;
+    if (resumeChapter != null) {
+      for (final topic in resumeChapter.topics) {
+        if (topic.id == progress.lastTopicId) resumeTopic = topic;
+      }
+      resumeTopic ??= resumeChapter.topics.first;
+    }
+    final hasSavedPlace =
+        progress.hasProgress && resumeChapter?.id == progress.lastChapterId;
 
-class _BookHeader extends StatelessWidget {
-  final BookModel book;
-  final ReadingProgress progress;
-  final AnimationController progressAnim;
-  final ReaderPalette palette;
-
-  const _BookHeader({
-    required this.book,
-    required this.progress,
-    required this.progressAnim,
-    required this.palette,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = palette;
-    final gold = p.accent;
-    final textColor = p.text;
-    final mutedText = p.textMuted;
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-      child: Column(
-        children: [
-          // ── Top Bar (Back + Language + Theme) ──
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  icon: Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    color: textColor.withValues(alpha: 0.8),
-                    size: 20,
+    return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        if (!_searching)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(28, 26, 28, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    context.l10n.islamicHubSeerahTitle,
+                    style: SeerahType.display(context, p, size: 60),
                   ),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Language picker (English ⇆ Hinglish)
-                      _LanguageHeaderPill(palette: p),
-                      const SizedBox(width: 8),
-                      // Reading-theme picker (Paper · Sepia · Night · Black · Nord · Forest)
-                      GestureDetector(
-                        onTap: () => showModalBottomSheet(
-                          context: context,
-                          backgroundColor: Colors.transparent,
-                          isScrollControlled: true,
-                          builder: (_) => const ReaderThemeQuickSheet(),
-                        ),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: gold.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.palette_outlined,
-                                color: gold,
-                                size: 17,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                context.l10n.libraryTheme,
-                                style: libraryUiStyle(
-                                  context,
-                                  GoogleFonts.nunitoSans(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: gold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 18),
+                  Text(
+                    book.subtitle,
+                    textDirection: TextDirection.ltr,
+                    style: SeerahType.body(p, size: 23, height: 1.3),
                   ),
-                ),
-              ],
-            ),
-          ),
-
-          // ── Premium Typography Header ──
-          Padding(
-            padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
-            child: Column(
-              children: [
-                Text(
-                  'الرحيق المختوم',
-                  style: GoogleFonts.amiri(
-                    fontSize: 22,
-                    color: gold.withValues(alpha: 0.8),
-                    height: 1.5,
+                  const SizedBox(height: 8),
+                  Text(
+                    book.author,
+                    textDirection: TextDirection.ltr,
+                    style: SeerahType.label(context, p),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  book.title,
-                  textAlign: TextAlign.center,
-                  style: libraryUiStyle(
-                    context,
-                    GoogleFonts.literata(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      color: textColor,
-                      height: 1.3,
-                      letterSpacing: -0.5,
-                    ),
+                  const SizedBox(height: 5),
+                  Text(
+                    '${context.l10n.seerahAvailableChapters(available.length, book.chapters.length)} · ${context.l10n.libraryLabel(language.label)}',
+                    style: SeerahType.label(context, p, size: 12),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  book.subtitle.toUpperCase(),
-                  style: libraryUiStyle(
-                    context,
-                    GoogleFonts.nunitoSans(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: mutedText,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  book.author,
-                  style: libraryUiStyle(
-                    context,
-                    GoogleFonts.literata(
-                      fontSize: 14,
-                      color: textColor.withValues(alpha: 0.7),
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════════
-// CONTINUE READING BANNER
-// ═══════════════════════════════════════════════════════════════════════
-
-class _ContinueReadingBanner extends StatelessWidget {
-  final ReadingProgress progress;
-  final ReaderPalette palette;
-  final VoidCallback onTap;
-
-  const _ContinueReadingBanner({
-    required this.progress,
-    required this.palette,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final gold = palette.accent;
-    final mutedText = palette.textMuted;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: gold.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: gold.withValues(alpha: 0.2)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: gold.withValues(alpha: 0.15),
-                ),
-                child: Icon(Icons.play_arrow_rounded, color: gold, size: 20),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  const SizedBox(height: 34),
+                  if (hasSavedPlace && resumeTopic != null) ...[
                     Text(
-                      context.l10n.libraryContinueReading,
-                      style: libraryUiStyle(
+                      context.l10n.seerahYourPlace,
+                      style: SeerahType.label(
                         context,
-                        GoogleFonts.nunitoSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: gold,
-                        ),
+                        p,
+                        size: 12,
+                        color: p.accent,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 9),
                     Text(
-                      '${(progress.lastChapterNumber == null ? context.l10n.libraryChapters : context.l10n.libraryChapterNumber(progress.lastChapterNumber!))} · ${progress.lastTopicTitle ?? ''}',
-                      style: libraryUiStyle(
-                        context,
-                        GoogleFonts.nunitoSans(fontSize: 12, color: mutedText),
+                      resumeTopic.title,
+                      textDirection: TextDirection.ltr,
+                      style: SeerahType.body(p, size: 20, height: 1.4),
+                    ),
+                    const SizedBox(height: 18),
+                  ],
+                  FilledButton(
+                    key: const Key('seerah-primary-action'),
+                    onPressed: resumeChapter == null
+                        ? null
+                        : () => _open(resumeChapter, topicId: resumeTopic?.id),
+                    style: seerahPrimaryStyle(p),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            hasSavedPlace
+                                ? context.l10n.libraryContinueReading
+                                : context.l10n.seerahBeginReading,
+                            style: SeerahType.label(
+                              context,
+                              p,
+                              size: 15,
+                              color: p.bg,
+                              weight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Icon(
+                          Directionality.of(context) == TextDirection.rtl
+                              ? Icons.west_rounded
+                              : Icons.east_rounded,
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (resumeChapter == null) ...[
+                    const SizedBox(height: 14),
+                    Text(
+                      context.l10n.libraryNoContentAvailable,
+                      style: SeerahType.label(context, p),
+                    ),
+                  ] else if (completed > 0) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      context.l10n.seerahReadingProgress(
+                        completed,
+                        readableIds.length,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      style: SeerahType.label(context, p, size: 12),
                     ),
                   ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: gold.withValues(alpha: 0.6),
-                size: 22,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════════
-// LANGUAGE HEADER PILL — shows the active language, opens the quick picker
-// ═══════════════════════════════════════════════════════════════════════
-
-class _LanguageHeaderPill extends ConsumerWidget {
-  final ReaderPalette palette;
-  const _LanguageHeaderPill({required this.palette});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final lang = ref.watch(readerLanguageProvider);
-    final gold = palette.accent;
-    return GestureDetector(
-      onTap: () => showModalBottomSheet(
-        context: context,
-        backgroundColor: Colors.transparent,
-        isScrollControlled: true,
-        builder: (_) => const ReaderLanguageQuickSheet(),
-      ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: gold.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.translate_rounded, color: gold, size: 17),
-            const SizedBox(width: 6),
-            Text(
-              context.l10n.libraryLabel(lang.label),
-              style: libraryUiStyle(
-                context,
-                GoogleFonts.nunitoSans(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: gold,
-                ),
+                ],
               ),
             ),
-          ],
+          ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(28, 6, 28, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  searching
+                      ? context.l10n.commonSearch
+                      : context.l10n.libraryContents,
+                  style: SeerahType.title(context, p, size: 25),
+                ),
+                const SizedBox(height: 12),
+                if (!searching && available.length < book.chapters.length)
+                  Wrap(
+                    spacing: 24,
+                    children: [
+                      _filter(context.l10n.seerahAvailable, false, p),
+                      _filter(context.l10n.seerahAllChapters, true, p),
+                    ],
+                  ),
+                Divider(height: 1, color: p.divider),
+              ],
+            ),
+          ),
+        ),
+        if (chapters.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Text(
+                searching
+                    ? context.l10n.seerahNoResults
+                    : context.l10n.libraryNoContentAvailable,
+                style: SeerahType.label(context, p, size: 15),
+              ),
+            ),
+          ),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            28,
+            0,
+            28,
+            MediaQuery.paddingOf(context).bottom + 32,
+          ),
+          sliver: SliverList.builder(
+            itemCount: chapters.length,
+            itemBuilder: (context, index) {
+              final chapter = chapters[index];
+              final topicHits = searching && !_matches(chapter.title, query)
+                  ? chapter.topics
+                        .where((topic) => _matches(topic.title, query))
+                        .toList()
+                  : <TopicModel>[];
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ChapterCard(
+                    chapter: chapter,
+                    index: index,
+                    palette: p,
+                    isCurrent: progress.lastChapterId == chapter.id,
+                    completed:
+                        chapter.hasContent &&
+                        chapter.topics.every(
+                          (topic) =>
+                              progress.completedTopicIds.contains(topic.id),
+                        ),
+                    onTap: () => _open(chapter),
+                  ),
+                  for (final topic in topicHits)
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () => _open(chapter, topicId: topic.id),
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            38,
+                            16,
+                            12,
+                            16,
+                          ),
+                          child: Text(
+                            topic.title,
+                            textDirection: TextDirection.ltr,
+                            style: SeerahType.body(p, size: 16, height: 1.5),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  bool _matches(String value, String query) =>
+      ArabicTextUtils.normalizeForSearch(value).contains(query);
+
+  Widget _filter(String title, bool showAll, ReaderPalette p) {
+    final selected = _showAll == showAll;
+    return Semantics(
+      selected: selected,
+      child: TextButton(
+        onPressed: () => setState(() => _showAll = showAll),
+        style: TextButton.styleFrom(
+          foregroundColor: p.text,
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          shape: const RoundedRectangleBorder(),
+        ),
+        child: Container(
+          padding: const EdgeInsets.only(bottom: 5),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: selected ? p.accent : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          child: Text(
+            title,
+            style: SeerahType.label(
+              context,
+              p,
+              size: 13,
+              color: selected ? p.text : p.textMuted,
+              weight: selected ? FontWeight.w700 : FontWeight.w400,
+            ),
+          ),
         ),
       ),
     );

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's legacy resource qualifier for Bahasa Indonesia is `in`.
+     Flutter and locale-config use the canonical BCP-47 language tag `id`. -->
+<resources>
+    <string name="app_name">Sukoon</string>
+    <string name="accessibility_service_label">Timer aplikasi Sukoon</string>
+    <string name="accessibility_service_summary">Mendeteksi aplikasi yang sedang dibuka agar batas waktu langsung berlaku.</string>
+    <string name="accessibility_service_description" formatted="false">Sukoon hanya menggunakan izin ini untuk mengetahui aplikasi yang sedang dibuka, agar batas timer aplikasi langsung berlaku saat waktunya habis. Sukoon tidak membaca isi layar. Tidak ada data yang dikumpulkan, disimpan, atau dibagikan. Semua pemrosesan berlangsung di perangkat, sepenuhnya offline.</string>
+    <string name="notification_listener_label">Filter notifikasi Sukoon</string>
+    <string name="device_admin_explanation">Mengizinkan Sukoon mengunci layar saat layar utama diketuk dua kali.</string>
+    <string name="prayer_generic">Salat</string>
+    <string name="prayer_fajr">Subuh</string>
+    <string name="prayer_dhuhr">Zuhur</string>
+    <string name="prayer_asr">Asar</string>
+    <string name="prayer_maghrib">Magrib</string>
+    <string name="prayer_isha">Isya</string>
+    <string name="prayer_sunrise">Terbit</string>
+    <string name="prayer_suhoor">Sahur</string>
+    <string name="prayer_iftar">Berbuka</string>
+    <string name="prayer_alarm_title">🕌 Waktu %1$s</string>
+    <string name="prayer_stop_adhan">Hentikan azan</string>
+    <string name="prayer_channel_name">Azan salat</string>
+    <string name="prayer_channel_description">Notifikasi azan dengan volume alarm</string>
+    <string name="prayer_reminder_channel_name">Pengingat salat</string>
+    <string name="prayer_reminder_channel_description">Banner dengan suara sistem — mode notifikasi</string>
+    <string name="prayer_adhan_channel_name">Azan salat</string>
+    <string name="prayer_adhan_channel_description">Notifikasi dengan suara azan — mode azan</string>
+    <string name="prayer_preview_channel_name">Pratinjau alarm salat</string>
+    <string name="prayer_preview_channel_description">Contoh notifikasi alarm</string>
+    <string name="prayer_message_fajr">Sambut pagi dengan salat Subuh ☀️</string>
+    <string name="prayer_message_dhuhr">Berhenti sejenak, saatnya menghadap Allah 🫶</string>
+    <string name="prayer_message_asr">Luangkan waktu untuk salat Asar 🌤️</string>
+    <string name="prayer_message_maghrib">Matahari telah terbenam, saatnya salat Magrib 🌅</string>
+    <string name="prayer_message_isha">Tutup hari dengan salat dan memohon ampunan 🌙</string>
+    <string name="prayer_message_suhoor">Saatnya sahur, waktu puasa segera dimulai 🌙</string>
+    <string name="prayer_message_iftar">Alhamdulillah, saatnya berbuka 🌅</string>
+    <string name="prayer_message_default">Waktu %1$s telah tiba</string>
+    <string name="salah_wake_title">Pengingat salat</string>
+    <string name="salah_snooze">Tunda 5 menit</string>
+    <string name="salah_silence">Heningkan alarm</string>
+    <string name="salah_silence_hint">Tekan tombol volume atau matikan layar untuk mengheningkan alarm.</string>
+    <string name="blocked_app_fallback">Aplikasi</string>
+    <string name="blocked_label">Diblokir</string>
+    <string name="blocked_go_back">Kembali</string>
+    <string name="blocked_motivation_1">Dorongan ini akan berlalu.\nTetap teguh pada tujuan.</string>
+    <string name="blocked_motivation_2">Setiap kali menahan diri,\nkebiasaan baik semakin kuat.</string>
+    <string name="blocked_motivation_3">Aplikasi ini sengaja diblokir.\nIngat kembali tujuan awal.</string>
+    <string name="blocked_motivation_4">Rasa tidak nyaman ini sementara.\nTeruslah bertumbuh.</string>
+    <string name="blocked_motivation_5">Tetaplah melangkah.\nUsaha hari ini akan berarti.</string>
+    <string name="blocked_motivation_6">Jaga waktu\ndari gangguan yang tidak perlu.</string>
+    <string name="focus_channel_name">Fokus Sukoon</string>
+    <string name="focus_channel_description">Status fokus, timer aplikasi, dan aplikasi yang diblokir</string>
+    <string name="focus_timer_title">Timer · %1$s</string>
+    <string name="focus_time_up">Waktu habis</string>
+    <string name="focus_timer_return">%1$s · ketuk untuk kembali</string>
+    <string name="focus_muraqaba_title">Mode Kahf</string>
+    <string name="focus_muraqaba_body">Tetap fokus, semua aplikasi diblokir</string>
+    <string name="focus_mode_title">Mode fokus</string>
+    <string name="filter_channel_name">Status filter Sukoon</string>
+    <string name="filter_channel_description">Status filter notifikasi Sukoon</string>
+    <string name="filter_active_title">Filter Sukoon aktif</string>
+    <string name="filter_active_body">Aktif · menyaring notifikasi yang mengganggu</string>
+    <string name="kahf_mode_title">Mode Kahf</string>
+    <string name="kahf_permission_error">Izinkan akses Jangan ganggu untuk Sukoon.</string>
+    <string name="native_error_generic">Tindakan belum berhasil. Coba lagi.</string>
+    <string name="native_error_usage_permission">Akses penggunaan belum diizinkan.</string>
+    <string name="native_error_dnd_permission">Akses Jangan ganggu belum diizinkan.</string>
+    <string name="native_error_package_required">Pilih aplikasi terlebih dahulu.</string>
+    <string name="native_error_app_unavailable">Aplikasi ini tidak tersedia.</string>
+    <string name="native_error_settings">Pengaturan Android tidak dapat dibuka.</string>
+    <string name="native_error_alarms">Alarm salat belum dapat diperbarui.</string>
+    <plurals name="focus_minutes_left">
+        <item quantity="other">Tersisa %d menit</item>
+    </plurals>
+    <plurals name="focus_apps_blocked">
+        <item quantity="other">%d aplikasi diblokir · Tetap fokus</item>
+    </plurals>
+    <plurals name="filter_notifications_count">
+        <item quantity="other">Aktif · %d notifikasi disaring</item>
+    </plurals>
+</resources>

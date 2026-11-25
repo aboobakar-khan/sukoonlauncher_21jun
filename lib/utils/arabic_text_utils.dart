@@ -5,6 +5,24 @@ import 'package:flutter/material.dart';
 class ArabicTextUtils {
   ArabicTextUtils._();
 
+  static const _indonesianAliases = {
+    'sholat': 'salat',
+    'shalat': 'salat',
+    'dzikir': 'zikir',
+    'dhikr': 'zikir',
+    'dzuhur': 'zuhur',
+    'dhuhr': 'zuhur',
+    'maghrib': 'magrib',
+    'ashar': 'asar',
+    'asr': 'asar',
+    'isha': 'isya',
+    'qadha': 'qada',
+    'sunnah': 'sunah',
+  };
+  static final _indonesianSpellings = RegExp(
+    r'\b(?:sholat|shalat|dzikir|dhikr|dzuhur|dhuhr|maghrib|ashar|asr|isha|qadha|sunnah)\b',
+  );
+
   // Arabic tashkeel / harakat, Quranic annotation marks, and tatweel
   static final RegExp _arabicDiacritics = RegExp(
     r'[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]',
@@ -59,7 +77,10 @@ class ArabicTextUtils {
   /// - Unifies alef forms (أ إ آ ٱ → ا), ى → ي, ة → ه, ؤ → و, ئ → ي
   /// - Normalizes Arabic-Indic & Eastern Arabic-Indic digits to ASCII 0-9
   /// - Lowercases and trims
-  static String normalizeForSearch(String input) {
+  static String normalizeForSearch(
+    String input, {
+    bool foldIndonesianAliases = true,
+  }) {
     if (input.isEmpty) return '';
     final stripped = input.replaceAll(_arabicDiacritics, '');
     final buffer = StringBuffer();
@@ -67,7 +88,14 @@ class ArabicTextUtils {
       final ch = String.fromCharCode(rune);
       buffer.write(_charMap[ch] ?? ch.toLowerCase());
     }
-    return buffer.toString().trim();
+    // Fold common Indonesian spellings only at the search boundary. Stored
+    // app names, religious text and the consistent UI terminology stay intact.
+    var normalized = buffer.toString().trim();
+    if (!foldIndonesianAliases) return normalized;
+    return normalized.replaceAllMapped(
+      _indonesianSpellings,
+      (match) => _indonesianAliases[match.group(0)]!,
+    );
   }
 
   /// True when [input] contains any Arabic script character.
@@ -134,10 +162,10 @@ class ArabicTextUtils {
     if (!isArabic) return theme;
     const font = 'IBMPlexSansArabic';
     TextStyle? fix(TextStyle? s, double height) => s?.copyWith(
-          fontFamily: font,
-          height: s.height ?? height,
-          letterSpacing: 0.0,
-        );
+      fontFamily: font,
+      height: s.height ?? height,
+      letterSpacing: 0.0,
+    );
     final t = theme.textTheme;
     return theme.copyWith(
       textTheme: t.copyWith(

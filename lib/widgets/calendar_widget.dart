@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
+import '../l10n/locale_formats.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -283,7 +284,7 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                     onTap: _goToday,
                     behavior: HitTestBehavior.opaque,
                     child: Text(
-                      '${DateFormat.MMMM(context.l10n.localeName).format(_selectedDate)} · ${context.l10n.calendarHijriDate('${hijriSel.longMonthName} ${NumberFormat.decimalPattern(context.l10n.localeName).format(hijriSel.hYear)}')}',
+                      '${DateFormat.MMMM(context.l10n.localeName).format(_selectedDate)} · ${context.l10n.calendarHijriDate('${(context.l10n.localeName == 'id' ? context.l10n.hijriMonth(hijriSel.hMonth) : hijriSel.longMonthName)} ${NumberFormat.decimalPattern(context.l10n.localeName).format(hijriSel.hYear)}')}',
                       style: TextStyle(
                         color: const Color(0xFF5A5A5A),
                         fontSize: 15,
@@ -480,7 +481,7 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${DateFormat.yMMMM(context.l10n.localeName).format(_selectedDate)} · ${context.l10n.calendarHijriDate('${NumberFormat.decimalPattern(context.l10n.localeName).format(hijri.hDay)} ${hijri.longMonthName} ${NumberFormat.decimalPattern(context.l10n.localeName).format(hijri.hYear)}')}',
+            '${DateFormat.yMMMM(context.l10n.localeName).format(_selectedDate)} · ${context.l10n.calendarHijriDate('${NumberFormat.decimalPattern(context.l10n.localeName).format(hijri.hDay)} ${(context.l10n.localeName == 'id' ? context.l10n.hijriMonth(hijri.hMonth) : hijri.longMonthName)} ${NumberFormat.decimalPattern(context.l10n.localeName).format(hijri.hYear)}')}',
             style: TextStyle(
               color: const Color(0xFF5A5A5A),
               fontSize: 13,

@@ -98,7 +98,7 @@ void main() {
       expect(prefs.getString('app_locale_mode'), 'ar');
       expect(prefs.getString('app_resolved_locale'), 'ar');
       expect(nativeWrites, ['ar']);
-    expect(HijriCalendar.language, 'ar');
+      expect(HijriCalendar.language, 'ar');
     },
   );
 
@@ -143,7 +143,7 @@ void main() {
       await Future.wait([arabic, english]);
       expect(nativeWrites, ['ar', 'en']);
       expect(nativeMode, 'en');
-    expect(HijriCalendar.language, 'en');
+      expect(HijriCalendar.language, 'en');
       expect(Hive.box('settings').get('app_locale_mode'), 'en');
       expect(notifier.state.effectiveLocale, const Locale('en'));
     },
@@ -172,4 +172,89 @@ void main() {
     final strings = await loadSavedLocalizations();
     expect(strings.localeName, 'en');
   });
+
+  for (final selection in [
+    (saved: 'en', native: 'in-ID', system: 'ar-SA', expected: 'id'),
+    (saved: 'id', native: 'en', system: 'ar-SA', expected: 'en'),
+    (saved: 'id', native: 'system', system: 'ar-SA', expected: 'ar'),
+  ]) {
+    test('background reload observes Android selection ${selection.native} '
+        'instead of saved ${selection.saved}', () async {
+      SharedPreferences.setMockInitialValues({
+        'app_locale_mode': selection.saved,
+        'app_resolved_locale': selection.saved,
+      });
+      nativeMode = selection.native;
+      systemTag = selection.system;
+
+      expect((await loadSavedLocalizations()).localeName, selection.expected);
+    });
+  }
+
+  test(
+    'background reload retains saved language without native channel',
+    () async {
+      SharedPreferences.setMockInitialValues({'app_locale_mode': 'id'});
+      messenger.setMockMethodCallHandler(channel, null);
+      binding.platformDispatcher.localeTestValue = const Locale('en');
+
+      expect((await loadSavedLocalizations()).localeName, 'id');
+    },
+  );
+
+  test(
+    'Indonesian choice survives a new notifier and background reload',
+    () async {
+      final notifier = LocaleNotifier();
+      await settle();
+      await notifier.setLocaleMode(AppLocaleMode.indonesian);
+      expect(notifier.state.effectiveLocale, const Locale('id'));
+      expect(notifier.state.textDirection, TextDirection.ltr);
+      expect(Hive.box('settings').get('app_locale_mode'), 'id');
+      expect((await loadSavedLocalizations()).localeName, 'id');
+      expect(HijriCalendar.language, 'en');
+      notifier.dispose();
+      final restored = LocaleNotifier();
+      addTearDown(restored.dispose);
+      expect(restored.state.mode, AppLocaleMode.indonesian);
+      await settle();
+      expect(restored.state.effectiveLocale, const Locale('id'));
+    },
+  );
+
+  test('legacy native Indonesian selection is persisted canonically', () async {
+    nativeMode = 'in-ID';
+    systemTag = 'ar-SA';
+    await synchronizeStartupLocale();
+    expect(Hive.box('settings').get('app_locale_mode'), 'id');
+    final notifier = LocaleNotifier();
+    addTearDown(notifier.dispose);
+    await settle();
+    expect(notifier.state.mode, AppLocaleMode.indonesian);
+    expect(notifier.state.effectiveLocale, const Locale('id'));
+    await notifier.setLocaleMode(AppLocaleMode.system);
+    expect(notifier.state.effectiveLocale, const Locale('ar'));
+    systemTag = 'in-ID';
+    notifier.didChangeLocales([const Locale('id', 'ID')]);
+    await settle();
+    expect(notifier.state.effectiveLocale, const Locale('id'));
+    expect((await loadSavedLocalizations()).localeName, 'id');
+  });
+
+  test(
+    'Arabic to Indonesian to English persists only the final mode',
+    () async {
+      final notifier = LocaleNotifier();
+      addTearDown(notifier.dispose);
+      await settle();
+      await notifier.setLocaleMode(AppLocaleMode.arabic);
+      final id = notifier.setLocaleMode(AppLocaleMode.indonesian);
+      expect(notifier.state.textDirection, TextDirection.ltr);
+      final en = notifier.setLocaleMode(AppLocaleMode.english);
+      await Future.wait([id, en]);
+      expect(nativeWrites, ['ar', 'id', 'en']);
+      expect(notifier.state.effectiveLocale, const Locale('en'));
+      expect(Hive.box('settings').get('app_locale_mode'), 'en');
+    },
+  );
 }

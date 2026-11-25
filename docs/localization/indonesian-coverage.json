@@ -1,0 +1,326 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-11-25",
+  "measurement_command": "python3 tool/report_indonesian_coverage.py",
+  "scope": "Resource coverage is not a claim of complete screen, religious-content, or device QA.",
+  "arb": {
+    "source_locale": "en",
+    "catalogues": {
+      "en": {
+        "messages": 2073,
+        "metadata_entries": 175,
+        "sha256": "c5243470f79f70a02945ccb9745625bcbfae8fb4fdb93cab1f8754949ad3db38"
+      },
+      "ar": {
+        "messages": 2073,
+        "metadata_entries": 5,
+        "sha256": "e213dfe7039987df1c4e764240cbb35abffd629f441cad8b46a54b64a76494b9"
+      },
+      "id": {
+        "messages": 2073,
+        "metadata_entries": 175,
+        "sha256": "8476a82ecc9192a9483d9f80982d27fdb3659e38e4a2bed4b1f6e824321ac0a8"
+      }
+    },
+    "missing_indonesian_keys": [],
+    "extra_indonesian_keys": [],
+    "nonempty_indonesian_messages": 2073,
+    "resource_key_coverage_percent": 100.0,
+    "identical_to_english": 73,
+    "reviewed_identical_messages": 73,
+    "unexpected_identical_keys": [],
+    "labeled_english_religious_fallbacks": [
+      "bismillahMeaning",
+      "libraryContentLabel62",
+      "prayerNafilAwwabinDesc",
+      "prayerNafilIshraqDesc",
+      "sessionTimerExtendedWarning",
+      "sessionTimerQuranQuote"
+    ],
+    "source_different_messages_excluding_religious_fallbacks": 1994
+  },
+  "android": {
+    "catalogues": {
+      "en": {
+        "path": "android/app/src/main/res/values/strings.xml",
+        "strings": 67,
+        "plural_resources": 3,
+        "resource_entries": 70,
+        "sha256": "8071d95c2bb6749cc8e3f7a37c5bfbebd2894d66efea90025130ba6c959f9240"
+      },
+      "ar": {
+        "path": "android/app/src/main/res/values-ar/strings.xml",
+        "strings": 67,
+        "plural_resources": 3,
+        "resource_entries": 70,
+        "sha256": "7e4e844fb4d673f6d14efaa32c677d911cb25e5385483d1b01c9cae1351d1545"
+      },
+      "id": {
+        "path": "android/app/src/main/res/values-in/strings.xml",
+        "strings": 67,
+        "plural_resources": 3,
+        "resource_entries": 70,
+        "sha256": "e3352a8a9eceef70e75e5f56f5e090d730f12a219e362c25af1dfea4f3094481"
+      }
+    },
+    "missing_indonesian_keys": [],
+    "extra_indonesian_keys": [],
+    "resource_key_coverage_percent": 100.0
+  },
+  "preservation": {
+    "baseline_ref": "codex/publish-sukoon24nov",
+    "baseline_commit": "7038cb20a937d4e17ba512a062da92ceb03a82a2",
+    "original_arb_entries": {
+      "en": {
+        "entries_including_metadata": 2224,
+        "message_keys": 2050,
+        "changed_or_removed_entries": [],
+        "added_messages": 23
+      },
+      "ar": {
+        "entries_including_metadata": 2054,
+        "message_keys": 2050,
+        "changed_or_removed_entries": [],
+        "added_messages": 23
+      }
+    },
+    "baseline_tracked_assets": {
+      "files": 46,
+      "changed_or_removed": [],
+      "scope": "Original tracked assets only; new files are not counted as modifications."
+    },
+    "status": "passed"
+  },
+  "screenshots": {
+    "kind": "Flutter widget captures with mocked platform channels",
+    "files_written": 2,
+    "files": [
+      {
+        "path": "docs/localization/screenshots/id_widget_settings_390_dark_100.png",
+        "width": 390,
+        "height": 844,
+        "sha256": "f67cf0e586a08e4d1974bf821c0c7a2a82efaac38f0220c7a55cbe0579f70812"
+      },
+      {
+        "path": "docs/localization/screenshots/id_widget_settings_390_dark_100_scrolled.png",
+        "width": 390,
+        "height": 844,
+        "sha256": "cf5f7df34f48404b74570f99eac272c080e635f7adbf923125054136abe39873"
+      }
+    ],
+    "review_status": "partial: both produced settings PNGs individually reviewed; visible Indonesian labels fit without observed clipping, full matrix uncompleted.",
+    "reviewed_files": [
+      {
+        "path": "docs/localization/screenshots/id_widget_settings_390_dark_100.png",
+        "result": "Visible Indonesian settings labels fit without observed clipping.",
+        "limitations": "390px/scale1.0 widget fixture only; test-font emoji glyph limitation; no production-font/device or complete-matrix pass."
+      },
+      {
+        "path": "docs/localization/screenshots/id_widget_settings_390_dark_100_scrolled.png",
+        "result": "Visible Indonesian settings labels fit without observed clipping.",
+        "limitations": "390px/scale1.0 widget fixture only; test-font emoji glyph limitation; no production-font/device or complete-matrix pass."
+      }
+    ]
+  },
+  "play_store_draft": {
+    "published": false,
+    "character_counts": {
+      "Judul aplikasi": {
+        "characters": 28,
+        "limit": 30,
+        "within_limit": true
+      },
+      "Deskripsi singkat": {
+        "characters": 74,
+        "limit": 80,
+        "within_limit": true
+      },
+      "Deskripsi lengkap": {
+        "characters": 2362,
+        "limit": 4000,
+        "within_limit": true
+      }
+    }
+  },
+  "verification": {
+    "translation_contracts": {
+      "status": "passed",
+      "command": "python3 tool/check_translations.py",
+      "recorded_on": "2026-11-25"
+    },
+    "translation_checker_tests": {
+      "status": "passed",
+      "tests": 10,
+      "command": "python3 -m unittest discover -s tool -p test_check_translations.py -v",
+      "recorded_on": "2026-11-25"
+    },
+    "native_android_resource_tests": {
+      "status": "passed",
+      "tests": 6,
+      "command": "python3 -m unittest discover -s android/localization -p 'test_*.py' -v",
+      "recorded_on": "2026-11-25"
+    },
+    "literal_audit": {
+      "status": "passed",
+      "command": "/private/tmp/sukoon-indonesian/flutter-sdk/bin/cache/dart-sdk/bin/dart tool/audit_l10n.dart",
+      "unreviewed_ui_literals": 0,
+      "reviewed_ui_literals": 15,
+      "stale_exemptions": 0,
+      "log": "/private/tmp/sukoon-indonesian/literal-audit-final.log",
+      "recorded_on": "2026-11-25"
+    },
+    "flutter_unit_widget_suite": {
+      "status": "interrupted_not_passing",
+      "initial_run_passed_tests": 60,
+      "initial_run_failed_tests": 2,
+      "test_fixture_fixes_applied": true,
+      "passing_rerun_completed": false,
+      "reason": "Further elevated checks did not execute after the automatic approval service returned session_turn_limit_exceeded (20-turn service limit).",
+      "log": "/private/tmp/sukoon-indonesian/flutter-tests-approved.log",
+      "recorded_on": "2026-11-25"
+    },
+    "indonesian_screenshot_harness": {
+      "status": "partial_interrupted",
+      "planned_cases": 26,
+      "planned_pngs": 40,
+      "actual_pngs_written": 2,
+      "full_run_completed": false,
+      "reason": "Retry wrote settings initial/scrolled PNGs, then hung during cleanup and was interrupted; further elevated execution blocked by approval-service turn limit.",
+      "log": "/private/tmp/sukoon-indonesian/widget-captures-verified.log",
+      "recorded_on": "2026-11-25",
+      "final_stabilization_executed": false,
+      "final_stabilization_notes": "Named Google Fonts variants/Montserrat, launcher app mock, offline boxes, connectivity event channel, container disposal before Hive close and ten-second close timeout; statically analyzed, not rerun."
+    },
+    "dart_analysis": {
+      "status": "completed_with_existing_warnings_and_infos",
+      "errors": 0,
+      "warnings": 23,
+      "infos": 37,
+      "todo_only_infos": 4,
+      "non_todo_infos": 33,
+      "scope": "Whole repository root, including final source/test changes.",
+      "method": "Supported SDK stdio analysis server with --cache pointing to a writable temporary directory; standard CLI home-state creation was denied.",
+      "new_or_edited_harness_time_format_wisdom_and_launcher_shell_diagnostics": 0,
+      "log": "/private/tmp/sukoon-indonesian/dart-analysis-final.json",
+      "recorded_on": "2026-11-25"
+    },
+    "android_release_apk": {
+      "status": "unsigned_qa_packaging_passed_signed_release_blocked",
+      "standard_flutter_release_status": "failed_at_packageRelease_missing_signing_storeFile",
+      "compilation_resource_processing_and_shrinking": "passed",
+      "qa_unsigned_packaging_status": "passed",
+      "qa_method": "Temporary external Gradle init script disabled signing for this invocation; repository signing configuration unchanged.",
+      "duration_seconds": 47,
+      "gradle_tasks": 674,
+      "artifact": "build/app/outputs/apk/release/app-release-unsigned.apk",
+      "bytes": 49795272,
+      "sha256": "2bdefbb38883bb465aa323448378e7a94c0d59f0a4387310cde200845973ed35",
+      "application_id": "com.sukoon.launcher",
+      "version_name": "1.2.6",
+      "version_code": 40,
+      "min_sdk": 24,
+      "target_sdk": 36,
+      "aapt_locales_verified": [
+        "id",
+        "in",
+        "ar"
+      ],
+      "signature_verification": "Fails as expected: deliberately unsigned.",
+      "production_or_store_ready": false,
+      "logs": [
+        "/private/tmp/sukoon-indonesian/release-build-regenerated.log",
+        "/private/tmp/sukoon-indonesian/release-build-unsigned-qa-resumed.log"
+      ],
+      "recorded_on": "2026-11-25",
+      "final_source_tree_build_verified": false,
+      "source_snapshot_note": "APK predates the later launcher Wisdom source-language-notice fix; final source tree requires a new build."
+    },
+    "android_device_validation": {
+      "status": "not_run",
+      "reason": "No Android emulator or physical device available in this continuation."
+    },
+    "native_indonesian_human_review": {
+      "status": "not_completed"
+    },
+    "qualified_religious_human_review": {
+      "status": "not_completed"
+    },
+    "time_format_provider_tests": {
+      "status": "not_run",
+      "tests_prepared": 7,
+      "reason": "Runtime approval-service turn limit; direct Dart static analysis passed.",
+      "direct_dart_analysis": "passed",
+      "scope": "Runner actual system convention, both saved format values, invalid preference fallback and persistence across closed/reopened temporary Hive storage.",
+      "both_synthetic_operating_system_settings_tested": false
+    },
+    "runtime_approval_service": {
+      "status": "blocked_by_service_limit",
+      "code": "session_turn_limit_exceeded",
+      "service_turn_limit": 20,
+      "unsafe_action_rejection": false,
+      "user_authorization_revoked": false,
+      "sandbox_controls_bypassed": false
+    },
+    "wisdom_content_notice_tests": {
+      "status": "not_run",
+      "tests_prepared": 3,
+      "locales": [
+        "id",
+        "en",
+        "ar"
+      ],
+      "direct_dart_analysis": "passed",
+      "reason": "Added after unsigned QA build; runtime approval service turn limit prevented execution."
+    },
+    "git_diff_check": {
+      "status": "passed",
+      "command": "git diff --check",
+      "recorded_on": "2026-11-25"
+    },
+    "localization_generation": {
+      "status": "equivalent_isolated_generation_and_formatting_verified",
+      "normal_root_command_status": "Wrote generated files but exited with child Dart formatter telemetry timestamp permission error; not a clean command pass.",
+      "method": "Same ARBs and l10n configuration copied to temporary directory with format:false, then direct Dart --suppress-analytics formatting.",
+      "byte_identical_to_final_repository_files": {
+        "app_localizations.dart": true,
+        "app_localizations_en.dart": true,
+        "app_localizations_ar.dart": true,
+        "app_localizations_id.dart": true,
+        "untranslated.json": true
+      },
+      "all_five_files_match": true,
+      "logs": [
+        "/private/tmp/sukoon-indonesian/gen-l10n-final.log",
+        "/private/tmp/sukoon-indonesian/gen-l10n-isolated.log",
+        "/private/tmp/sukoon-indonesian/gen-format-isolated.log",
+        "/private/tmp/sukoon-indonesian/generation-comparison.json"
+      ],
+      "recorded_on": "2026-11-25"
+    },
+    "source_preservation_audit": {
+      "status": "passed",
+      "original_native_english_resources_preserved": 64,
+      "original_native_arabic_resources_preserved": 64,
+      "original_native_resources_changed_or_removed": 0,
+      "baseline_paths": 525,
+      "missing_baseline_paths": 0,
+      "pubspec_yaml_pubspec_lock_and_gitignore_equal_to_baseline": true,
+      "recorded_on": "2026-11-25"
+    }
+  },
+  "limitations": [
+    "Resource-key completeness does not establish translation quality, all-screen coverage or translated religious corpora.",
+    "Native Indonesian and qualified religious human sign-off have not been obtained.",
+    "Six English religious-source ARB fallbacks remain visibly labeled; other reader content may retain its actual source language.",
+    "No verified Indonesian sacred-corpus redistribution rights were established; no such corpus was bundled.",
+    "Android device/emulator QA for per-app language, process/reboot persistence, upgrades, native notifications, alarm delivery, blocking overlays and launcher/system interactions remains unperformed.",
+    "WIB/WITA/WIT date-boundary tests do not compare real prayer schedules with recognized Indonesian references.",
+    "Widget PNGs use mocked platform channels and test-only font substitutions; they are not Android system/device screenshots.",
+    "TalkBack, production-font metrics, all-screen/state visual review and performance/battery benchmarks remain outstanding.",
+    "No commit, push, store submission or publication is authorized by this continuation.",
+    "Signed release packaging is blocked by the missing local release storeFile/keystore. The verified QA release APK is unsigned and not installable or store-upload ready.",
+    "Full Flutter suite and screenshot matrix have not passed: initial tests stopped at 60 passed/two failed; test fixture fixes await runtime rerun.",
+    "Further elevated runtime checks did not execute because the automatic approval service reached session_turn_limit_exceeded (20-turn service limit); sandbox controls were not bypassed.",
+    "The unsigned QA APK predates a later launcher Wisdom source-language-notice fix and does not validate the final source tree."
+  ]
+}

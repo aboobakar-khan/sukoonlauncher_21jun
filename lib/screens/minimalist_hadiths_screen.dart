@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../l10n/dashboard_labels.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -614,17 +615,20 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
               const SizedBox(height: 16),
 
               // Translation
-              Text(
-                Localizations.localeOf(context).languageCode == 'ar'
-                    ? ''
-                    : hadith['translation']!,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.6),
-                  fontSize: 14,
-                  height: 1.6,
-                  fontStyle: FontStyle.italic,
+              ReligiousContentNotice.english(
+                color: Colors.white70,
+                child: Text(
+                  Localizations.localeOf(context).languageCode == 'ar'
+                      ? ''
+                      : hadith['translation']!,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.6),
+                    fontSize: 14,
+                    height: 1.6,
+                    fontStyle: FontStyle.italic,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
               ),
 
               const SizedBox(height: 12),

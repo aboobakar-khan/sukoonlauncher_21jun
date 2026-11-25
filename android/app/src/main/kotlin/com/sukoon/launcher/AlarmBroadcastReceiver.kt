@@ -347,11 +347,8 @@ class AlarmBroadcastReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        // Delete old channels from previous installs
-        try { nm.deleteNotificationChannel("prayer_alarm_wake") } catch (_: Exception) {}
-        try { nm.deleteNotificationChannel("prayer_adhan_native") } catch (_: Exception) {}
-        try { nm.deleteNotificationChannel("prayer_alarm_wake_v2") } catch (_: Exception) {}  // old fullscreen channel
-
+        // Keep legacy channels and their user settings. A locale refresh must
+        // only update names/descriptions, never delete notification preferences.
         // Adhan notification channel v2 (NO vibration — MediaPlayer handles audio)
         if (nm.getNotificationChannel(CHANNEL_ADHAN) == null) {
             val ch = NotificationChannel(CHANNEL_ADHAN, NativeAppLocale.text(context, R.string.prayer_channel_name), NotificationManager.IMPORTANCE_HIGH).apply {

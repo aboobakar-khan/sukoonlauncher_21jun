@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../../../utils/arabic_text_utils.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
@@ -661,14 +662,17 @@ class _DuaEntryCardState extends State<_DuaEntryCard> {
           // ── TRANSLATION (always visible, plain) ──────────────
           Padding(
             padding: const EdgeInsets.only(top: 16),
-            child: Text(
-              e.translation,
-              style: libraryUiStyle(
-                context,
-                GoogleFonts.inter(
-                  fontSize: 14,
-                  color: t.textPrimary.withValues(alpha: 0.82),
-                  height: 1.7,
+            child: ReligiousContentNotice.english(
+              color: t.textSecondary,
+              child: Text(
+                e.translation,
+                style: libraryUiStyle(
+                  context,
+                  GoogleFonts.inter(
+                    fontSize: 14,
+                    color: t.textPrimary.withValues(alpha: 0.82),
+                    height: 1.7,
+                  ),
                 ),
               ),
             ),
@@ -701,14 +705,17 @@ class _DuaEntryCardState extends State<_DuaEntryCard> {
             ),
             _expandable(
               _rewardExpanded,
-              Text(
-                e.reward!,
-                style: libraryUiStyle(
-                  context,
-                  GoogleFonts.inter(
-                    fontSize: 13,
-                    color: t.textPrimary.withValues(alpha: 0.68),
-                    height: 1.65,
+              ReligiousContentNotice.english(
+                color: t.textSecondary,
+                child: Text(
+                  e.reward!,
+                  style: libraryUiStyle(
+                    context,
+                    GoogleFonts.inter(
+                      fontSize: 13,
+                      color: t.textPrimary.withValues(alpha: 0.68),
+                      height: 1.65,
+                    ),
                   ),
                 ),
               ),

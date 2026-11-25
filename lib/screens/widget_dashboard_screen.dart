@@ -45,7 +45,7 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context); // Required for AutomaticKeepAliveClientMixin
-
+    
     final arabicFont = ref.watch(arabicFontProvider);
     final currentTheme = ref.watch(themeColorProvider);
     final accent = currentTheme.color;
@@ -63,88 +63,88 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
     return EdgeToEdge(
       bottom: false,
       child: Container(
-        color: Colors.transparent,
-        child: Column(
-          children: [
-            Expanded(
-              // RepaintBoundary isolates the scrollable content into its own
-              // compositing layer. Any repaint triggered by scroll position
-              // changes (child widgets listening to providers) stays within
-              // this boundary and does not propagate up to the PageView's
-              // Stack — preventing the layout thrash that causes card bouncing.
-              child: RepaintBoundary(
-                child: SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 12),
+      color: Colors.transparent,
+      child: Column(
+        children: [
+          Expanded(
+            // RepaintBoundary isolates the scrollable content into its own
+            // compositing layer. Any repaint triggered by scroll position
+            // changes (child widgets listening to providers) stays within
+            // this boundary and does not propagate up to the PageView's
+            // Stack — preventing the layout thrash that causes card bouncing.
+            child: RepaintBoundary(
+              child: SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                children: [
+                  const SizedBox(height: 12),
 
-                      // ─── Prayer Alarm (Salah Wake) — TOP since it shows Ramadan times ──
+                  // ─── Prayer Alarm (Salah Wake) — TOP since it shows Ramadan times ──
                       if (visNotifier.isVisible(
                         DashboardWidget.prayerAlarm,
                       )) ...[
-                        const PrayerAlarmDashboardCard(),
-                        _sectionGap(accent),
-                      ],
+                    const PrayerAlarmDashboardCard(),
+                    _sectionGap(accent),
+                  ],
 
-                      // ─── Verse of the Moment ───────────────────────
+                  // ─── Verse of the Moment ───────────────────────
                       if (visNotifier.isVisible(
                         DashboardWidget.verseOfMoment,
                       )) ...[
-                        _buildVerseCard(ref, arabicFont, accent),
-                        _sectionGap(accent),
-                      ],
+                    _buildVerseCard(ref, arabicFont, accent),
+                    _sectionGap(accent),
+                  ],
 
-                      // ─── Dhikr Summary — tap to open counter ──
+                  // ─── Dhikr Summary — tap to open counter ──
                       if (visNotifier.isVisible(
                         DashboardWidget.dhikrSummary,
                       )) ...[
-                        const DhikrSummaryWidget(),
-                        _sectionGap(accent),
-                      ],
+                    const DhikrSummaryWidget(),
+                    _sectionGap(accent),
+                  ],
 
-                      // ─── Prayer Tracker ─────────────────────────────
+                  // ─── Prayer Tracker ─────────────────────────────
                       if (visNotifier.isVisible(
                         DashboardWidget.prayerTracker,
                       )) ...[
-                        const PrayerTrackerWidget(),
-                        _sectionGap(accent),
-                      ],
+                    const PrayerTrackerWidget(),
+                    _sectionGap(accent),
+                  ],
 
-                      // ─── Deen Mode — Quick Entry (below Salah tracker) ──
-                      if (visNotifier.isVisible(DashboardWidget.deenMode)) ...[
-                        _buildDeenModeCard(context, ref, accent),
-                        _sectionGap(accent),
-                      ],
+                  // ─── Deen Mode — Quick Entry (below Salah tracker) ──
+                  if (visNotifier.isVisible(DashboardWidget.deenMode)) ...[
+                    _buildDeenModeCard(context, ref, accent),
+                    _sectionGap(accent),
+                  ],
 
-                      // ─── Charity Log ───────────────────────────────
+                  // ─── Charity Log ───────────────────────────────
                       if (visNotifier.isVisible(
                         DashboardWidget.charityLog,
                       )) ...[
-                        const CharityLogWidget(),
-                        _sectionGap(accent),
-                      ],
+                    const CharityLogWidget(),
+                    _sectionGap(accent),
+                  ],
 
-                      // ─── Calendar ──────────────────────────────────
-                      if (visNotifier.isVisible(DashboardWidget.calendar)) ...[
-                        CalendarWidget(onExpand: () {}),
-                      ],
+                  // ─── Calendar ──────────────────────────────────
+                  if (visNotifier.isVisible(DashboardWidget.calendar)) ...[
+                    CalendarWidget(onExpand: () {}),
+                  ],
 
-                      const SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
-                      // ─── Compact footer: Widgets · Donate · Rate · Settings ──
-                      _buildFooter(context, accent),
+                  // ─── Compact footer: Widgets · Donate · Rate · Settings ──
+                  _buildFooter(context, accent),
 
-                      SizedBox(height: 28 + bottomInset),
-                    ],
-                  ),
-                ), // closes RepaintBoundary child (SingleChildScrollView)
-              ), // closes RepaintBoundary
-            ), // closes Expanded child
-          ],
-        ),
-      ), // closes Container child of EdgeToEdge
+                  SizedBox(height: 28 + bottomInset),
+                ],
+              ),
+            ),     // closes RepaintBoundary child (SingleChildScrollView)
+          ),       // closes RepaintBoundary
+          ),       // closes Expanded child
+        ],
+      ),
+      ),         // closes Container child of EdgeToEdge
     );
   }
 
@@ -257,8 +257,8 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                accent.withValues(alpha: 0.12),
-                accent.withValues(alpha: 0.03),
+              accent.withValues(alpha: 0.12),
+              accent.withValues(alpha: 0.03),
               ],
             ),
             borderRadius: BorderRadius.circular(1),
@@ -503,8 +503,12 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
                       ),
                     ],
                     const SizedBox(height: 12),
-                    // Footer: surah ref + saved + read + tafseer
-                    Row(
+                    // Footer wraps on narrow screens to keep all actions visible.
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         Text(
                           '${Localizations.localeOf(context).languageCode == 'ar' ? verse['surahName'] : verse['surahTransliteration']} ${MaterialLocalizations.of(context).formatDecimal(verse['verseNumber'] as int)}',
@@ -514,7 +518,6 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        const Spacer(),
                         GestureDetector(
                           onTap: () {
                             Navigator.push(
@@ -554,14 +557,12 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
                         // ── Read in Quran ──
                         _DashReadInQuranButton(
                           surahId: verse['surahId'] as int,
                           verseNumber: verse['verseNumber'] as int,
                           accentColor: accent,
                         ),
-                        const SizedBox(width: 8),
                         GestureDetector(
                           onTap: () {
                             TafseerBottomSheet.show(
@@ -746,76 +747,76 @@ class _EditWidgetsSheet extends ConsumerWidget {
           Flexible(
             child: Builder(
               builder: (context) {
-                // Filter out qadhaTracker — moved to Prayer Analytics page
-                final widgets = DashboardWidget.values
-                    .where((w) => w != DashboardWidget.qadhaTracker)
-                    .toList();
-                return ListView.separated(
-                  shrinkWrap: true,
+              // Filter out qadhaTracker — moved to Prayer Analytics page
+              final widgets = DashboardWidget.values
+                  .where((w) => w != DashboardWidget.qadhaTracker)
+                  .toList();
+              return ListView.separated(
+                shrinkWrap: true,
                   padding: EdgeInsetsDirectional.fromSTEB(
                     20,
                     0,
                     20,
                     bottomPadding + 20,
                   ),
-                  itemCount: widgets.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 4),
-                  itemBuilder: (context, index) {
-                    final widget = widgets[index];
-                    final isVisible = notifier.isVisible(widget);
+                itemCount: widgets.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 4),
+                itemBuilder: (context, index) {
+                  final widget = widgets[index];
+                final isVisible = notifier.isVisible(widget);
 
-                    return GestureDetector(
-                      onTap: () {
-                        notifier.toggle(widget);
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeOutCubic,
-                        padding: const EdgeInsets.symmetric(
+                return GestureDetector(
+                  onTap: () {
+                    notifier.toggle(widget);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 14,
                         ),
-                        decoration: BoxDecoration(
-                          color: isVisible
-                              ? accent.withValues(alpha: 0.06)
-                              : Colors.white.withValues(alpha: 0.02),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
+                    decoration: BoxDecoration(
+                      color: isVisible
+                          ? accent.withValues(alpha: 0.06)
+                          : Colors.white.withValues(alpha: 0.02),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: isVisible
+                            ? accent.withValues(alpha: 0.18)
+                            : Colors.white.withValues(alpha: 0.05),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        // Widget icon
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
                             color: isVisible
-                                ? accent.withValues(alpha: 0.18)
-                                : Colors.white.withValues(alpha: 0.05),
+                                ? accent.withValues(alpha: 0.12)
+                                : Colors.white.withValues(alpha: 0.04),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            _iconFor(widget),
+                            size: 18,
+                            color: isVisible
+                                ? accent.withValues(alpha: 0.8)
+                                : Colors.white.withValues(alpha: 0.25),
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            // Widget icon
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 250),
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: isVisible
-                                    ? accent.withValues(alpha: 0.12)
-                                    : Colors.white.withValues(alpha: 0.04),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Icon(
-                                _iconFor(widget),
-                                size: 18,
-                                color: isVisible
-                                    ? accent.withValues(alpha: 0.8)
-                                    : Colors.white.withValues(alpha: 0.25),
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            // Widget name
-                            Expanded(
-                              child: Text(
+                        const SizedBox(width: 14),
+                        // Widget name
+                        Expanded(
+                          child: Text(
                                 context.l10n.dashboardLabel(widget.label),
-                                style: TextStyle(
-                                  color: isVisible
-                                      ? Colors.white.withValues(alpha: 0.85)
-                                      : Colors.white.withValues(alpha: 0.35),
-                                  fontSize: 14,
+                            style: TextStyle(
+                              color: isVisible
+                                  ? Colors.white.withValues(alpha: 0.85)
+                                  : Colors.white.withValues(alpha: 0.35),
+                              fontSize: 14,
                                   fontWeight: isVisible
                                       ? FontWeight.w600
                                       : FontWeight.w400,
@@ -826,39 +827,39 @@ class _EditWidgetsSheet extends ConsumerWidget {
                                           'ar'
                                       ? 0
                                       : -0.2,
-                                ),
-                              ),
                             ),
-                            // Toggle switch
-                            SizedBox(
-                              height: 28,
-                              child: FittedBox(
-                                child: Switch.adaptive(
-                                  value: isVisible,
-                                  onChanged: (_) {
-                                    notifier.toggle(widget);
-                                  },
+                          ),
+                        ),
+                        // Toggle switch
+                        SizedBox(
+                          height: 28,
+                          child: FittedBox(
+                            child: Switch.adaptive(
+                              value: isVisible,
+                              onChanged: (_) {
+                                notifier.toggle(widget);
+                              },
                                   activeTrackColor: accent.withValues(
                                     alpha: 0.3,
                                   ),
-                                  thumbColor: WidgetStateProperty.resolveWith(
+                              thumbColor: WidgetStateProperty.resolveWith(
                                     (states) =>
                                         states.contains(WidgetState.selected)
-                                        ? accent
-                                        : Colors.white.withValues(alpha: 0.3),
-                                  ),
+                                    ? accent
+                                    : Colors.white.withValues(alpha: 0.3),
+                              ),
                                   inactiveTrackColor: Colors.white.withValues(
                                     alpha: 0.08,
                                   ),
-                                ),
-                              ),
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      ],
+                    ),
+                  ),
                 );
+              },
+              );
               },
             ),
           ),

@@ -13,6 +13,8 @@ String _clockLocaleTag(BuildContext context) =>
 String _fmtClockDate(BuildContext context, String pattern, DateTime time) {
   final tag = _clockLocaleTag(context);
   try {
+    if (pattern == 'HH:mm') return DateFormat.Hm(tag).format(time);
+    if (pattern == 'MMMM d') return DateFormat.MMMMd(tag).format(time);
     return DateFormat(pattern, tag).format(time);
   } catch (_) {
     return DateFormat(pattern).format(time);
@@ -389,8 +391,9 @@ class ModernClockWidget extends StatelessWidget {
     final timeStr = timeFormat == TimeFormat.hour12
         ? _fmtClockDate(context, 'h:mm', time)
         : _fmtClockDate(context, 'HH:mm', time);
-    final period =
-        timeFormat == TimeFormat.hour12 ? _fmtClockDate(context, 'a', time) : '';
+    final period = timeFormat == TimeFormat.hour12
+        ? _fmtClockDate(context, 'a', time)
+        : '';
     final seconds = _fmtClockDate(context, 'ss', time);
     final date = _fmtClockDate(context, 'EEEE, MMMM d', time);
     return Column(
@@ -421,7 +424,10 @@ class ModernClockWidget extends StatelessWidget {
                       seconds,
                       style: TextStyle(
                         fontSize: 24,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          1,
+                        ),
                         fontWeight: FontWeight.w200,
                         color: themeColor.color.withValues(
                           alpha: 0.5 * opacityMultiplier,
@@ -433,7 +439,10 @@ class ModernClockWidget extends StatelessWidget {
                         period,
                         style: TextStyle(
                           fontSize: 16,
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1),
+                          letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                            context,
+                            1,
+                          ),
                           fontWeight: FontWeight.w300,
                           color: themeColor.color.withValues(
                             alpha: 0.6 * opacityMultiplier,
@@ -497,8 +506,9 @@ class RetroClockWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final period =
-        timeFormat == TimeFormat.hour12 ? _fmtClockDate(context, 'a', time) : '';
+    final period = timeFormat == TimeFormat.hour12
+        ? _fmtClockDate(context, 'a', time)
+        : '';
     final date = _fmtClockDate(context, 'EEE, MMM d', time).toUpperCase();
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -603,8 +613,9 @@ class ElegantClockWidget extends StatelessWidget {
     final timeStr = timeFormat == TimeFormat.hour12
         ? _fmtClockDate(context, 'h:mm', time)
         : _fmtClockDate(context, 'HH:mm', time);
-    final period =
-        timeFormat == TimeFormat.hour12 ? _fmtClockDate(context, 'a', time) : '';
+    final period = timeFormat == TimeFormat.hour12
+        ? _fmtClockDate(context, 'a', time)
+        : '';
     final dayOfWeek = _fmtClockDate(context, 'EEEE', time);
     final date = _fmtClockDate(context, 'MMMM d, y', time);
     return Column(
@@ -643,7 +654,10 @@ class ElegantClockWidget extends StatelessWidget {
                     period,
                     style: TextStyle(
                       fontSize: 20,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        1,
+                      ),
                       fontWeight: FontWeight.w300,
                       color: themeColor.color.withValues(
                         alpha: 0.6 * opacityMultiplier,
@@ -735,7 +749,9 @@ class BinaryClockWidget extends StatelessWidget {
               fontSize: 16,
               letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 2),
               fontWeight: FontWeight.w300,
-              color: themeColor.color.withValues(alpha: 0.5 * opacityMultiplier),
+              color: themeColor.color.withValues(
+                alpha: 0.5 * opacityMultiplier,
+              ),
             ),
           ),
         ),
@@ -826,7 +842,8 @@ class ProgressClockWidget extends StatelessWidget {
     final day = time.day;
     final suffix = (day >= 11 && day <= 13)
         ? 'th'
-        : ['th', 'st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th'][day % 10];
+        : ['th', 'st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th'][day %
+              10];
     return _fmtClockDate(context, "EEEE, d'$suffix' MMMM", time);
   }
 
@@ -890,7 +907,10 @@ class ProgressClockWidget extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 48,
                     fontWeight: FontWeight.w200,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 2),
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      2,
+                    ),
                     color: color.withValues(alpha: alpha),
                     height: 1,
                   ),
@@ -907,7 +927,10 @@ class ProgressClockWidget extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w300,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.3),
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      0.3,
+                    ),
                     color: color.withValues(alpha: 0.5 * alpha),
                   ),
                 ),
@@ -958,8 +981,7 @@ class _ProgressArcPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ProgressArcPainter oldDelegate) =>
-      oldDelegate.progress != progress ||
-      oldDelegate.color != color;
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }
 
 // ═══════════════════════════════════════════════════════
@@ -986,8 +1008,9 @@ class VerticalClockWidget extends StatelessWidget {
         ? _fmtClockDate(context, 'h', time)
         : _fmtClockDate(context, 'HH', time);
     final minute = _fmtClockDate(context, 'mm', time);
-    final period =
-        timeFormat == TimeFormat.hour12 ? _fmtClockDate(context, 'a', time) : '';
+    final period = timeFormat == TimeFormat.hour12
+        ? _fmtClockDate(context, 'a', time)
+        : '';
     final color = themeColor.color;
     final a = opacityMultiplier;
     return Column(
@@ -1067,14 +1090,28 @@ class WordClockWidget extends StatelessWidget {
   });
 
   static const _ones = [
-    '', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE',
-    'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN',
-    'ELEVEN', 'TWELVE', 'THIRTEEN', 'FOURTEEN', 'FIFTEEN',
-    'SIXTEEN', 'SEVENTEEN', 'EIGHTEEN', 'NINETEEN',
+    '',
+    'ONE',
+    'TWO',
+    'THREE',
+    'FOUR',
+    'FIVE',
+    'SIX',
+    'SEVEN',
+    'EIGHT',
+    'NINE',
+    'TEN',
+    'ELEVEN',
+    'TWELVE',
+    'THIRTEEN',
+    'FOURTEEN',
+    'FIFTEEN',
+    'SIXTEEN',
+    'SEVENTEEN',
+    'EIGHTEEN',
+    'NINETEEN',
   ];
-  static const _tens = [
-    '', '', 'TWENTY', 'THIRTY', 'FORTY', 'FIFTY',
-  ];
+  static const _tens = ['', '', 'TWENTY', 'THIRTY', 'FORTY', 'FIFTY'];
 
   String _numberToWord(int n) {
     if (n == 0) return "O'CLOCK";
@@ -1127,14 +1164,7 @@ class WordClockWidget extends StatelessWidget {
     'تسع عشرة',
   ];
 
-  static const _arabicTens = [
-    '',
-    '',
-    'عشرين',
-    'ثلاثين',
-    'أربعين',
-    'خمسين',
-  ];
+  static const _arabicTens = ['', '', 'عشرين', 'ثلاثين', 'أربعين', 'خمسين'];
 
   String _arabicMinutePhrase(int m) {
     if (m == 0) return 'تماماً';
@@ -1148,7 +1178,9 @@ class WordClockWidget extends StatelessWidget {
     final ones = m % 10;
     final tens = _arabicTens[m ~/ 10];
     if (ones == 0) return 'و$tens دقيقة';
-    final onesWord = ones == 1 ? 'إحدى' : (ones == 2 ? 'اثنتين' : _arabicOnes[ones]);
+    final onesWord = ones == 1
+        ? 'إحدى'
+        : (ones == 2 ? 'اثنتين' : _arabicOnes[ones]);
     return 'و$onesWord و$tens دقيقة';
   }
 
@@ -1161,12 +1193,41 @@ class WordClockWidget extends StatelessWidget {
     final isPM = h >= 12;
     final isAr = _clockLocaleTag(context).startsWith('ar');
 
-    final headerLine = isAr ? 'الساعة الآن' : 'IT IS';
-    final hourLine = isAr ? _arabicHours[h % 12] : _hourWord(h);
-    final minuteLine = isAr ? _arabicMinutePhrase(m) : _numberToWord(m);
-    final periodLine = isAr
+    final isId = _clockLocaleTag(context).startsWith('id');
+    final l10n = context.l10n;
+    String indonesianNumber(int number) {
+      final words = l10n.clockNumberWords.split('|');
+      if (number < 20) return words[number];
+      final units = number % 10;
+      return '${words[number ~/ 10]} ${l10n.clockWordTens}'
+          '${units == 0 ? '' : ' ${words[units]}'}';
+    }
+
+    final idHour = timeFormat == TimeFormat.hour24
+        ? h
+        : (h % 12 == 0 ? 12 : h % 12);
+    final headerLine = isId
+        ? l10n.clockWordHeader
+        : (isAr ? 'الساعة الآن' : 'IT IS');
+    final hourLine = isId
+        ? indonesianNumber(idHour)
+        : (isAr ? _arabicHours[h % 12] : _hourWord(h));
+    final minuteLine = isId
+        ? (m == 0 ? l10n.clockWordOnHour : indonesianNumber(m))
+        : (isAr ? _arabicMinutePhrase(m) : _numberToWord(m));
+    final periodLine = isId
+        ? (h < 11
+              ? l10n.clockWordMorning
+              : h < 15
+              ? l10n.clockWordMidday
+              : h < 18
+              ? l10n.clockWordAfternoon
+              : l10n.clockWordNight)
+        : isAr
         ? (isPM ? (h >= 17 ? 'مساءً' : 'بعد الظهر') : 'صباحاً')
-        : (isPM ? 'IN THE ${h >= 17 ? "EVENING" : "AFTERNOON"}' : 'IN THE MORNING');
+        : (isPM
+              ? 'IN THE ${h >= 17 ? "EVENING" : "AFTERNOON"}'
+              : 'IN THE MORNING');
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1239,17 +1300,105 @@ class DotMatrixClockWidget extends StatelessWidget {
 
   // 5×7 dot patterns for digits 0-9 and colon
   static const _patterns = <String, List<List<int>>>{
-    '0': [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,1,1],[1,0,1,0,1],[1,1,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
-    '1': [[0,0,1,0,0],[0,1,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,1,1,1,0]],
-    '2': [[0,1,1,1,0],[1,0,0,0,1],[0,0,0,0,1],[0,0,1,1,0],[0,1,0,0,0],[1,0,0,0,0],[1,1,1,1,1]],
-    '3': [[0,1,1,1,0],[1,0,0,0,1],[0,0,0,0,1],[0,0,1,1,0],[0,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
-    '4': [[0,0,0,1,0],[0,0,1,1,0],[0,1,0,1,0],[1,0,0,1,0],[1,1,1,1,1],[0,0,0,1,0],[0,0,0,1,0]],
-    '5': [[1,1,1,1,1],[1,0,0,0,0],[1,1,1,1,0],[0,0,0,0,1],[0,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
-    '6': [[0,1,1,1,0],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
-    '7': [[1,1,1,1,1],[0,0,0,0,1],[0,0,0,1,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]],
-    '8': [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
-    '9': [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,1],[0,0,0,0,1],[0,0,0,0,1],[0,1,1,1,0]],
-    ':': [[0],[0],[1],[0],[1],[0],[0]],
+    '0': [
+      [0, 1, 1, 1, 0],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 1, 1],
+      [1, 0, 1, 0, 1],
+      [1, 1, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [0, 1, 1, 1, 0],
+    ],
+    '1': [
+      [0, 0, 1, 0, 0],
+      [0, 1, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 1, 1, 1, 0],
+    ],
+    '2': [
+      [0, 1, 1, 1, 0],
+      [1, 0, 0, 0, 1],
+      [0, 0, 0, 0, 1],
+      [0, 0, 1, 1, 0],
+      [0, 1, 0, 0, 0],
+      [1, 0, 0, 0, 0],
+      [1, 1, 1, 1, 1],
+    ],
+    '3': [
+      [0, 1, 1, 1, 0],
+      [1, 0, 0, 0, 1],
+      [0, 0, 0, 0, 1],
+      [0, 0, 1, 1, 0],
+      [0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [0, 1, 1, 1, 0],
+    ],
+    '4': [
+      [0, 0, 0, 1, 0],
+      [0, 0, 1, 1, 0],
+      [0, 1, 0, 1, 0],
+      [1, 0, 0, 1, 0],
+      [1, 1, 1, 1, 1],
+      [0, 0, 0, 1, 0],
+      [0, 0, 0, 1, 0],
+    ],
+    '5': [
+      [1, 1, 1, 1, 1],
+      [1, 0, 0, 0, 0],
+      [1, 1, 1, 1, 0],
+      [0, 0, 0, 0, 1],
+      [0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [0, 1, 1, 1, 0],
+    ],
+    '6': [
+      [0, 1, 1, 1, 0],
+      [1, 0, 0, 0, 0],
+      [1, 0, 0, 0, 0],
+      [1, 1, 1, 1, 0],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [0, 1, 1, 1, 0],
+    ],
+    '7': [
+      [1, 1, 1, 1, 1],
+      [0, 0, 0, 0, 1],
+      [0, 0, 0, 1, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+    ],
+    '8': [
+      [0, 1, 1, 1, 0],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [0, 1, 1, 1, 0],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [0, 1, 1, 1, 0],
+    ],
+    '9': [
+      [0, 1, 1, 1, 0],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [0, 1, 1, 1, 1],
+      [0, 0, 0, 0, 1],
+      [0, 0, 0, 0, 1],
+      [0, 1, 1, 1, 0],
+    ],
+    ':': [
+      [0],
+      [0],
+      [1],
+      [0],
+      [1],
+      [0],
+      [0],
+    ],
   };
 
   @override
@@ -1520,8 +1669,9 @@ class ArcClockWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final period =
-        timeFormat == TimeFormat.hour12 ? _fmtClockDate(context, 'a', time) : '';
+    final period = timeFormat == TimeFormat.hour12
+        ? _fmtClockDate(context, 'a', time)
+        : '';
     final color = themeColor.color;
     final a = opacityMultiplier;
 
@@ -1563,7 +1713,10 @@ class ArcClockWidget extends StatelessWidget {
                   period,
                   style: TextStyle(
                     fontSize: 16,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 3),
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      3,
+                    ),
                     fontWeight: FontWeight.w300,
                     color: color.withValues(alpha: 0.5 * a),
                   ),
@@ -1573,7 +1726,10 @@ class ArcClockWidget extends StatelessWidget {
                 _fmtClockDate(context, 'EEE, MMM d', time),
                 style: TextStyle(
                   fontSize: 13,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    1.5,
+                  ),
                   fontWeight: FontWeight.w300,
                   color: color.withValues(alpha: 0.4 * a),
                 ),
@@ -1609,7 +1765,11 @@ class _ArcTextPainter extends CustomPainter {
   final String text;
   final Color color;
   final double fontSize;
-  _ArcTextPainter({required this.text, required this.color, required this.fontSize});
+  _ArcTextPainter({
+    required this.text,
+    required this.color,
+    required this.fontSize,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {

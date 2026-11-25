@@ -851,11 +851,8 @@ class AppBlockerService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(NotificationManager::class.java)
 
-            // Delete old channels only if the new channel doesn't exist yet.
-            // Prevents redundant Binder IPC on every service start.
+            // Retain all existing channels and the user's notification settings.
             if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-                manager.deleteNotificationChannel("app_blocker_channel")
-                manager.deleteNotificationChannel("sukoon_focus_v2")
                 val channel = NotificationChannel(
                     CHANNEL_ID,
                     NativeAppLocale.text(this, R.string.focus_channel_name),

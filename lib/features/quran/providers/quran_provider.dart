@@ -37,7 +37,8 @@ final selectedSurahProvider = StateProvider<Surah?>((ref) => null);
 // Random verse of the day provider
 final randomVerseProvider = FutureProvider<Map<String, dynamic>?>((ref) async {
   final service = ref.read(quranServiceProvider);
-  return await service.getRandomVerse();
+  final lang = ref.watch(quranSettingsProvider.select((s) => s.translationLang));
+  return await service.getRandomVerse(lang: lang);
 });
 
 // Tafseer provider for a specific ayah - uses selected edition

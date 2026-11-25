@@ -1,4 +1,24 @@
 {
+  "seerahBeginReading": "ابدأ القراءة",
+  "seerahYourPlace": "موضع قراءتك",
+  "seerahAvailable": "المتاح",
+  "seerahAllChapters": "جميع الفصول",
+  "seerahSearchHint": "ابحث عن فصل أو موضوع",
+  "seerahNoResults": "لا توجد فصول أو موضوعات مطابقة.",
+  "seerahAvailableChapters": "{available} من أصل {total} فصلاً متاحاً",
+  "seerahReadingProgress": "قرأت {completed} من أصل {total} مقطعاً",
+  "seerahStudyAids": "وسائل المراجعة",
+  "seerahNextSection": "المقطع التالي",
+  "seerahPreviousSection": "المقطع السابق",
+  "seerahFinishReading": "إنهاء القراءة",
+  "seerahReadingComplete": "اكتملت القراءة",
+  "seerahReadingCompleteBody": "وصلت إلى نهاية الفصول المتاحة. يمكنك العودة إلى أي مقطع من المحتويات.",
+  "seerahBackToLibrary": "العودة إلى السيرة",
+  "seerahCorrectAnswer": "إجابة صحيحة",
+  "seerahIncorrectAnswer": "إجابة غير صحيحة",
+  "seerahNextQuestion": "السؤال التالي",
+  "seerahQuizResults": "نتيجتك",
+  "seerahSectionProgress": "المقطع {current} من {total}",
   "@@locale": "ar",
   "appTitle": "مُشغِّل سكون",
   "commonCancel": "إلغاء",
@@ -2072,5 +2092,36 @@
         "type": "String"
       }
     }
-  }
+  },
+  "hijriMonth1": "محرم",
+  "hijriMonth2": "صفر",
+  "hijriMonth3": "ربيع الأول",
+  "hijriMonth4": "ربيع الآخر",
+  "hijriMonth5": "جمادى الأولى",
+  "hijriMonth6": "جمادى الآخرة",
+  "hijriMonth7": "رجب",
+  "hijriMonth8": "شعبان",
+  "hijriMonth9": "رمضان",
+  "hijriMonth10": "شوال",
+  "hijriMonth11": "ذو القعدة",
+  "hijriMonth12": "ذو الحجة",
+  "contentEnglishFallback": "الترجمة الإنجليزية الأصلية. لا تتوفر ترجمة إندونيسية موثقة.",
+  "contentLanguageNotice": "لغة المحتوى: {language}. لغة المصدر مستقلة عن لغة التطبيق.",
+  "@contentLanguageNotice": {
+    "description": "Label for religious source content whose language is selected separately from the app language. Never translate the source text automatically.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "contentSourceLanguage": "لغة المصدر الأصلية",
+  "clockWordHeader": "الساعة الآن",
+  "clockWordOnHour": "تماماً",
+  "clockWordMorning": "صباحاً",
+  "clockWordMidday": "بعد الظهر",
+  "clockWordAfternoon": "مساءً",
+  "clockWordNight": "ليلاً",
+  "clockNumberWords": "صفر|واحد|اثنان|ثلاثة|أربعة|خمسة|ستة|سبعة|ثمانية|تسعة|عشرة|أحد عشر|اثنا عشر|ثلاثة عشر|أربعة عشر|خمسة عشر|ستة عشر|سبعة عشر|ثمانية عشر|تسعة عشر",
+  "clockWordTens": "عشرات"
 }

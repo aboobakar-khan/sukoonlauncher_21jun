@@ -18,6 +18,8 @@ extension AppLocalizationsDomainLabels on AppLocalizations {
         return languageEnglish;
       case AppLocaleMode.arabic:
         return languageArabic;
+      case AppLocaleMode.indonesian:
+        return 'Bahasa Indonesia';
     }
   }
 

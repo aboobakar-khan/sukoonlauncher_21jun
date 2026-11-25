@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
 import 'package:flutter/material.dart';
@@ -212,13 +213,20 @@ class TafseerBottomSheet extends ConsumerWidget {
                       controller: scrollController,
                       physics: const BouncingScrollPhysics(),
                       padding: const EdgeInsets.all(24),
-                      child: Text(
-                        tafseer.text,
-                        style: TextStyle(
-                          color: tc.text.withValues(alpha: 0.85),
-                          fontSize: 17,
-                          height: 1.9,
-                          letterSpacing: 0.2,
+                      child: ReligiousContentNotice.source(
+                        color: tc.textSecondary,
+                        language: selectedEdition.language,
+                        child: Text(
+                          tafseer.text,
+                          textDirection: religiousSourceDirection(
+                            selectedEdition.language,
+                          ),
+                          style: TextStyle(
+                            color: tc.text.withValues(alpha: 0.85),
+                            fontSize: 17,
+                            height: 1.9,
+                            letterSpacing: 0.2,
+                          ),
                         ),
                       ),
                     );

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_id.dart';
 
 // ignore_for_file: type=lint
 
@@ -96,7 +97,128 @@ abstract class AppLocalizations {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale('en'),
+    Locale('id'),
   ];
+
+  /// No description provided for @seerahBeginReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin reading'**
+  String get seerahBeginReading;
+
+  /// No description provided for @seerahYourPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place'**
+  String get seerahYourPlace;
+
+  /// No description provided for @seerahAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get seerahAvailable;
+
+  /// No description provided for @seerahAllChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'All chapters'**
+  String get seerahAllChapters;
+
+  /// No description provided for @seerahSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a chapter or topic'**
+  String get seerahSearchHint;
+
+  /// No description provided for @seerahNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching chapters or topics.'**
+  String get seerahNoResults;
+
+  /// No description provided for @seerahAvailableChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'{available} of {total} chapters available'**
+  String seerahAvailableChapters(int available, int total);
+
+  /// No description provided for @seerahReadingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} sections read'**
+  String seerahReadingProgress(int completed, int total);
+
+  /// No description provided for @seerahStudyAids.
+  ///
+  /// In en, this message translates to:
+  /// **'Study aids'**
+  String get seerahStudyAids;
+
+  /// No description provided for @seerahNextSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Next section'**
+  String get seerahNextSection;
+
+  /// No description provided for @seerahPreviousSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous section'**
+  String get seerahPreviousSection;
+
+  /// No description provided for @seerahFinishReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish reading'**
+  String get seerahFinishReading;
+
+  /// No description provided for @seerahReadingComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading complete'**
+  String get seerahReadingComplete;
+
+  /// No description provided for @seerahReadingCompleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the end of the available chapters. You can revisit any section from the contents.'**
+  String get seerahReadingCompleteBody;
+
+  /// No description provided for @seerahBackToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Seerah'**
+  String get seerahBackToLibrary;
+
+  /// No description provided for @seerahCorrectAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get seerahCorrectAnswer;
+
+  /// No description provided for @seerahIncorrectAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite'**
+  String get seerahIncorrectAnswer;
+
+  /// No description provided for @seerahNextQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Next question'**
+  String get seerahNextQuestion;
+
+  /// No description provided for @seerahQuizResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Your result'**
+  String get seerahQuizResults;
+
+  /// No description provided for @seerahSectionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Section {current} of {total}'**
+  String seerahSectionProgress(int current, int total);
 
   /// Application display name
   ///
@@ -12410,6 +12532,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Surah {name}'**
   String librarySurahTitle(String name);
+
+  /// No description provided for @hijriMonth1.
+  ///
+  /// In en, this message translates to:
+  /// **'Muharram'**
+  String get hijriMonth1;
+
+  /// No description provided for @hijriMonth2.
+  ///
+  /// In en, this message translates to:
+  /// **'Safar'**
+  String get hijriMonth2;
+
+  /// No description provided for @hijriMonth3.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabi al-Awwal'**
+  String get hijriMonth3;
+
+  /// No description provided for @hijriMonth4.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabi al-Thani'**
+  String get hijriMonth4;
+
+  /// No description provided for @hijriMonth5.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumada al-Ula'**
+  String get hijriMonth5;
+
+  /// No description provided for @hijriMonth6.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumada al-Akhirah'**
+  String get hijriMonth6;
+
+  /// No description provided for @hijriMonth7.
+  ///
+  /// In en, this message translates to:
+  /// **'Rajab'**
+  String get hijriMonth7;
+
+  /// No description provided for @hijriMonth8.
+  ///
+  /// In en, this message translates to:
+  /// **'Sha\'ban'**
+  String get hijriMonth8;
+
+  /// No description provided for @hijriMonth9.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get hijriMonth9;
+
+  /// No description provided for @hijriMonth10.
+  ///
+  /// In en, this message translates to:
+  /// **'Shawwal'**
+  String get hijriMonth10;
+
+  /// No description provided for @hijriMonth11.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhu al-Qadah'**
+  String get hijriMonth11;
+
+  /// No description provided for @hijriMonth12.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhu al-Hijjah'**
+  String get hijriMonth12;
+
+  /// No description provided for @contentEnglishFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Original English translation. A verified Indonesian translation is not available.'**
+  String get contentEnglishFallback;
+
+  /// Label for religious source content whose language is selected separately from the app language. Never translate the source text automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Content language: {language}. The source language is independent of the app language.'**
+  String contentLanguageNotice(String language);
+
+  /// No description provided for @contentSourceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Original source language'**
+  String get contentSourceLanguage;
+
+  /// No description provided for @clockWordHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'It is'**
+  String get clockWordHeader;
+
+  /// No description provided for @clockWordOnHour.
+  ///
+  /// In en, this message translates to:
+  /// **'o’clock'**
+  String get clockWordOnHour;
+
+  /// No description provided for @clockWordMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'in the morning'**
+  String get clockWordMorning;
+
+  /// No description provided for @clockWordMidday.
+  ///
+  /// In en, this message translates to:
+  /// **'in the afternoon'**
+  String get clockWordMidday;
+
+  /// No description provided for @clockWordAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'in the evening'**
+  String get clockWordAfternoon;
+
+  /// No description provided for @clockWordNight.
+  ///
+  /// In en, this message translates to:
+  /// **'at night'**
+  String get clockWordNight;
+
+  /// No description provided for @clockNumberWords.
+  ///
+  /// In en, this message translates to:
+  /// **'zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen'**
+  String get clockNumberWords;
+
+  /// No description provided for @clockWordTens.
+  ///
+  /// In en, this message translates to:
+  /// **'tens'**
+  String get clockWordTens;
 }
 
 class _AppLocalizationsDelegate
@@ -12423,7 +12683,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['ar', 'en'].contains(locale.languageCode);
+      <String>['ar', 'en', 'id'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -12436,6 +12696,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsAr();
     case 'en':
       return AppLocalizationsEn();
+    case 'id':
+      return AppLocalizationsId();
   }
 
   throw FlutterError(

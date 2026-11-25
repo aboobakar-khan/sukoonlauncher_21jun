@@ -722,14 +722,16 @@ class _NotifTile extends StatelessWidget {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final notifDay = DateTime(time.year, time.month, time.day);
-    final hhmm = DateFormat('HH:mm', localeTag);
+    final timePattern = MediaQuery.alwaysUse24HourFormatOf(context)
+        ? 'HH:mm' : 'h:mm a';
+    final hhmm = DateFormat(timePattern, localeTag);
 
     if (notifDay == today) {
       return hhmm.format(time);
     } else if (notifDay == today.subtract(const Duration(days: 1))) {
       return context.l10n.notifYesterdayTime(hhmm.format(time));
     } else {
-      return DateFormat('d MMM HH:mm', localeTag).format(time);
+      return DateFormat('d MMM $timePattern', localeTag).format(time);
     }
   }
 }

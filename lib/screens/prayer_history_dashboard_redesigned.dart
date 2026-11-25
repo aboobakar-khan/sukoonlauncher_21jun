@@ -1,3 +1,4 @@
+import '../l10n/locale_formats.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1870,7 +1871,7 @@ class _QadhaTab extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          '${(progress * 100).toStringAsFixed(1)}%',
+                          context.l10n.percentage(progress, digits: 1),
                           style: TextStyle(
                             color:
                                 isComplete ? _gold : Colors.white,

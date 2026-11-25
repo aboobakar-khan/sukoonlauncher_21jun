@@ -43,7 +43,10 @@ String fmt12h(String s, {String? locale}) {
 
 /// Find the next upcoming prayer from the alarm state.
 /// Returns { 'name': 'Maghrib', 'time': '18:20' } or null if all prayers passed.
-Map<String, String>? findNextPrayer(PrayerAlarmState state, {bool onlyEnabled = false}) {
+Map<String, String>? findNextPrayer(
+  PrayerAlarmState state, {
+  bool onlyEnabled = false,
+}) {
   final now = DateTime.now();
   final times = state.effectiveTimesMap;
   final enabled = state.enabledMap;
@@ -57,8 +60,11 @@ Map<String, String>? findNextPrayer(PrayerAlarmState state, {bool onlyEnabled = 
     if (parsed == null) continue;
 
     final prayerTime = DateTime(
-      now.year, now.month, now.day,
-      parsed.hour, parsed.minute,
+      now.year,
+      now.month,
+      now.day,
+      parsed.hour,
+      parsed.minute,
     );
 
     if (prayerTime.isAfter(now)) {
@@ -82,5 +88,7 @@ String formatPrayerTime(String timeStr, {bool use24h = false, String? locale}) {
   final parsed = parseTimeStr(timeStr);
   if (parsed == null) return timeStr;
   final dt = DateTime(0, 1, 1, parsed.hour, parsed.minute);
-  return DateFormat(use24h ? 'HH:mm' : 'h:mm a', locale).format(dt);
+  return (use24h ? DateFormat.Hm(locale) : DateFormat('h:mm a', locale)).format(
+    dt,
+  );
 }

@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../l10n/dashboard_labels.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -539,16 +540,19 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
               const SizedBox(height: 12),
 
               // Translation
-              Text(
-                Localizations.localeOf(context).languageCode == 'ar'
-                    ? ''
-                    : dua['translation']!,
-                style: TextStyle(
-                  color: _richBrown.withValues(alpha: 0.7),
-                  fontSize: 14,
-                  height: 1.7,
+              ReligiousContentNotice.english(
+                color: _richBrown,
+                child: Text(
+                  Localizations.localeOf(context).languageCode == 'ar'
+                      ? ''
+                      : dua['translation']!,
+                  style: TextStyle(
+                    color: _richBrown.withValues(alpha: 0.7),
+                    fontSize: 14,
+                    height: 1.7,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
               ),
 
               const SizedBox(height: 16),

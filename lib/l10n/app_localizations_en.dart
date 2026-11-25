@@ -9,6 +9,73 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get seerahBeginReading => 'Begin reading';
+
+  @override
+  String get seerahYourPlace => 'Your place';
+
+  @override
+  String get seerahAvailable => 'Available';
+
+  @override
+  String get seerahAllChapters => 'All chapters';
+
+  @override
+  String get seerahSearchHint => 'Find a chapter or topic';
+
+  @override
+  String get seerahNoResults => 'No matching chapters or topics.';
+
+  @override
+  String seerahAvailableChapters(int available, int total) {
+    return '$available of $total chapters available';
+  }
+
+  @override
+  String seerahReadingProgress(int completed, int total) {
+    return '$completed of $total sections read';
+  }
+
+  @override
+  String get seerahStudyAids => 'Study aids';
+
+  @override
+  String get seerahNextSection => 'Next section';
+
+  @override
+  String get seerahPreviousSection => 'Previous section';
+
+  @override
+  String get seerahFinishReading => 'Finish reading';
+
+  @override
+  String get seerahReadingComplete => 'Reading complete';
+
+  @override
+  String get seerahReadingCompleteBody =>
+      'You have reached the end of the available chapters. You can revisit any section from the contents.';
+
+  @override
+  String get seerahBackToLibrary => 'Back to Seerah';
+
+  @override
+  String get seerahCorrectAnswer => 'Correct';
+
+  @override
+  String get seerahIncorrectAnswer => 'Not quite';
+
+  @override
+  String get seerahNextQuestion => 'Next question';
+
+  @override
+  String get seerahQuizResults => 'Your result';
+
+  @override
+  String seerahSectionProgress(int current, int total) {
+    return 'Section $current of $total';
+  }
+
+  @override
   String get appTitle => 'Sukoon Launcher';
 
   @override
@@ -7205,4 +7272,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String librarySurahTitle(String name) {
     return 'Surah $name';
   }
+
+  @override
+  String get hijriMonth1 => 'Muharram';
+
+  @override
+  String get hijriMonth2 => 'Safar';
+
+  @override
+  String get hijriMonth3 => 'Rabi al-Awwal';
+
+  @override
+  String get hijriMonth4 => 'Rabi al-Thani';
+
+  @override
+  String get hijriMonth5 => 'Jumada al-Ula';
+
+  @override
+  String get hijriMonth6 => 'Jumada al-Akhirah';
+
+  @override
+  String get hijriMonth7 => 'Rajab';
+
+  @override
+  String get hijriMonth8 => 'Sha\'ban';
+
+  @override
+  String get hijriMonth9 => 'Ramadan';
+
+  @override
+  String get hijriMonth10 => 'Shawwal';
+
+  @override
+  String get hijriMonth11 => 'Dhu al-Qadah';
+
+  @override
+  String get hijriMonth12 => 'Dhu al-Hijjah';
+
+  @override
+  String get contentEnglishFallback =>
+      'Original English translation. A verified Indonesian translation is not available.';
+
+  @override
+  String contentLanguageNotice(String language) {
+    return 'Content language: $language. The source language is independent of the app language.';
+  }
+
+  @override
+  String get contentSourceLanguage => 'Original source language';
+
+  @override
+  String get clockWordHeader => 'It is';
+
+  @override
+  String get clockWordOnHour => 'o’clock';
+
+  @override
+  String get clockWordMorning => 'in the morning';
+
+  @override
+  String get clockWordMidday => 'in the afternoon';
+
+  @override
+  String get clockWordAfternoon => 'in the evening';
+
+  @override
+  String get clockWordNight => 'at night';
+
+  @override
+  String get clockNumberWords =>
+      'zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen';
+
+  @override
+  String get clockWordTens => 'tens';
 }

@@ -1,4 +1,54 @@
 {
+  "seerahBeginReading": "Begin reading",
+  "seerahYourPlace": "Your place",
+  "seerahAvailable": "Available",
+  "seerahAllChapters": "All chapters",
+  "seerahSearchHint": "Find a chapter or topic",
+  "seerahNoResults": "No matching chapters or topics.",
+  "seerahAvailableChapters": "{available} of {total} chapters available",
+  "@seerahAvailableChapters": {
+    "placeholders": {
+      "available": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seerahReadingProgress": "{completed} of {total} sections read",
+  "@seerahReadingProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seerahStudyAids": "Study aids",
+  "seerahNextSection": "Next section",
+  "seerahPreviousSection": "Previous section",
+  "seerahFinishReading": "Finish reading",
+  "seerahReadingComplete": "Reading complete",
+  "seerahReadingCompleteBody": "You have reached the end of the available chapters. You can revisit any section from the contents.",
+  "seerahBackToLibrary": "Back to Seerah",
+  "seerahCorrectAnswer": "Correct",
+  "seerahIncorrectAnswer": "Not quite",
+  "seerahNextQuestion": "Next question",
+  "seerahQuizResults": "Your result",
+  "seerahSectionProgress": "Section {current} of {total}",
+  "@seerahSectionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "@@locale": "en",
   "appTitle": "Sukoon Launcher",
   "@appTitle": {
@@ -3425,5 +3475,36 @@
         "type": "String"
       }
     }
-  }
+  },
+  "hijriMonth1": "Muharram",
+  "hijriMonth2": "Safar",
+  "hijriMonth3": "Rabi al-Awwal",
+  "hijriMonth4": "Rabi al-Thani",
+  "hijriMonth5": "Jumada al-Ula",
+  "hijriMonth6": "Jumada al-Akhirah",
+  "hijriMonth7": "Rajab",
+  "hijriMonth8": "Sha'ban",
+  "hijriMonth9": "Ramadan",
+  "hijriMonth10": "Shawwal",
+  "hijriMonth11": "Dhu al-Qadah",
+  "hijriMonth12": "Dhu al-Hijjah",
+  "contentEnglishFallback": "Original English translation. A verified Indonesian translation is not available.",
+  "contentLanguageNotice": "Content language: {language}. The source language is independent of the app language.",
+  "@contentLanguageNotice": {
+    "description": "Label for religious source content whose language is selected separately from the app language. Never translate the source text automatically.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "contentSourceLanguage": "Original source language",
+  "clockWordHeader": "It is",
+  "clockWordOnHour": "o’clock",
+  "clockWordMorning": "in the morning",
+  "clockWordMidday": "in the afternoon",
+  "clockWordAfternoon": "in the evening",
+  "clockWordNight": "at night",
+  "clockNumberWords": "zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen",
+  "clockWordTens": "tens"
 }

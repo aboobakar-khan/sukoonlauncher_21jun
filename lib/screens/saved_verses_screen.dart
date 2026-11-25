@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../features/quran/providers/quran_provider.dart';
 import '../l10n/dashboard_labels.dart';
 import 'package:flutter/material.dart';
@@ -210,12 +211,15 @@ class SavedVersesScreen extends ConsumerWidget {
             if (Localizations.localeOf(context).languageCode != 'ar' &&
                 verse.translation.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text(
-                verse.translation,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.45),
-                  fontSize: 13,
-                  height: 1.5,
+              ReligiousContentNotice.source(
+                color: Colors.white70,
+                child: Text(
+                  verse.translation,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.45),
+                    fontSize: 13,
+                    height: 1.5,
+                  ),
                 ),
               ),
             ],

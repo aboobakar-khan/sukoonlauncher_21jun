@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
 import 'dart:ui' show ImageFilter;
@@ -349,16 +350,19 @@ class _DailyHadithCard extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  libraryHadithText(context, hadith.text, hadith.arabicText),
-                  style: TextStyle(
-                    color: tc.text,
-                    fontSize: 14.5,
-                    height: 1.6,
-                    fontWeight: FontWeight.w400,
+                ReligiousContentNotice.source(
+                  color: tc.textSecondary,
+                  child: Text(
+                    libraryHadithText(context, hadith.text, hadith.arabicText),
+                    style: TextStyle(
+                      color: tc.text,
+                      fontSize: 14.5,
+                      height: 1.6,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
                 ),
                 if (hadith.extractedNarrator != null) ...[
                   const SizedBox(height: 10),
@@ -1190,17 +1194,20 @@ class _HadithCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Text(
-              libraryHadithText(context, hadith.text, hadith.arabicText),
-              style: TextStyle(
-                color: isRead
-                    ? tc.textSecondary
-                    : tc.text.withValues(alpha: 0.92),
-                fontSize: 14,
-                height: 1.6,
+            ReligiousContentNotice.source(
+              color: tc.textSecondary,
+              child: Text(
+                libraryHadithText(context, hadith.text, hadith.arabicText),
+                style: TextStyle(
+                  color: isRead
+                      ? tc.textSecondary
+                      : tc.text.withValues(alpha: 0.92),
+                  fontSize: 14,
+                  height: 1.6,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
             if (narrator != null && narrator.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -1428,13 +1435,20 @@ class _HadithGlassModalState extends ConsumerState<_HadithGlassModal> {
                                   ),
                                   const SizedBox(height: 16),
                                 ],
-                                SelectableText(
-                                  libraryHadithText(context, hadith.text, hadith.arabicText),
-                                  style: TextStyle(
-                                    color: tc.text,
-                                    fontSize: 16,
-                                    height: 1.85,
-                                    letterSpacing: 0.05,
+                                ReligiousContentNotice.source(
+                                  color: tc.textSecondary,
+                                  child: SelectableText(
+                                    libraryHadithText(
+                                      context,
+                                      hadith.text,
+                                      hadith.arabicText,
+                                    ),
+                                    style: TextStyle(
+                                      color: tc.text,
+                                      fontSize: 16,
+                                      height: 1.85,
+                                      letterSpacing: 0.05,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 16),

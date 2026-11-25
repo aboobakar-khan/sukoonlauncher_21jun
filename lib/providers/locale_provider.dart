@@ -7,6 +7,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/locale_support.dart';
 
 /// Supported user-facing locale modes.
 /// - [system]: follows device OS language (falls back to English when unsupported)
@@ -15,7 +16,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 enum AppLocaleMode {
   system,
   english,
-  arabic;
+  arabic,
+  indonesian;
 
   String get storageValue {
     switch (this) {
@@ -25,15 +27,19 @@ enum AppLocaleMode {
         return 'en';
       case AppLocaleMode.arabic:
         return 'ar';
+      case AppLocaleMode.indonesian:
+        return 'id';
     }
   }
 
   static AppLocaleMode fromStorage(Object? raw) {
-    switch (raw) {
+    switch (raw is String ? canonicalLanguageCode(raw) : raw) {
       case 'en':
         return AppLocaleMode.english;
       case 'ar':
         return AppLocaleMode.arabic;
+      case 'id':
+        return AppLocaleMode.indonesian;
       case 'system':
       default:
         return AppLocaleMode.system;
@@ -42,14 +48,19 @@ enum AppLocaleMode {
 }
 
 /// Supported app locales in Sukoon Launcher.
-const List<Locale> kSupportedAppLocales = [Locale('en'), Locale('ar')];
+const List<Locale> kSupportedAppLocales = [
+  Locale('en'),
+  Locale('ar'),
+  Locale('id'),
+];
 
 /// Resolves an arbitrary platform [Locale] to a supported locale, falling back
 /// to English (`en`) for unsupported languages.
 Locale resolveSupportedLocale(Locale? deviceLocale) {
   if (deviceLocale == null) return const Locale('en');
   for (final supported in kSupportedAppLocales) {
-    if (supported.languageCode == deviceLocale.languageCode) {
+    if (supported.languageCode ==
+        canonicalLanguageCode(deviceLocale.languageCode)) {
       return supported;
     }
   }
@@ -69,6 +80,8 @@ class AppLocaleState {
         return const Locale('en');
       case AppLocaleMode.arabic:
         return const Locale('ar');
+      case AppLocaleMode.indonesian:
+        return const Locale('id');
       case AppLocaleMode.system:
         return resolveSupportedLocale(platformLocale);
     }
@@ -223,12 +236,14 @@ class LocaleNotifier extends StateNotifier<AppLocaleState>
   void _applyFormattingLocale() {
     final language = state.effectiveLocale.languageCode;
     Intl.defaultLocale = language;
-    HijriCalendar.setLocal(language);
+    // The hijri package only has English and Arabic symbol tables.
+    // Indonesian month labels are rendered separately without changing dates.
+    HijriCalendar.setLocal(language == 'ar' ? 'ar' : 'en');
   }
 
   static Locale _localeFromTag(String tag) {
     // Supported UI locales are language-based; region is unnecessary here.
-    return Locale(tag.replaceAll('_', '-').split('-').first.toLowerCase());
+    return Locale(canonicalLanguageCode(tag));
   }
 
   Future<void> _persist(AppLocaleState current) async {

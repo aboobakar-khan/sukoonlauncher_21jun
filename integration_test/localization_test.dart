@@ -31,7 +31,7 @@ import 'package:sukoon_launcher/features/prayer_alarm/screens/prayer_alarm_setti
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
-    'English and Arabic major screens and live language switching',
+    'English, Arabic and Indonesian major screens and live language switching',
     (tester) async {
       // An accidental invocation against the user's production package must fail
       // before opening boxes, changing a preference, or touching any user data.
@@ -87,7 +87,11 @@ void main() {
       }
 
       try {
-        for (final mode in [AppLocaleMode.english, AppLocaleMode.arabic]) {
+        for (final mode in [
+          AppLocaleMode.english,
+          AppLocaleMode.arabic,
+          AppLocaleMode.indonesian,
+        ]) {
           await locale.setLocaleMode(mode);
           await tester.pump(const Duration(milliseconds: 400));
           expect(
@@ -131,6 +135,18 @@ void main() {
             tester.element(find.byType(DonationScreen)),
           ).localeName,
           'ar',
+        );
+        await locale.setLocaleMode(AppLocaleMode.indonesian);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(
+          Directionality.of(tester.element(find.byType(DonationScreen))),
+          TextDirection.ltr,
+        );
+        expect(
+          AppLocalizations.of(
+            tester.element(find.byType(DonationScreen)),
+          ).localeName,
+          'id',
         );
         app.navigatorKey.currentState!.pop();
         await tester.pump(const Duration(milliseconds: 400));

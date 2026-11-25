@@ -171,7 +171,43 @@ def check_arbs():
             target_selects = {name: values for name, kind, values in target_parsed[key].branches if kind == 'select'}
             if source_selects != target_selects:
                 fail(f"{path.name}:{key}: select branches must retain source domain values")
+        if expected_locale == 'id':
+            check_indonesian(messages, target, parsed, target_parsed)
     print(f"ARB: {len(messages)} English messages checked against every additional locale.")
+
+
+def check_indonesian(source, target, parsed_source, parsed_target):
+    """Reject accidental fallback while recording deliberate shared vocabulary."""
+    review = json.loads((ROOT / 'tool/indonesian_translation_exceptions.json').read_text())
+    identical = review['identical_messages']
+    fallbacks = review['english_source_fallbacks']
+    for key, value in target.items():
+        if key not in source:
+            continue
+        if value == source[key] and key not in identical:
+            fail(f"app_id.arb:{key}: unexpected unchanged English message")
+        if key in identical and (value != source[key] or not identical[key].strip()):
+            fail(f"app_id.arb:{key}: stale/undocumented shared-term exception")
+        has_fallback = 'Terjemahan sumber (Inggris)' in value or 'Judul sumber (Inggris)' in value
+        if has_fallback != (key in fallbacks):
+            fail(f"app_id.arb:{key}: source fallback must be explicitly reviewed")
+        # Exact Arabic codepoints/diacritics remain source data, not UI copy.
+        for arabic in re.findall(r'[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]+', source[key]):
+            if arabic not in value:
+                fail(f"app_id.arb:{key}: Arabic source text changed")
+        if key in parsed_source and key in parsed_target:
+            explicit = {name: {v for v in values if v.startswith('=')}
+                        for name, kind, values in parsed_source[key].branches
+                        if kind in ('plural', 'selectordinal')}
+            actual = {name: values for name, kind, values in parsed_target[key].branches
+                      if kind in ('plural', 'selectordinal')}
+            for name, values in explicit.items():
+                if not values.issubset(actual.get(name, set())):
+                    fail(f"app_id.arb:{key}: explicit plural counts must be retained")
+    if set(identical) - set(target) or set(fallbacks) - set(target):
+        fail('Indonesian exception list contains unknown keys')
+    print(f"Indonesian: {len(target)} keys; {len(identical)} reviewed shared terms; "
+          f"{len(fallbacks)} labeled religious source fallbacks.")
 
 
 FORMAT = re.compile(r'%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z%])')

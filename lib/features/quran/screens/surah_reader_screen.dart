@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import '../providers/quran_settings_provider.dart';
 import '../providers/quran_audio_provider.dart';
 import '../widgets/tafseer_bottom_sheet.dart';
 import '../services/word_by_word_service.dart';
+import '../widgets/quran_translation_source_link.dart';
 import '../providers/quran_search_provider.dart';
 import '../../../providers/arabic_font_provider.dart';
 import '../../../providers/islamic_theme_provider.dart';
@@ -237,7 +239,7 @@ class _SurahReaderScreenState extends ConsumerState<SurahReaderScreen> {
     );
   }
 
-  // ── Classic: scrolling word-by-word list ──
+  // ── Classic: scrolling verse list ──
   Widget _buildClassicList(
     List verses,
     dynamic arabicFont,
@@ -403,6 +405,9 @@ class _SurahReaderScreenState extends ConsumerState<SurahReaderScreen> {
                   const SizedBox(height: 20),
                   Text(
                     verse.translation,
+                    textDirection: religiousSourceDirection(
+                      verse.translationLanguage,
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: tc.text.withValues(alpha: 0.75),
@@ -1444,6 +1449,9 @@ class _SurahReaderScreenState extends ConsumerState<SurahReaderScreen> {
             const SizedBox(height: 10),
             Text(
               verse.translation,
+              textDirection: religiousSourceDirection(
+                verse.translationLanguage,
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: tc.text.withValues(alpha: 0.72),

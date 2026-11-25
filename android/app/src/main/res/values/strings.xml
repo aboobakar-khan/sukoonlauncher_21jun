@@ -19,6 +19,12 @@
     <string name="prayer_stop_adhan">Stop Adhan</string>
     <string name="prayer_channel_name">Prayer Adhan</string>
     <string name="prayer_channel_description">Notification with Adhan sound at alarm volume</string>
+    <string name="prayer_reminder_channel_name">Prayer Reminders</string>
+    <string name="prayer_reminder_channel_description">Banner with system sound — Notify mode</string>
+    <string name="prayer_adhan_channel_name">Prayer Adhan</string>
+    <string name="prayer_adhan_channel_description">Notification with Adhan sound — Adhan mode</string>
+    <string name="prayer_preview_channel_name">Prayer Alarm Preview</string>
+    <string name="prayer_preview_channel_description">Example alarm notifications</string>
     <string name="prayer_message_fajr">Rise before the sun — the most beloved prayer to Allah ☀️</string>
     <string name="prayer_message_dhuhr">Pause your day, reconnect with your Lord 🫶</string>
     <string name="prayer_message_asr">Don’t let this prayer slip away — the angels are witnessing 🌤️</string>

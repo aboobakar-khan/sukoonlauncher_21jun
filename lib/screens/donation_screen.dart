@@ -1,3 +1,4 @@
+import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -36,14 +37,12 @@ class DonationScreen extends StatelessWidget {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title:  Text(context.l10n.donationUpiTitle),
-          content:  Column(
+          title: Text(context.l10n.donationUpiTitle),
+          content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                context.l10n.donationUpiInstructions,
-              ),
+              Text(context.l10n.donationUpiInstructions),
               SizedBox(height: 12),
               SelectableText(_upiId),
             ],
@@ -51,7 +50,7 @@ class DonationScreen extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child:  Text(context.l10n.commonClose),
+              child: Text(context.l10n.commonClose),
             ),
             FilledButton(
               onPressed: () async {
@@ -59,19 +58,19 @@ class DonationScreen extends StatelessWidget {
                 if (ctx.mounted) Navigator.pop(ctx);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                     SnackBar(content: Text(context.l10n.donationUpiCopied)),
+                    SnackBar(content: Text(context.l10n.donationUpiCopied)),
                   );
                 }
               },
-              child:  Text(context.l10n.donationCopyUpi),
+              child: Text(context.l10n.donationCopyUpi),
             ),
           ],
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-         SnackBar(content: Text(context.l10n.donationKofiError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.donationKofiError)));
     }
   }
 
@@ -80,7 +79,7 @@ class DonationScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(
-        title:  Text(context.l10n.donationSupportTitle),
+        title: Text(context.l10n.donationSupportTitle),
         backgroundColor: _paper,
         foregroundColor: _ink,
         surfaceTintColor: Colors.transparent,
@@ -95,7 +94,7 @@ class DonationScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                   Text(
+                  Text(
                     context.l10n.donationHeading,
                     style: TextStyle(
                       fontFamily: 'serif',
@@ -105,12 +104,12 @@ class DonationScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                   Text(
+                  Text(
                     context.l10n.donationDeveloperMessage,
                     style: TextStyle(color: _muted, fontSize: 16, height: 1.5),
                   ),
                   const SizedBox(height: 8),
-                   Text(
+                  Text(
                     context.l10n.donationDeveloperSignature,
                     style: TextStyle(color: _green, fontSize: 14),
                   ),
@@ -122,7 +121,7 @@ class DonationScreen extends StatelessWidget {
                       minimumSize: const Size.fromHeight(50),
                     ),
                     icon: const Icon(Icons.favorite_outline, size: 19),
-                    label:  Text(context.l10n.donationGiveUpi),
+                    label: Text(context.l10n.donationGiveUpi),
                     onPressed: () => _give(context, _upi),
                   ),
                   const SizedBox(height: 8),
@@ -132,10 +131,10 @@ class DonationScreen extends StatelessWidget {
                       minimumSize: const Size.fromHeight(48),
                     ),
                     onPressed: () => _give(context, _kofi),
-                    child:  Text(context.l10n.donationGiveKofi),
+                    child: Text(context.l10n.donationGiveKofi),
                   ),
                   const SizedBox(height: 8),
-                   Text(
+                  Text(
                     context.l10n.donationVoluntaryNotice,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
@@ -162,13 +161,16 @@ class DonationScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          const Text(
-                            '“And do good, for Allah certainly loves the good-doers.”',
-                            style: TextStyle(
-                              color: _ink,
-                              fontFamily: 'serif',
-                              fontSize: 20,
-                              height: 1.35,
+                          const ReligiousContentNotice.english(
+                            color: _muted,
+                            child: Text(
+                              '“And do good, for Allah certainly loves the good-doers.”',
+                              style: TextStyle(
+                                color: _ink,
+                                fontFamily: 'serif',
+                                fontSize: 20,
+                                height: 1.35,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -195,7 +197,7 @@ class DonationScreen extends StatelessWidget {
                                   child: _VerseReader(),
                                 ),
                               ),
-                              child:  Text(context.l10n.donationReadFullVerse),
+                              child: Text(context.l10n.donationReadFullVerse),
                             ),
                           ),
                         ],
@@ -261,10 +263,14 @@ class _VerseReaderState extends State<_VerseReader> {
   Widget build(BuildContext context) => Column(
     children: [
       ListTile(
-        title:  Text(context.l10n.donationVerseTitle),
+        title: Text(context.l10n.donationVerseTitle),
         trailing: CloseButton(onPressed: () => Navigator.pop(context)),
       ),
       if (loading && !failed) const LinearProgressIndicator(),
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        child: ReligiousContentNotice.english(color: _muted),
+      ),
       Expanded(
         child: failed
             ? Center(
@@ -282,15 +288,13 @@ class _VerseReaderState extends State<_VerseReader> {
                     }
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                         SnackBar(
-                          content: Text(
-                            context.l10n.donationVerseBrowserError,
-                          ),
+                        SnackBar(
+                          content: Text(context.l10n.donationVerseBrowserError),
                         ),
                       );
                     }
                   },
-                  child:  Text(context.l10n.donationOpenVerseBrowser),
+                  child: Text(context.l10n.donationOpenVerseBrowser),
                 ),
               )
             : WebViewWidget(controller: controller),
