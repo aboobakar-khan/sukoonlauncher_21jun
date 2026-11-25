@@ -2,15 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
-import '../providers/hub_theme_provider.dart';
 import '../providers/installed_apps_provider.dart';
 import '../providers/screen_time_provider.dart';
 import '../services/native_app_blocker_service.dart';
 import '../utils/arabic_text_utils.dart';
 import '../widgets/swipe_back_wrapper.dart';
 
-/// App Timer — styled after Focus & Kahf Mode:
-/// calm sage Material 3 minimalism with two views:
+/// App Timer — follows the app theme with two simple views:
 ///   0 — Usage insight (today + 7-day chart + per-app breakdown)
 ///   1 — Gentle limits (on-device per-app time limits)
 class AppTimerScreen extends ConsumerStatefulWidget {
@@ -22,15 +20,13 @@ class AppTimerScreen extends ConsumerStatefulWidget {
 
 class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
     with WidgetsBindingObserver {
-  int _tab = 0;
+  int _tab = 1;
   int _selectedDay = 0;
 
   bool? _usage;
   bool _overlay = false;
   bool _notif = true;
   bool _loadingStats = false;
-
-  static const _seed = Color(0xff698068);
 
   @override
   void initState() {
@@ -73,18 +69,7 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final light = ref.watch(hubThemeLightModeProvider);
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final theme = ArabicTextUtils.applyLocalizedTypography(
-      ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _seed,
-          brightness: light ? Brightness.light : Brightness.dark,
-        ),
-      ),
-      isArabic: isArabic,
-    );
+    final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final st = ref.watch(screenTimeProvider);
 
@@ -198,9 +183,7 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
         ),
         const SizedBox(height: 24),
         FilledButton(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
-          ),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
           onPressed: () {
             HapticFeedback.selectionClick();
             NativeAppBlockerService.requestUsageStatsPermission();
@@ -282,6 +265,8 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
           child: SizedBox(
             width: double.infinity,
             child: SegmentedButton<int>(
+              showSelectedIcon: false,
+              style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
               segments: [
                 ButtonSegment(
                   value: 0,
@@ -319,7 +304,9 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
       return _emptyState(
         theme: theme,
         icon: Icons.insights_rounded,
-        title: _loadingStats ? l10n.appTimerLoadingUsage : l10n.appTimerNoUsageToday,
+        title: _loadingStats
+            ? l10n.appTimerLoadingUsage
+            : l10n.appTimerNoUsageToday,
         subtitle: _loadingStats ? null : l10n.appTimerNoUsageTodaySub,
       );
     }
@@ -359,10 +346,13 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
           children: [
             Icon(Icons.lock_outline, size: 14, color: cs.onSurfaceVariant),
             const SizedBox(width: 6),
-            Text(
-              l10n.appTimerOnDeviceOnly,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
+            Flexible(
+              child: Text(
+                l10n.appTimerOnDeviceOnly,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
               ),
             ),
           ],
@@ -371,7 +361,11 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
     );
   }
 
-  Widget _todayHero(ThemeData theme, DailyUsageStat today, DailyUsageStat? yest) {
+  Widget _todayHero(
+    ThemeData theme,
+    DailyUsageStat today,
+    DailyUsageStat? yest,
+  ) {
     final l10n = context.l10n;
     final cs = theme.colorScheme;
     final h = today.totalTime.inHours;
@@ -383,30 +377,23 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
       final yMs = yest.totalTime.inMilliseconds;
       final pct = (((tMs - yMs) / yMs) * 100).round();
       final isMore = tMs > yMs;
-      delta = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: isMore ? cs.errorContainer : cs.primaryContainer,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isMore ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-              size: 13,
-              color: isMore ? cs.onErrorContainer : cs.onPrimaryContainer,
-            ),
-            const SizedBox(width: 4),
-            Text(
+      delta = Row(
+        children: [
+          Icon(
+            isMore ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+            size: 14,
+            color: cs.onSurfaceVariant,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
               l10n.appTimerDeltaVsYesterday(pct.abs()),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: isMore ? cs.onErrorContainer : cs.onPrimaryContainer,
-                fontWeight: FontWeight.w600,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
@@ -428,24 +415,21 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
             ),
           ),
           const SizedBox(height: 4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                l10n.commonHoursMinutes(h, m),
-                style: theme.textTheme.displayMedium?.copyWith(
-                  fontWeight: FontWeight.w300,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -1.0),
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              const Spacer(),
-              if (delta != null) delta,
-            ],
+          Text(
+            l10n.commonHoursMinutes(h, m),
+            style: theme.textTheme.displayMedium?.copyWith(
+              fontWeight: FontWeight.w300,
+              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -1.0),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
+          if (delta != null) ...[const SizedBox(height: 6), delta],
           if (mostUsed != null) ...[
             const SizedBox(height: 14),
-            Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.45)),
+            Divider(
+              height: 1,
+              color: cs.outlineVariant.withValues(alpha: 0.45),
+            ),
             const SizedBox(height: 14),
             Row(
               children: [
@@ -469,15 +453,15 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _fmt(l10n, mostUsed.usageTime),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ],
-                  ),
-                ),
-                Text(
-                  _fmt(l10n, mostUsed.usageTime),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: cs.primary,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
@@ -499,11 +483,14 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
         theme,
         Text(
           l10n.appTimerNoDataYet,
-          style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: cs.onSurfaceVariant,
+          ),
         ),
       );
     }
     final reversed = daily.reversed.toList();
+    final selected = daily[_selectedDay.clamp(0, daily.length - 1)];
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
       decoration: BoxDecoration(
@@ -512,58 +499,78 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.45)),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Wrap(
+            spacing: 10,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                selected == daily.first
+                    ? l10n.commonToday
+                    : _dayLabel(l10n, selected.date),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+              Text(
+                _fmt(l10n, selected.totalTime),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           SizedBox(
-            height: 108,
+            height: 84,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 for (int i = 0; i < reversed.length; i++)
-                  Builder(builder: (_) {
-                    final day = reversed[i];
-                    final origIdx = reversed.length - 1 - i;
-                    final on = _selectedDay == origIdx;
-                    final ratio = day.totalTime.inMilliseconds / maxMs;
-                    final barH = (ratio * 84).clamp(4.0, 84.0);
-                    return Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(() => _selectedDay = origIdx);
-                        },
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            AnimatedOpacity(
-                              opacity: on ? 1 : 0,
-                              duration: const Duration(milliseconds: 160),
-                              child: Text(
-                                _fmtShort(l10n, day.totalTime),
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: cs.primary,
-                                  fontWeight: FontWeight.w700,
+                  Builder(
+                    builder: (_) {
+                      final day = reversed[i];
+                      final origIdx = reversed.length - 1 - i;
+                      final on = _selectedDay == origIdx;
+                      final ratio = day.totalTime.inMilliseconds / maxMs;
+                      final barH = (ratio * 84).clamp(4.0, 84.0);
+                      return Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: on,
+                          label:
+                              '${_dayLabel(l10n, day.date)}, ${_fmt(l10n, day.totalTime)}',
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _selectedDay = origIdx);
+                            },
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOut,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                height: barH,
+                                decoration: BoxDecoration(
+                                  color: on
+                                      ? cs.primary
+                                      : cs.primary.withValues(alpha: 0.25),
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 220),
-                              curve: Curves.easeOut,
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
-                              height: barH,
-                              decoration: BoxDecoration(
-                                color: on
-                                    ? cs.primary
-                                    : cs.primary.withValues(alpha: 0.25),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    },
+                  ),
               ],
             ),
           ),
@@ -573,9 +580,7 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
               for (int i = 0; i < reversed.length; i++)
                 Expanded(
                   child: Text(
-                    reversed.length - 1 - i == 0
-                        ? l10n.commonToday
-                        : _weekdayLetter(l10n, reversed[i].date),
+                    _weekdayLetter(l10n, reversed[i].date),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: _selectedDay == reversed.length - 1 - i
@@ -603,7 +608,9 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
         theme,
         Text(
           l10n.appTimerNoAppUsage,
-          style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: cs.onSurfaceVariant,
+          ),
         ),
       );
     }
@@ -643,8 +650,9 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
   ) {
     final l10n = context.l10n;
     final cs = theme.colorScheme;
-    final pct =
-        sumMs > 0 ? ((app.usageTime.inMilliseconds / sumMs) * 100).round() : 0;
+    final pct = sumMs > 0
+        ? ((app.usageTime.inMilliseconds / sumMs) * 100).round()
+        : 0;
     final ratio = maxMs > 0 ? app.usageTime.inMilliseconds / maxMs : 0.0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
@@ -666,21 +674,28 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    Text(
-                      l10n.appTimerPctOfTotal(pct),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
+                    const SizedBox(height: 2),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 2,
+                      children: [
+                        Text(
+                          _fmt(l10n, app.usageTime),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: top ? cs.primary : cs.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        Text(
+                          l10n.appTimerPctOfTotal(pct),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
-                ),
-              ),
-              Text(
-                _fmt(l10n, app.usageTime),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: top ? cs.primary : cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -707,9 +722,11 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
     final l10n = context.l10n;
     final cs = theme.colorScheme;
     final configs = st.appConfigs.entries.toList()
-      ..sort((a, b) => _nameFor(a.key)
-          .toLowerCase()
-          .compareTo(_nameFor(b.key).toLowerCase()));
+      ..sort(
+        (a, b) => _nameFor(
+          a.key,
+        ).toLowerCase().compareTo(_nameFor(b.key).toLowerCase()),
+      );
     final needReliability = st.featureEnabled && !_overlay;
 
     return ListView(
@@ -732,7 +749,10 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
             elevation: 0,
             color: cs.secondaryContainer.withValues(alpha: 0.55),
             child: ListTile(
-              leading: Icon(Icons.layers_outlined, color: cs.onSecondaryContainer),
+              leading: Icon(
+                Icons.layers_outlined,
+                color: cs.onSecondaryContainer,
+              ),
               title: Text(
                 l10n.appTimerEnableOverlayNudge,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -752,22 +772,21 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
         const SizedBox(height: 12),
         Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.45)),
         const SizedBox(height: 16),
-        Row(
-          children: [
-            Text(
-              l10n.appTimerMonitoredApps,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: cs.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Spacer(),
-            FilledButton.tonalIcon(
-              onPressed: () => _showAddApps(theme),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(l10n.appTimerAddApp),
-            ),
-          ],
+        Text(
+          l10n.appTimerMonitoredApps,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: cs.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.tonalIcon(
+            onPressed: _showAddApps,
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: Text(l10n.appTimerAddApp),
+          ),
         ),
         const SizedBox(height: 12),
         if (configs.isEmpty)
@@ -775,8 +794,11 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
             theme,
             Column(
               children: [
-                Icon(Icons.timelapse_rounded,
-                    color: cs.onSurfaceVariant, size: 28),
+                Icon(
+                  Icons.timelapse_rounded,
+                  color: cs.onSurfaceVariant,
+                  size: 28,
+                ),
                 const SizedBox(height: 10),
                 Text(
                   l10n.appTimerNoAppsYet,
@@ -839,147 +861,67 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
         color: cs.errorContainer.withValues(alpha: 0.45),
         child: Icon(Icons.delete_outline_rounded, color: cs.onErrorContainer),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            Opacity(opacity: on ? 1 : 0.45, child: _avatar(theme, name, 36)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: on ? cs.onSurface : cs.onSurfaceVariant,
-                ),
-              ),
-            ),
-            ActionChip(
-              avatar: const Icon(Icons.schedule_rounded, size: 15),
-              label: Text(limitLabel),
-              onPressed: () => _showLimitPicker(theme, pkg, name, cfg),
-            ),
-            const SizedBox(width: 6),
-            Switch(
-              value: on,
-              onChanged: (v) {
-                HapticFeedback.selectionClick();
-                ref.read(screenTimeProvider.notifier).updateAppTimer(pkg, enabled: v);
-              },
-            ),
-          ],
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        leading: Opacity(
+          opacity: on ? 1 : 0.45,
+          child: _avatar(theme, name, 36),
         ),
+        title: Text(
+          name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: on ? cs.onSurface : cs.onSurfaceVariant,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(
+            children: [
+              Icon(
+                Icons.schedule_rounded,
+                size: 14,
+                color: cs.onSurfaceVariant,
+              ),
+              const SizedBox(width: 4),
+              Flexible(child: Text(limitLabel)),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: cs.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+        trailing: Semantics(
+          label: l10n.appTimerLimitForApp(name),
+          child: Switch(
+            value: on,
+            onChanged: (v) {
+              HapticFeedback.selectionClick();
+              ref
+                  .read(screenTimeProvider.notifier)
+                  .updateAppTimer(pkg, enabled: v);
+            },
+          ),
+        ),
+        onTap: () => _showLimitPicker(theme, pkg, name, cfg),
       ),
     );
   }
 
   // ── Add apps sheet ──
-  void _showAddApps(ThemeData theme) {
+  void _showAddApps() {
     HapticFeedback.selectionClick();
-    final searchCtrl = TextEditingController();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) {
-        return Theme(
-          data: theme,
-          child: StatefulBuilder(builder: (ctx, setSheet) {
-            final l10n = ctx.l10n;
-            final st = ref.read(screenTimeProvider);
-            final all = ref.read(installedAppsProvider);
-            final q = ArabicTextUtils.normalizeForSearch(searchCtrl.text);
-            final list = all
-                .where((a) => a.packageName != 'com.sukoon.launcher')
-                .where((a) =>
-                    q.isEmpty ||
-                    ArabicTextUtils.normalizeForSearch(a.displayName).contains(q) ||
-                    ArabicTextUtils.normalizeForSearch(a.appName).contains(q))
-                .toList()
-              ..sort((a, b) {
-                final ca = st.appConfigs.containsKey(a.packageName) ? 0 : 1;
-                final cb = st.appConfigs.containsKey(b.packageName) ? 0 : 1;
-                if (ca != cb) return ca - cb;
-                return a.displayName
-                    .toLowerCase()
-                    .compareTo(b.displayName.toLowerCase());
-              });
-            return SizedBox(
-              height: MediaQuery.of(ctx).size.height * 0.82,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(ctx).viewInsets.bottom,
-                ),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          l10n.appTimerAddAppsTitle,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: TextField(
-                        controller: searchCtrl,
-                        onChanged: (_) => setSheet(() {}),
-                        decoration: InputDecoration(
-                          hintText: l10n.commonSearchApps,
-                          prefixIcon: const Icon(Icons.search_rounded),
-                          isDense: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: list.length,
-                        itemBuilder: (_, i) {
-                          final app = list[i];
-                          final added = st.appConfigs.containsKey(app.packageName);
-                          return ListTile(
-                            leading: _avatar(theme, app.displayName, 36),
-                            title: Text(app.displayName),
-                            trailing: Icon(
-                              added
-                                  ? Icons.check_circle_rounded
-                                  : Icons.add_circle_outline_rounded,
-                              color: added
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.onSurfaceVariant,
-                            ),
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              final n = ref.read(screenTimeProvider.notifier);
-                              if (added) {
-                                n.removeAppTimer(app.packageName);
-                              } else {
-                                n.addAppTimer(app.packageName);
-                              }
-                              setSheet(() {});
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
-        );
-      },
-    ).whenComplete(searchCtrl.dispose);
+      showDragHandle: true,
+      builder: (_) => const _AddTimerAppsSheet(),
+    );
   }
 
   // ── Limit picker sheet (ChoiceChips like Focus / Kahf) ──
@@ -993,12 +935,15 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
     const presets = [5, 10, 15, 30, 45, 60, 90];
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
       builder: (ctx) {
         final l10n = ctx.l10n;
         return Theme(
           data: theme,
           child: SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1021,8 +966,10 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
                     ),
                     title: Text(l10n.appTimerAskMeEachTime),
                     trailing: cfg.alwaysAsk
-                        ? Icon(Icons.check_rounded,
-                            color: theme.colorScheme.primary)
+                        ? Icon(
+                            Icons.check_rounded,
+                            color: theme.colorScheme.primary,
+                          )
                         : null,
                     onTap: () {
                       ref
@@ -1048,7 +995,9 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
                           label: Text(l10n.commonMinutesSpaced(m)),
                           selected: !cfg.alwaysAsk && cfg.defaultMinutes == m,
                           onSelected: (_) {
-                            ref.read(screenTimeProvider.notifier).updateAppTimer(
+                            ref
+                                .read(screenTimeProvider.notifier)
+                                .updateAppTimer(
                                   pkg,
                                   alwaysAsk: false,
                                   defaultMinutes: m,
@@ -1081,7 +1030,11 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: cs.onSurfaceVariant.withValues(alpha: 0.55), size: 36),
+            Icon(
+              icon,
+              color: cs.onSurfaceVariant.withValues(alpha: 0.55),
+              size: 36,
+            ),
             const SizedBox(height: 14),
             Text(
               title,
@@ -1144,7 +1097,7 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
   }
 
   String _nameFor(String pkg) {
-    final apps = ref.read(installedAppsProvider);
+    final apps = ref.watch(installedAppsProvider);
     for (final a in apps) {
       if (a.packageName == pkg) return a.displayName;
     }
@@ -1159,13 +1112,6 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
     final h = d.inHours;
     final m = d.inMinutes.remainder(60);
     if (h > 0) return l10n.commonHoursMinutes(h, m);
-    return l10n.commonMinutesShort(m);
-  }
-
-  String _fmtShort(AppLocalizations l10n, Duration d) {
-    final h = d.inHours;
-    final m = d.inMinutes.remainder(60);
-    if (h > 0) return m > 0 ? l10n.commonHoursMinutesCompact(h, m) : l10n.commonHoursShort(h);
     return l10n.commonMinutesShort(m);
   }
 
@@ -1197,5 +1143,147 @@ class _AppTimerScreenState extends ConsumerState<AppTimerScreen>
       l10n.weekdaySunNarrow,
     ];
     return wd[(dt.weekday - 1) % 7];
+  }
+}
+
+/// Owns its input state until the modal route has finished closing.
+class _AddTimerAppsSheet extends ConsumerStatefulWidget {
+  const _AddTimerAppsSheet();
+
+  @override
+  ConsumerState<_AddTimerAppsSheet> createState() => _AddTimerAppsSheetState();
+}
+
+class _AddTimerAppsSheetState extends ConsumerState<_AddTimerAppsSheet> {
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final l10n = context.l10n;
+    final configs = ref.watch(screenTimeProvider.select((s) => s.appConfigs));
+    final all = ref.watch(installedAppsProvider);
+    final query = ArabicTextUtils.normalizeForSearch(_searchController.text);
+    final apps =
+        all.where((app) {
+          if (app.packageName == 'com.sukoon.launcher') return false;
+          return query.isEmpty ||
+              ArabicTextUtils.normalizeForSearch(
+                app.displayName,
+              ).contains(query) ||
+              ArabicTextUtils.normalizeForSearch(app.appName).contains(query);
+        }).toList()..sort(
+          (a, b) => a.displayName.toLowerCase().compareTo(
+            b.displayName.toLowerCase(),
+          ),
+        );
+
+    // Keep the sheet above the keyboard instead of subtracting its height
+    // from the list after laying out the fixed header.
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: FractionallySizedBox(
+        heightFactor: 0.82,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 8, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.appTimerAddAppsTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.commonDone,
+                    icon: const Icon(Icons.check_rounded),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (_) => setState(() {}),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: l10n.commonSearchApps,
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: apps.isEmpty
+                  ? SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        l10n.appListNoAppsFound,
+                        textAlign: TextAlign.center,
+                      ),
+                    )
+                  : ListView.builder(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.only(bottom: 16),
+                      itemCount: apps.length,
+                      itemBuilder: (context, index) {
+                        final app = apps[index];
+                        final added = configs.containsKey(app.packageName);
+                        return Semantics(
+                          key: ValueKey(app.packageName),
+                          toggled: added,
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 4,
+                            ),
+                            title: Text(
+                              app.displayName,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            trailing: Icon(
+                              added
+                                  ? Icons.check_circle_rounded
+                                  : Icons.add_circle_outline_rounded,
+                              color: added ? cs.primary : cs.onSurfaceVariant,
+                            ),
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              final notifier = ref.read(
+                                screenTimeProvider.notifier,
+                              );
+                              if (added) {
+                                notifier.removeAppTimer(app.packageName);
+                              } else {
+                                notifier.addAppTimer(app.packageName);
+                              }
+                            },
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -37,12 +37,16 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
     final filteredApps = allApps.where((app) {
       if (normalizedQuery.isEmpty) return true;
       final name = app.customName ?? app.appName;
-      return ArabicTextUtils.normalizeForSearch(name).contains(normalizedQuery) ||
-          ArabicTextUtils.normalizeForSearch(app.appName).contains(normalizedQuery);
+      return ArabicTextUtils.normalizeForSearch(
+            name,
+          ).contains(normalizedQuery) ||
+          ArabicTextUtils.normalizeForSearch(
+            app.appName,
+          ).contains(normalizedQuery);
     }).toList();
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: context.sukoonColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -57,12 +61,16 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.05,
+                        ),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white.withValues(alpha: 0.9),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.9,
+                        ),
                         size: 18,
                       ),
                     ),
@@ -72,10 +80,15 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                     child: Text(
                       context.l10n.folderName(widget.folderName),
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.95),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.95,
+                        ),
                         fontSize: 22,
                         fontWeight: FontWeight.w500,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.5),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          -0.5,
+                        ),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -91,18 +104,28 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.06,
+                  ),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: TextField(
                   controller: _searchController,
                   onChanged: (val) => setState(() => _searchQuery = val),
-                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                  style: TextStyle(
+                    color: context.sukoonColors.textPrimary,
+                    fontSize: 16,
+                  ),
                   decoration: InputDecoration(
                     hintText: context.l10n.commonSearchApps,
-                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                    hintStyle: TextStyle(color: context.sukoonColors.textMuted),
                     border: InputBorder.none,
-                    icon: Icon(Icons.search_rounded, color: Colors.white.withValues(alpha: 0.3)),
+                    icon: Icon(
+                      Icons.search_rounded,
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.3,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -116,19 +139,26 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                 itemBuilder: (context, index) {
                   final app = filteredApps[index];
                   // Watch provider to get current category reactively
-                  final folderState = ref.watch(appFolderProvider);
+                  ref.watch(appFolderProvider);
                   // We need to determine category manually since getCategoryFor doesn't take state
-                  // Wait, getCategoryFor uses state internally inside notifier. 
+                  // Wait, getCategoryFor uses state internally inside notifier.
                   // So we just call notifier.getCategoryFor(). Since we watched folderState, this rebuilds on changes.
-                  final currentCategory = folderNotifier.getCategoryFor(app.packageName);
+                  final currentCategory = folderNotifier.getCategoryFor(
+                    app.packageName,
+                  );
                   final isInFolder = currentCategory == widget.folderName;
 
                   return ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
                     title: Text(
                       app.customName ?? app.appName,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.9,
+                        ),
                         fontSize: 16,
                       ),
                     ),
@@ -138,7 +168,7 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                               context.l10n.folderName(currentCategory),
                             ),
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.4),
+                              color: context.sukoonColors.textMuted,
                               fontSize: 12,
                             ),
                           )
@@ -146,12 +176,22 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                     trailing: Checkbox(
                       value: isInFolder,
                       activeColor: accent,
-                      checkColor: Colors.black,
-                      side: BorderSide(color: Colors.white.withValues(alpha: 0.3), width: 1.5),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                      checkColor: context.sukoonColors.background,
+                      side: BorderSide(
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.3,
+                        ),
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
                       onChanged: (val) {
                         if (val == true) {
-                          folderNotifier.moveAppToFolder(app.packageName, widget.folderName);
+                          folderNotifier.moveAppToFolder(
+                            app.packageName,
+                            widget.folderName,
+                          );
                         } else {
                           // Remove from this folder (reverts to auto-category, which might be this folder if default)
                           folderNotifier.removeAppFromFolder(app.packageName);
@@ -160,7 +200,10 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
                     ),
                     onTap: () {
                       if (!isInFolder) {
-                        folderNotifier.moveAppToFolder(app.packageName, widget.folderName);
+                        folderNotifier.moveAppToFolder(
+                          app.packageName,
+                          widget.folderName,
+                        );
                       } else {
                         folderNotifier.removeAppFromFolder(app.packageName);
                       }

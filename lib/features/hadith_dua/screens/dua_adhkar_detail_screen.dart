@@ -1,3 +1,4 @@
+import '../../../theme/app_palette.dart';
 import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../../../utils/arabic_text_utils.dart';
 import '../../../l10n/l10n.dart';
@@ -96,7 +97,9 @@ class _DuaAdhkarDetailScreenState extends ConsumerState<DuaAdhkarDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = DuaTheme.from(ref.watch(islamicThemeColorsProvider));
+    final t = DuaTheme.from(
+      IslamicThemeColors.fromPalette(context.sukoonColors),
+    );
     final bookmarks = ref.watch(duaBookmarkIdsProvider);
     final dataAsync = widget.isSaved
         ? ref
@@ -413,7 +416,7 @@ class _FilterPill extends StatelessWidget {
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: active
-                      ? Colors.white
+                      ? context.sukoonColors.onAccent
                       : theme.textPrimary.withValues(alpha: 0.7),
                 ),
               ),
@@ -427,7 +430,7 @@ class _FilterPill extends StatelessWidget {
                   fontSize: 11,
                   fontWeight: FontWeight.w400,
                   color: active
-                      ? Colors.white.withValues(alpha: 0.7)
+                      ? context.sukoonColors.onAccent.withValues(alpha: 0.7)
                       : theme.textSecondary.withValues(alpha: 0.5),
                 ),
               ),
@@ -811,10 +814,10 @@ class _CountPill extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: complete
                   ? [
-                      const Icon(
+                      Icon(
                         Icons.check_rounded,
                         size: 17,
-                        color: Colors.white,
+                        color: context.sukoonColors.onAccent,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -824,7 +827,7 @@ class _CountPill extends StatelessWidget {
                           GoogleFonts.inter(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: context.sukoonColors.onAccent,
                           ),
                         ),
                       ),

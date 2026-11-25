@@ -1,3 +1,4 @@
+import '../utils/date_time_format.dart';
 import 'dart:math';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -15,11 +16,19 @@ String _fmtClockDate(BuildContext context, String pattern, DateTime time) {
   try {
     if (pattern == 'HH:mm') return DateFormat.Hm(tag).format(time);
     if (pattern == 'MMMM d') return DateFormat.MMMMd(tag).format(time);
-    return DateFormat(pattern, tag).format(time);
+    return DateFormat(pattern, tag).formatWithEnglishDayPeriod(time);
   } catch (_) {
-    return DateFormat(pattern).format(time);
+    return DateFormat(pattern).formatWithEnglishDayPeriod(time);
   }
 }
+
+// Keep secondary clock labels legible on paper while honoring the user's
+// overall clock opacity preference.
+double _clockLabelOpacity(
+  AppThemeColor theme,
+  double base,
+  double multiplier,
+) => (theme.isLight ? max(base, 0.75) : base) * multiplier;
 
 /// Digital Clock Widget - Classic digital display
 class DigitalClockWidget extends StatelessWidget {
@@ -62,7 +71,9 @@ class DigitalClockWidget extends StatelessWidget {
             fontSize: 20,
             letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 2),
             fontWeight: FontWeight.w300,
-            color: themeColor.color.withValues(alpha: 0.6 * opacityMultiplier),
+            color: themeColor.color.withValues(
+              alpha: _clockLabelOpacity(themeColor, 0.6, opacityMultiplier),
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -117,7 +128,9 @@ class AnalogClockWidget extends StatelessWidget {
             fontSize: 16,
             letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
             fontWeight: FontWeight.w300,
-            color: themeColor.color.withValues(alpha: 0.7 * opacityMultiplier),
+            color: themeColor.color.withValues(
+              alpha: _clockLabelOpacity(themeColor, 0.7, opacityMultiplier),
+            ),
           ),
         ),
       ],
@@ -168,7 +181,9 @@ class MinimalistClockWidget extends StatelessWidget {
             fontSize: 14,
             letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 2),
             fontWeight: FontWeight.w400,
-            color: themeColor.color.withValues(alpha: 0.70 * opacityMultiplier),
+            color: themeColor.color.withValues(
+              alpha: _clockLabelOpacity(themeColor, 0.70, opacityMultiplier),
+            ),
           ),
         ),
       ],
@@ -220,7 +235,9 @@ class BoldClockWidget extends StatelessWidget {
             fontSize: 24,
             letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 6),
             fontWeight: FontWeight.w500,
-            color: themeColor.color.withValues(alpha: 0.6 * opacityMultiplier),
+            color: themeColor.color.withValues(
+              alpha: _clockLabelOpacity(themeColor, 0.6, opacityMultiplier),
+            ),
           ),
         ),
       ],
@@ -279,7 +296,7 @@ class CompactClockWidget extends StatelessWidget {
                 letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 2),
                 fontWeight: FontWeight.w400,
                 color: themeColor.color.withValues(
-                  alpha: 0.7 * opacityMultiplier,
+                  alpha: _clockLabelOpacity(themeColor, 0.7, opacityMultiplier),
                 ),
               ),
             ),
@@ -290,7 +307,7 @@ class CompactClockWidget extends StatelessWidget {
                 letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1),
                 fontWeight: FontWeight.w300,
                 color: themeColor.color.withValues(
-                  alpha: 0.5 * opacityMultiplier,
+                  alpha: _clockLabelOpacity(themeColor, 0.5, opacityMultiplier),
                 ),
               ),
             ),
@@ -430,7 +447,11 @@ class ModernClockWidget extends StatelessWidget {
                         ),
                         fontWeight: FontWeight.w200,
                         color: themeColor.color.withValues(
-                          alpha: 0.5 * opacityMultiplier,
+                          alpha: _clockLabelOpacity(
+                            themeColor,
+                            0.5,
+                            opacityMultiplier,
+                          ),
                         ),
                       ),
                     ),
@@ -445,7 +466,11 @@ class ModernClockWidget extends StatelessWidget {
                           ),
                           fontWeight: FontWeight.w300,
                           color: themeColor.color.withValues(
-                            alpha: 0.6 * opacityMultiplier,
+                            alpha: _clockLabelOpacity(
+                              themeColor,
+                              0.6,
+                              opacityMultiplier,
+                            ),
                           ),
                         ),
                       ),
@@ -461,7 +486,7 @@ class ModernClockWidget extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border.all(
               color: themeColor.color.withValues(
-                alpha: 0.3 * opacityMultiplier,
+                alpha: _clockLabelOpacity(themeColor, 0.3, opacityMultiplier),
               ),
               width: 1,
             ),
@@ -474,7 +499,7 @@ class ModernClockWidget extends StatelessWidget {
               letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
               fontWeight: FontWeight.w300,
               color: themeColor.color.withValues(
-                alpha: 0.7 * opacityMultiplier,
+                alpha: _clockLabelOpacity(themeColor, 0.7, opacityMultiplier),
               ),
             ),
           ),
@@ -575,7 +600,9 @@ class RetroClockWidget extends StatelessWidget {
         color: themeColor.color.withValues(alpha: 0.2 * opacityMultiplier),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: themeColor.color.withValues(alpha: 0.5 * opacityMultiplier),
+          color: themeColor.color.withValues(
+            alpha: _clockLabelOpacity(themeColor, 0.5, opacityMultiplier),
+          ),
           width: 2,
         ),
       ),
@@ -627,7 +654,9 @@ class ElegantClockWidget extends StatelessWidget {
             fontSize: 18,
             letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 4),
             fontWeight: FontWeight.w300,
-            color: themeColor.color.withValues(alpha: 0.5 * opacityMultiplier),
+            color: themeColor.color.withValues(
+              alpha: _clockLabelOpacity(themeColor, 0.5, opacityMultiplier),
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -660,7 +689,11 @@ class ElegantClockWidget extends StatelessWidget {
                       ),
                       fontWeight: FontWeight.w300,
                       color: themeColor.color.withValues(
-                        alpha: 0.6 * opacityMultiplier,
+                        alpha: _clockLabelOpacity(
+                          themeColor,
+                          0.6,
+                          opacityMultiplier,
+                        ),
                       ),
                     ),
                   ),
@@ -672,7 +705,9 @@ class ElegantClockWidget extends StatelessWidget {
         Container(
           height: 1,
           width: 120,
-          color: themeColor.color.withValues(alpha: 0.3 * opacityMultiplier),
+          color: themeColor.color.withValues(
+            alpha: _clockLabelOpacity(themeColor, 0.3, opacityMultiplier),
+          ),
         ),
         const SizedBox(height: 8),
         Text(
@@ -681,7 +716,9 @@ class ElegantClockWidget extends StatelessWidget {
             fontSize: 14,
             letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
             fontWeight: FontWeight.w300,
-            color: themeColor.color.withValues(alpha: 0.5 * opacityMultiplier),
+            color: themeColor.color.withValues(
+              alpha: _clockLabelOpacity(themeColor, 0.5, opacityMultiplier),
+            ),
           ),
         ),
       ],
@@ -715,7 +752,9 @@ class BinaryClockWidget extends StatelessWidget {
             fontSize: 12,
             letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 3),
             fontWeight: FontWeight.w300,
-            color: themeColor.color.withValues(alpha: 0.4 * opacityMultiplier),
+            color: themeColor.color.withValues(
+              alpha: _clockLabelOpacity(themeColor, 0.4, opacityMultiplier),
+            ),
           ),
         ),
         const SizedBox(height: 24),
@@ -750,7 +789,7 @@ class BinaryClockWidget extends StatelessWidget {
               letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 2),
               fontWeight: FontWeight.w300,
               color: themeColor.color.withValues(
-                alpha: 0.5 * opacityMultiplier,
+                alpha: _clockLabelOpacity(themeColor, 0.5, opacityMultiplier),
               ),
             ),
           ),
@@ -762,7 +801,9 @@ class BinaryClockWidget extends StatelessWidget {
             fontSize: 13,
             letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
             fontWeight: FontWeight.w300,
-            color: themeColor.color.withValues(alpha: 0.4 * opacityMultiplier),
+            color: themeColor.color.withValues(
+              alpha: _clockLabelOpacity(themeColor, 0.4, opacityMultiplier),
+            ),
           ),
         ),
       ],
@@ -782,7 +823,7 @@ class BinaryClockWidget extends StatelessWidget {
                 letterSpacing: 1,
                 fontWeight: FontWeight.w400,
                 color: themeColor.color.withValues(
-                  alpha: 0.5 * opacityMultiplier,
+                  alpha: _clockLabelOpacity(themeColor, 0.5, opacityMultiplier),
                 ),
               ),
             ),
@@ -804,7 +845,11 @@ class BinaryClockWidget extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: themeColor.color.withValues(
-                    alpha: 0.3 * opacityMultiplier,
+                    alpha: _clockLabelOpacity(
+                      themeColor,
+                      0.3,
+                      opacityMultiplier,
+                    ),
                   ),
                   width: 1,
                 ),

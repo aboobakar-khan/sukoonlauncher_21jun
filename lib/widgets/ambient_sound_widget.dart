@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,8 +47,8 @@ class AmbientSoundWidget extends ConsumerWidget {
                     : l10n.ambientSoundTitle,
                 style: TextStyle(
                   color: soundState.isPlaying
-                      ? Colors.white.withValues(alpha: 0.7)
-                      : Colors.white.withValues(alpha: 0.35),
+                      ? context.sukoonColors.textPrimary
+                      : context.sukoonColors.textSecondary,
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
                 ),
@@ -72,7 +73,7 @@ class AmbientSoundWidget extends ConsumerWidget {
                 ArabicTextUtils.isRtl(context)
                     ? Icons.chevron_left_rounded
                     : Icons.chevron_right_rounded,
-                color: Colors.white.withValues(alpha: 0.15),
+                color: context.sukoonColors.textSecondary,
                 size: 18,
               ),
           ],
@@ -89,8 +90,8 @@ class AmbientSoundWidget extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Color(0xFF1A1A1A),
+        decoration: BoxDecoration(
+          color: context.sukoonColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -103,7 +104,9 @@ class AmbientSoundWidget extends ConsumerWidget {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.15,
+                  ),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -112,7 +115,7 @@ class AmbientSoundWidget extends ConsumerWidget {
             Text(
               ctx.l10n.ambientSoundsSheetTitle,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: context.sukoonColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
@@ -121,7 +124,7 @@ class AmbientSoundWidget extends ConsumerWidget {
             Text(
               ctx.l10n.ambientSoundsSheetSub,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.4),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -142,22 +145,27 @@ class AmbientSoundWidget extends ConsumerWidget {
                   child: Container(
                     width: (MediaQuery.of(ctx).size.width - 82) / 3,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 14),
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: BoxDecoration(
                       color: isActive
                           ? _sandGold.withValues(alpha: 0.12)
-                          : Colors.white.withValues(alpha: 0.04),
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.04,
+                            ),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isActive
                             ? _sandGold.withValues(alpha: 0.3)
-                            : Colors.white.withValues(alpha: 0.06),
+                            : context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.06,
+                              ),
                       ),
                     ),
                     child: Column(
                       children: [
-                        Text(sound.emoji,
-                            style: const TextStyle(fontSize: 26)),
+                        Text(sound.emoji, style: const TextStyle(fontSize: 26)),
                         const SizedBox(height: 6),
                         Text(
                           ctx.l10n.ambientSoundName(
@@ -167,7 +175,7 @@ class AmbientSoundWidget extends ConsumerWidget {
                           style: TextStyle(
                             color: isActive
                                 ? _sandGold
-                                : Colors.white.withValues(alpha: 0.6),
+                                : context.sukoonColors.textSecondary,
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
                           ),
@@ -190,7 +198,7 @@ class AmbientSoundWidget extends ConsumerWidget {
                     Navigator.pop(ctx);
                   },
                   style: TextButton.styleFrom(
-                    foregroundColor: Colors.white.withValues(alpha: 0.4),
+                    foregroundColor: context.sukoonColors.textSecondary,
                   ),
                   child: Text(ctx.l10n.ambientStopSound),
                 ),

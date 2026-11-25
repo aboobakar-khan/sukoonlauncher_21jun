@@ -10,15 +10,15 @@ import '../l10n/l10n.dart';
 class DhikrAnalyticsWidget extends ConsumerWidget {
   const DhikrAnalyticsWidget({super.key});
 
-  static const Color _cardBg = Color(0xFF111111);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(dhikrHistoryProvider);
     final tasbih = ref.watch(tasbihProvider);
     final green = ref.watch(themeColorProvider).color;
 
-    final realTotal = history.totalAllTime > 0 ? history.totalAllTime : tasbih.totalAllTime;
+    final realTotal = history.totalAllTime > 0
+        ? history.totalAllTime
+        : tasbih.totalAllTime;
 
     return GestureDetector(
       onTap: () {
@@ -31,7 +31,7 @@ class DhikrAnalyticsWidget extends ConsumerWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: _cardBg,
+          color: context.sukoonColors.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: green.withValues(alpha: 0.12)),
         ),
@@ -53,24 +53,30 @@ class DhikrAnalyticsWidget extends ConsumerWidget {
                   Text(
                     context.l10n.dhikrAnalyticsTitle,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: context.sukoonColors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    context.l10n.dhikrAnalyticsSub(_formatNumber(realTotal), tasbih.streakDays),
+                    context.l10n.dhikrAnalyticsSub(
+                      _formatNumber(realTotal),
+                      tasbih.streakDays,
+                    ),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 11,
                     ),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.arrow_forward_ios,
-                color: green.withValues(alpha: 0.4), size: 14),
+            Icon(
+              Icons.arrow_forward_ios,
+              color: green.withValues(alpha: 0.4),
+              size: 14,
+            ),
           ],
         ),
       ),

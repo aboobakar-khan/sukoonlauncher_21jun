@@ -148,7 +148,9 @@ class _NotesWidgetState extends ConsumerState<NotesWidget> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.1,
+                  ),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(

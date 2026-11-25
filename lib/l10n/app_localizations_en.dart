@@ -9,6 +9,18 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
+  String get appearanceDescription => 'Choose a look for every screen.';
+
+  @override
   String get seerahBeginReading => 'Begin reading';
 
   @override
@@ -119,6 +131,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonClose => 'Close';
+
+  @override
+  String get commonBack => 'Back';
 
   @override
   String get commonSearch => 'Search';
@@ -1011,7 +1026,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get favoritesMaxReached => 'Max 7 apps reached — remove one first';
+  String get favoritesMaxReached =>
+      'All 7 favorites are filled — remove one first';
 
   @override
   String get foldersEnableTitle => 'Enable Folder Categorization';
@@ -1204,7 +1220,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeUpdateAvailable => 'Update available';
 
   @override
-  String get homeAddFavoriteApps => 'Add your favorite apps';
+  String get homeAddFavoriteApps => 'Add favorite apps or folders';
 
   @override
   String get appListRenameTitle => 'Rename App';
@@ -1523,11 +1539,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'From minimalist digits to elegant Arabic numerals';
 
   @override
-  String get onboardingPersonaliseItem2Title => 'Wallpapers & Themes';
+  String get onboardingPersonaliseItem2Title => 'Light & Dark Themes';
 
   @override
   String get onboardingPersonaliseItem2Sub =>
-      'Curated Islamic wallpapers and themes';
+      'Choose the appearance that suits you';
 
   @override
   String get onboardingPersonaliseItem3Title => 'Charity Log';
@@ -1565,6 +1581,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingActivateFootnote =>
       'You can change this anytime in Android Settings.';
+
+  @override
+  String get onboardingIntroTitle => 'A quieter home for your day';
+
+  @override
+  String get onboardingIntroBody =>
+      'Prayer, reflection and mindful app use, gathered in one calm place.';
+
+  @override
+  String get onboardingFocusQuestion =>
+      'How long feels right for one focus session?';
+
+  @override
+  String get onboardingFocusHint =>
+      'This sets your starting Pomodoro length. You can adjust it anytime.';
+
+  @override
+  String get onboardingHomeTitle => 'Make Sukoon your home';
+
+  @override
+  String get onboardingHomeBody =>
+      'Bring prayer times, favourite apps and quiet tools to one place. Setting Sukoon as your home app is optional.';
+
+  @override
+  String get onboardingHomeAction => 'Choose Sukoon as home app';
+
+  @override
+  String get onboardingLanguageTitle => 'Which language feels most natural?';
+
+  @override
+  String get onboardingLanguageBody =>
+      'Choose a language for Sukoon. You can change it later in Settings.';
 
   @override
   String get permissionsSubtitle => 'Transparency · You are in control';
@@ -2010,40 +2058,155 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zenAmbientSoundOff => 'Ambient sound · Off';
 
   @override
-  String get zenQuote1 => 'Don\'t give up';
+  String get zenQuote1 => 'The dunya can wait.';
 
   @override
-  String get zenQuote2 => 'Be present';
+  String get zenQuote2 => 'Less noise, more dhikr.';
 
   @override
-  String get zenQuote3 => 'Breathe deeply';
+  String get zenQuote3 => 'Renew your niyyah.';
 
   @override
-  String get zenQuote4 => 'Find your calm';
+  String get zenQuote4 => 'Seek barakah, not busyness.';
 
   @override
-  String get zenQuote5 => 'This moment matters';
+  String get zenQuote5 => 'Let your heart find sukoon.';
 
   @override
-  String get zenQuote6 => 'Let go of distractions';
+  String get zenQuote6 => 'Return to your Creator, not your feed.';
 
   @override
-  String get zenQuote7 => 'You are enough';
+  String get zenQuote7 => 'Guard your precious time.';
 
   @override
-  String get zenQuote8 => 'Stay grounded';
+  String get zenQuote8 => 'Let go, and trust Allah.';
 
   @override
-  String get zenQuote9 => 'Embrace the silence';
+  String get zenQuote9 => 'Make room for remembrance.';
 
   @override
-  String get zenQuote10 => 'Peace begins within';
+  String get zenQuote10 => 'Make time for your akhirah.';
 
   @override
-  String get zenQuote11 => 'Rest your mind';
+  String get zenQuote11 => 'May this moment bring you closer to Allah.';
 
   @override
-  String get zenQuote12 => 'You chose this';
+  String get zenQuote12 => 'Begin again, with a sincere heart.';
+
+  @override
+  String get zenQuote13 => 'Take a breath. Remember Allah.';
+
+  @override
+  String get zenQuote14 => 'A quiet moment for your soul.';
+
+  @override
+  String get zenQuote15 => 'Let gratitude soften your heart.';
+
+  @override
+  String get zenQuote16 => 'Trust Allah with what lies ahead.';
+
+  @override
+  String get zenQuote17 => 'Choose what nourishes your soul.';
+
+  @override
+  String get zenQuote18 => 'A little sabr, a little stillness.';
+
+  @override
+  String get zenQuote19 => 'Your heart deserves a gentle pause.';
+
+  @override
+  String get zenQuote20 => 'Carry your intention with care.';
+
+  @override
+  String get zenQuote21 => 'Save a little space for dua.';
+
+  @override
+  String get zenQuote22 => 'Notice the blessings around you.';
+
+  @override
+  String get zenQuote23 => 'Choose presence over scrolling.';
+
+  @override
+  String get zenQuote24 => 'Give your heart a moment of dhikr.';
+
+  @override
+  String get zenQuote25 => 'Take the next step with tawakkul.';
+
+  @override
+  String get zenQuote26 => 'Let this pause renew your purpose.';
+
+  @override
+  String get zenQuote27 => 'Simple moments can hold sincere intentions.';
+
+  @override
+  String get zenQuote28 => 'Keep what brings you nearer to Allah.';
+
+  @override
+  String get zenQuote29 => 'Be gentle with your journey.';
+
+  @override
+  String get zenQuote30 => 'Remember what truly lasts.';
+
+  @override
+  String get zenQuote31 => 'Notice Allah’s blessings in the ordinary.';
+
+  @override
+  String get zenQuote32 => 'Begin with gratitude.';
+
+  @override
+  String get zenQuote33 => 'Care for the time entrusted to you.';
+
+  @override
+  String get zenQuote34 => 'Rest from the feed. Return to what matters.';
+
+  @override
+  String get zenQuote35 => 'A small pause can hold a sincere dua.';
+
+  @override
+  String get zenQuote36 => 'Set your worries down for a moment.';
+
+  @override
+  String get zenQuote37 => 'Meet this moment with sabr.';
+
+  @override
+  String get zenQuote38 =>
+      'Choose a little less, with a little more intention.';
+
+  @override
+  String get zenQuote39 => 'Leave room for what is lasting.';
+
+  @override
+  String get zenQuote40 => 'Let your intention lead your time.';
+
+  @override
+  String get zenQuote41 => 'A moment of stillness, a heart turned to Allah.';
+
+  @override
+  String get zenQuote42 => 'Offer this moment a better intention.';
+
+  @override
+  String get zenQuote43 => 'Take a little time for your soul.';
+
+  @override
+  String get zenQuote44 => 'Let shukr shape your day.';
+
+  @override
+  String get zenQuote45 => 'Quiet the screen. Reconnect with your purpose.';
+
+  @override
+  String get zenQuote46 => 'Let the akhirah give today its meaning.';
+
+  @override
+  String get zenQuote47 => 'Keep your hope in Allah.';
+
+  @override
+  String get zenQuote48 => 'Breathe, and make a little dhikr.';
+
+  @override
+  String get zenQuote49 => 'May your time be filled with barakah.';
+
+  @override
+  String get zenQuote50 => 'Bismillah. Begin with purpose.';
 
   @override
   String sessionTimerHowLong(String appName) {
@@ -2051,15 +2214,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sessionTimerIntention => 'Set an intention before you dive in.';
+  String get sessionTimerCloseApp => 'Close app';
+
+  @override
+  String get favoritesAppsTab => 'Apps';
+
+  @override
+  String get favoritesFoldersTab => 'Folders';
+
+  @override
+  String get favoritesSearchHint => 'Search apps or folders…';
+
+  @override
+  String get favoritesEmptyFolder => 'No apps in this folder yet';
+
+  @override
+  String favoritesFolderAppCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps',
+      one: '1 app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoritesNoFolders => 'No folders found';
+
+  @override
+  String get sessionTimerIntention =>
+      'Your time is precious.\nTake only what you need.';
 
   @override
   String sessionTimerAlreadyToday(String time) {
     return 'Already $time on this today';
   }
-
-  @override
-  String get sessionTimerNoLimit => 'Open without a limit';
 
   @override
   String sessionTimerTimesUp(String appName) {
@@ -2805,6 +2995,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hubBlockerTurnOffPerm => 'Turn off permanently';
+
+  @override
+  String get hubBlockerDhikrPauseTitle => 'Pause the blocker?';
+
+  @override
+  String get hubBlockerDhikrDeleteTitle => 'Delete this block rule?';
+
+  @override
+  String get hubBlockerDhikrPrompt =>
+      'Recite SubhanAllah 100 times to continue.';
+
+  @override
+  String hubBlockerDhikrProgress(int count) {
+    return '$count / 100';
+  }
+
+  @override
+  String get hubBlockerDhikrTap => 'Tap once for each recitation';
+
+  @override
+  String get hubBlockerDhikrPauseAction => 'Pause until tomorrow';
+
+  @override
+  String get hubBlockerDhikrDeleteAction => 'Delete rule';
 
   @override
   String get hubBlockerBlocksDistractions => 'Blocks common distractions';

@@ -45,7 +45,7 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context); // Required for AutomaticKeepAliveClientMixin
-    
+
     final arabicFont = ref.watch(arabicFontProvider);
     final currentTheme = ref.watch(themeColorProvider);
     final accent = currentTheme.color;
@@ -63,88 +63,88 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
     return EdgeToEdge(
       bottom: false,
       child: Container(
-      color: Colors.transparent,
-      child: Column(
-        children: [
-          Expanded(
-            // RepaintBoundary isolates the scrollable content into its own
-            // compositing layer. Any repaint triggered by scroll position
-            // changes (child widgets listening to providers) stays within
-            // this boundary and does not propagate up to the PageView's
-            // Stack — preventing the layout thrash that causes card bouncing.
-            child: RepaintBoundary(
-              child: SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                children: [
-                  const SizedBox(height: 12),
+        color: Colors.transparent,
+        child: Column(
+          children: [
+            Expanded(
+              // RepaintBoundary isolates the scrollable content into its own
+              // compositing layer. Any repaint triggered by scroll position
+              // changes (child widgets listening to providers) stays within
+              // this boundary and does not propagate up to the PageView's
+              // Stack — preventing the layout thrash that causes card bouncing.
+              child: RepaintBoundary(
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 12),
 
-                  // ─── Prayer Alarm (Salah Wake) — TOP since it shows Ramadan times ──
+                      // ─── Prayer Alarm (Salah Wake) — TOP since it shows Ramadan times ──
                       if (visNotifier.isVisible(
                         DashboardWidget.prayerAlarm,
                       )) ...[
-                    const PrayerAlarmDashboardCard(),
-                    _sectionGap(accent),
-                  ],
+                        const PrayerAlarmDashboardCard(),
+                        _sectionGap(accent),
+                      ],
 
-                  // ─── Verse of the Moment ───────────────────────
+                      // ─── Verse of the Moment ───────────────────────
                       if (visNotifier.isVisible(
                         DashboardWidget.verseOfMoment,
                       )) ...[
-                    _buildVerseCard(ref, arabicFont, accent),
-                    _sectionGap(accent),
-                  ],
+                        _buildVerseCard(ref, arabicFont, accent),
+                        _sectionGap(accent),
+                      ],
 
-                  // ─── Dhikr Summary — tap to open counter ──
+                      // ─── Dhikr Summary — tap to open counter ──
                       if (visNotifier.isVisible(
                         DashboardWidget.dhikrSummary,
                       )) ...[
-                    const DhikrSummaryWidget(),
-                    _sectionGap(accent),
-                  ],
+                        const DhikrSummaryWidget(),
+                        _sectionGap(accent),
+                      ],
 
-                  // ─── Prayer Tracker ─────────────────────────────
+                      // ─── Prayer Tracker ─────────────────────────────
                       if (visNotifier.isVisible(
                         DashboardWidget.prayerTracker,
                       )) ...[
-                    const PrayerTrackerWidget(),
-                    _sectionGap(accent),
-                  ],
+                        const PrayerTrackerWidget(),
+                        _sectionGap(accent),
+                      ],
 
-                  // ─── Deen Mode — Quick Entry (below Salah tracker) ──
-                  if (visNotifier.isVisible(DashboardWidget.deenMode)) ...[
-                    _buildDeenModeCard(context, ref, accent),
-                    _sectionGap(accent),
-                  ],
+                      // ─── Deen Mode — Quick Entry (below Salah tracker) ──
+                      if (visNotifier.isVisible(DashboardWidget.deenMode)) ...[
+                        _buildDeenModeCard(context, ref, accent),
+                        _sectionGap(accent),
+                      ],
 
-                  // ─── Charity Log ───────────────────────────────
+                      // ─── Charity Log ───────────────────────────────
                       if (visNotifier.isVisible(
                         DashboardWidget.charityLog,
                       )) ...[
-                    const CharityLogWidget(),
-                    _sectionGap(accent),
-                  ],
+                        const CharityLogWidget(),
+                        _sectionGap(accent),
+                      ],
 
-                  // ─── Calendar ──────────────────────────────────
-                  if (visNotifier.isVisible(DashboardWidget.calendar)) ...[
-                    CalendarWidget(onExpand: () {}),
-                  ],
+                      // ─── Calendar ──────────────────────────────────
+                      if (visNotifier.isVisible(DashboardWidget.calendar)) ...[
+                        CalendarWidget(onExpand: () {}),
+                      ],
 
-                  const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                  // ─── Compact footer: Widgets · Donate · Rate · Settings ──
-                  _buildFooter(context, accent),
+                      // ─── Compact footer: Widgets · Donate · Rate · Settings ──
+                      _buildFooter(context, accent),
 
-                  SizedBox(height: 28 + bottomInset),
-                ],
-              ),
-            ),     // closes RepaintBoundary child (SingleChildScrollView)
-          ),       // closes RepaintBoundary
-          ),       // closes Expanded child
-        ],
-      ),
-      ),         // closes Container child of EdgeToEdge
+                      SizedBox(height: 28 + bottomInset),
+                    ],
+                  ),
+                ), // closes RepaintBoundary child (SingleChildScrollView)
+              ), // closes RepaintBoundary
+            ), // closes Expanded child
+          ],
+        ),
+      ), // closes Container child of EdgeToEdge
     );
   }
 
@@ -162,13 +162,13 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
       (
         icon: Icons.favorite_rounded,
         label: context.l10n.appListFooterDonate,
-        color: Colors.white,
+        color: context.sukoonColors.textPrimary,
         onTap: () => showDonationScreen(context),
       ),
       (
         icon: Icons.star_border_rounded,
         label: context.l10n.appListFooterRate,
-        color: Colors.white,
+        color: context.sukoonColors.textPrimary,
         onTap: () async {
           await showRateSukoonPage(context);
         },
@@ -176,7 +176,7 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
       (
         icon: Icons.settings_outlined,
         label: context.l10n.notifTabSettings,
-        color: Colors.white,
+        color: context.sukoonColors.textPrimary,
         onTap: () {
           Navigator.push(
             context,
@@ -194,7 +194,7 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
             Container(
               width: 1,
               height: 14,
-              color: Colors.white.withValues(alpha: 0.08),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.08),
             ),
           Expanded(
             child: GestureDetector(
@@ -257,8 +257,8 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-              accent.withValues(alpha: 0.12),
-              accent.withValues(alpha: 0.03),
+                accent.withValues(alpha: 0.12),
+                accent.withValues(alpha: 0.03),
               ],
             ),
             borderRadius: BorderRadius.circular(1),
@@ -318,7 +318,7 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
                       Text(
                         context.l10n.dashboardDeenMode,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: context.sukoonColors.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           letterSpacing:
@@ -332,7 +332,7 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
                       Text(
                         context.l10n.dashboardDeenSummary,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.35),
+                          color: context.sukoonColors.textSecondary,
                           fontSize: 11,
                           fontWeight: FontWeight.w400,
                         ),
@@ -414,7 +414,9 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.025),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.025,
+                  ),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: accent.withValues(alpha: 0.18)),
                 ),
@@ -463,14 +465,14 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
                                 : Icons.bookmark_border_rounded,
                             color: isSaved
                                 ? accent.withValues(alpha: 0.7)
-                                : Colors.white.withValues(alpha: 0.18),
+                                : context.sukoonColors.textSecondary,
                             size: 18,
                           ),
                         ),
                         const SizedBox(width: 10),
                         Icon(
                           Icons.refresh_rounded,
-                          color: Colors.white.withValues(alpha: 0.12),
+                          color: context.sukoonColors.textSecondary,
                           size: 14,
                         ),
                       ],
@@ -482,7 +484,7 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
                       textAlign: TextAlign.end,
                       textDirection: TextDirection.rtl,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.92),
+                        color: context.sukoonColors.textPrimary,
                         fontSize: 22,
                         height: 1.9,
                         fontWeight: FontWeight.w400,
@@ -496,7 +498,7 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
                         verse['translation'] as String,
                         textAlign: TextAlign.start,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.5),
+                          color: context.sukoonColors.textSecondary,
                           fontSize: 13,
                           height: 1.55,
                         ),
@@ -662,7 +664,7 @@ class _EditWidgetsSheet extends ConsumerWidget {
     return Container(
       constraints: BoxConstraints(maxHeight: screenHeight * 0.65),
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: context.sukoonColors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border.all(color: accent.withValues(alpha: 0.12)),
       ),
@@ -676,7 +678,7 @@ class _EditWidgetsSheet extends ConsumerWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -700,7 +702,7 @@ class _EditWidgetsSheet extends ConsumerWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: context.sukoonColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       letterSpacing:
@@ -721,7 +723,7 @@ class _EditWidgetsSheet extends ConsumerWidget {
                   icon: Icon(
                     Icons.close_rounded,
                     size: 16,
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: context.sukoonColors.textSecondary,
                   ),
                 ),
               ],
@@ -733,7 +735,7 @@ class _EditWidgetsSheet extends ConsumerWidget {
             child: Text(
               context.l10n.dashboardWidgetsHint,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 12,
                 height: 1.4,
               ),
@@ -745,125 +747,132 @@ class _EditWidgetsSheet extends ConsumerWidget {
           Flexible(
             child: Builder(
               builder: (context) {
-              // Filter out qadhaTracker — moved to Prayer Analytics page
-              final widgets = DashboardWidget.values
-                  .where((w) => w != DashboardWidget.qadhaTracker)
-                  .toList();
-              return ListView.separated(
-                shrinkWrap: true,
+                // Filter out qadhaTracker — moved to Prayer Analytics page
+                final widgets = DashboardWidget.values
+                    .where((w) => w != DashboardWidget.qadhaTracker)
+                    .toList();
+                return ListView.separated(
+                  shrinkWrap: true,
                   padding: EdgeInsetsDirectional.fromSTEB(
                     20,
                     0,
                     20,
                     bottomPadding + 20,
                   ),
-                itemCount: widgets.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 4),
-                itemBuilder: (context, index) {
-                  final widget = widgets[index];
-                final isVisible = notifier.isVisible(widget);
+                  itemCount: widgets.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 4),
+                  itemBuilder: (context, index) {
+                    final widget = widgets[index];
+                    final isVisible = notifier.isVisible(widget);
 
-                return Semantics(
-                  container: true,
-                  label: context.l10n.dashboardLabel(widget.label),
-                  toggled: isVisible,
-                  button: true,
-                  onTap: () => notifier.toggle(widget),
-                  child: GestureDetector(
-                    onTap: () => notifier.toggle(widget),
-                    behavior: HitTestBehavior.opaque,
-                    child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
-                        ),
-                    decoration: BoxDecoration(
-                      color: isVisible
-                          ? accent.withValues(alpha: 0.06)
-                          : Colors.white.withValues(alpha: 0.02),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isVisible
-                            ? accent.withValues(alpha: 0.18)
-                            : Colors.white.withValues(alpha: 0.05),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        // Widget icon
-                        AnimatedContainer(
+                    return Semantics(
+                      container: true,
+                      label: context.l10n.dashboardLabel(widget.label),
+                      toggled: isVisible,
+                      button: true,
+                      onTap: () => notifier.toggle(widget),
+                      child: GestureDetector(
+                        onTap: () => notifier.toggle(widget),
+                        behavior: HitTestBehavior.opaque,
+                        child: AnimatedContainer(
                           duration: const Duration(milliseconds: 250),
-                          padding: const EdgeInsets.all(8),
+                          curve: Curves.easeOutCubic,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
                           decoration: BoxDecoration(
                             color: isVisible
-                                ? accent.withValues(alpha: 0.12)
-                                : Colors.white.withValues(alpha: 0.04),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(
-                            _iconFor(widget),
-                            size: 18,
-                            color: isVisible
-                                ? accent.withValues(alpha: 0.8)
-                                : Colors.white.withValues(alpha: 0.25),
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        // Widget name
-                        Expanded(
-                          child: Text(
-                                context.l10n.dashboardLabel(widget.label),
-                            style: TextStyle(
+                                ? accent.withValues(alpha: 0.06)
+                                : context.sukoonColors.textPrimary.withValues(
+                                    alpha: 0.02,
+                                  ),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
                               color: isVisible
-                                  ? Colors.white.withValues(alpha: 0.85)
-                                  : Colors.white.withValues(alpha: 0.35),
-                              fontSize: 14,
-                                  fontWeight: isVisible
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
-                                  letterSpacing:
-                                      Localizations.localeOf(
-                                            context,
-                                          ).languageCode ==
-                                          'ar'
-                                      ? 0
-                                      : -0.2,
+                                  ? accent.withValues(alpha: 0.18)
+                                  : context.sukoonColors.textPrimary.withValues(
+                                      alpha: 0.05,
+                                    ),
                             ),
                           ),
-                        ),
-                        // Toggle switch
-                        SizedBox(
-                          height: 28,
-                          child: FittedBox(
-                            child: Switch.adaptive(
-                              value: isVisible,
-                              onChanged: (_) {
-                                notifier.toggle(widget);
-                              },
-                                  activeTrackColor: accent.withValues(
-                                    alpha: 0.3,
-                                  ),
-                              thumbColor: WidgetStateProperty.resolveWith(
-                                    (states) =>
-                                        states.contains(WidgetState.selected)
-                                    ? accent
-                                    : Colors.white.withValues(alpha: 0.3),
+                          child: Row(
+                            children: [
+                              // Widget icon
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 250),
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: isVisible
+                                      ? accent.withValues(alpha: 0.12)
+                                      : context.sukoonColors.textPrimary
+                                            .withValues(alpha: 0.04),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  _iconFor(widget),
+                                  size: 18,
+                                  color: isVisible
+                                      ? accent.withValues(alpha: 0.8)
+                                      : context.sukoonColors.textSecondary,
+                                ),
                               ),
-                                  inactiveTrackColor: Colors.white.withValues(
-                                    alpha: 0.08,
+                              const SizedBox(width: 14),
+                              // Widget name
+                              Expanded(
+                                child: Text(
+                                  context.l10n.dashboardLabel(widget.label),
+                                  style: TextStyle(
+                                    color: isVisible
+                                        ? context.sukoonColors.textPrimary
+                                        : context.sukoonColors.textSecondary,
+                                    fontSize: 14,
+                                    fontWeight: isVisible
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                    letterSpacing:
+                                        Localizations.localeOf(
+                                              context,
+                                            ).languageCode ==
+                                            'ar'
+                                        ? 0
+                                        : -0.2,
                                   ),
-                            ),
+                                ),
+                              ),
+                              // Toggle switch
+                              SizedBox(
+                                height: 28,
+                                child: FittedBox(
+                                  child: Switch.adaptive(
+                                    value: isVisible,
+                                    onChanged: (_) {
+                                      notifier.toggle(widget);
+                                    },
+                                    activeTrackColor: accent.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                    thumbColor: WidgetStateProperty.resolveWith(
+                                      (states) =>
+                                          states.contains(WidgetState.selected)
+                                          ? accent
+                                          : context.sukoonColors.textPrimary
+                                                .withValues(alpha: 0.3),
+                                    ),
+                                    inactiveTrackColor: context
+                                        .sukoonColors
+                                        .textPrimary
+                                        .withValues(alpha: 0.08),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                    ),
-                  ),
+                      ),
+                    );
+                  },
                 );
-              },
-              );
               },
             ),
           ),

@@ -277,13 +277,13 @@ class _ThemeSwatches extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final columns = MediaQuery.textScalerOf(context).scale(14) > 20 ? 2 : 3;
+      const columns = 2;
       final width = (constraints.maxWidth - 8 * (columns - 1)) / columns;
       return Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final theme in ReaderTheme.values)
+          for (final theme in [ReaderTheme.paper, ReaderTheme.night])
             SizedBox(
               width: width,
               child: _ThemeSwatch(

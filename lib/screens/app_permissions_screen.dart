@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -194,8 +195,9 @@ class _AppPermissionsScreenState extends State<AppPermissionsScreen> {
             'checkSpecialPermission',
             {'type': p.settingsKey},
           );
-          results[p.name] =
-              (granted == true) ? PermissionStatus.granted : PermissionStatus.denied;
+          results[p.name] = (granted == true)
+              ? PermissionStatus.granted
+              : PermissionStatus.denied;
         } catch (_) {
           results[p.name] = PermissionStatus.denied;
         }
@@ -224,17 +226,17 @@ class _AppPermissionsScreenState extends State<AppPermissionsScreen> {
       .where((p) => p.importance == _PermImportance.critical && _isGranted(p))
       .length;
 
-  int get _criticalTotal =>
-      _permissions.where((p) => p.importance == _PermImportance.critical).length;
+  int get _criticalTotal => _permissions
+      .where((p) => p.importance == _PermImportance.critical)
+      .length;
 
   static const _settingsChannel = MethodChannel('app_settings');
 
   Future<void> _openPermissionSettings(_PermEntry p) async {
     try {
-      await _settingsChannel.invokeMethod(
-        'openPermissionSettings',
-        {'type': p.settingsKey},
-      );
+      await _settingsChannel.invokeMethod('openPermissionSettings', {
+        'type': p.settingsKey,
+      });
     } catch (_) {
       await openAppSettings();
     }
@@ -286,19 +288,24 @@ class _AppPermissionsScreenState extends State<AppPermissionsScreen> {
 
     return SwipeBackWrapper(
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: context.sukoonColors.background,
         body: SafeArea(
           child: Column(
             children: [
-              _Header(onRefresh: () {
-                setState(() => _loading = true);
-                _fetchStatuses();
-              }),
+              _Header(
+                onRefresh: () {
+                  setState(() => _loading = true);
+                  _fetchStatuses();
+                },
+              ),
               Expanded(
                 child: _loading
                     ? const Center(
                         child: CircularProgressIndicator(
-                            color: accent, strokeWidth: 2))
+                          color: accent,
+                          strokeWidth: 2,
+                        ),
+                      )
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(20, 12, 20, 36),
                         children: [
@@ -315,12 +322,14 @@ class _AppPermissionsScreenState extends State<AppPermissionsScreen> {
                                 : const Color(0xFFF44336),
                           ),
                           const SizedBox(height: 8),
-                          ...critical.map((p) => _PermTile(
-                                entry: p,
-                                granted: _isGranted(p),
-                                status: _statuses[p.name],
-                                onToggle: () => _toggle(p),
-                              )),
+                          ...critical.map(
+                            (p) => _PermTile(
+                              entry: p,
+                              granted: _isGranted(p),
+                              status: _statuses[p.name],
+                              onToggle: () => _toggle(p),
+                            ),
+                          ),
                           const SizedBox(height: 20),
                           _SectionLabel(
                             label: context.l10n.permissionsOptionalHeader,
@@ -328,12 +337,14 @@ class _AppPermissionsScreenState extends State<AppPermissionsScreen> {
                             badgeColor: const Color(0xFF9E9E9E),
                           ),
                           const SizedBox(height: 8),
-                          ...recommended.map((p) => _PermTile(
-                                entry: p,
-                                granted: _isGranted(p),
-                                status: _statuses[p.name],
-                                onToggle: () => _toggle(p),
-                              )),
+                          ...recommended.map(
+                            (p) => _PermTile(
+                              entry: p,
+                              granted: _isGranted(p),
+                              status: _statuses[p.name],
+                              onToggle: () => _toggle(p),
+                            ),
+                          ),
                           const SizedBox(height: 20),
                           const _InfoNote(),
                         ],
@@ -367,11 +378,14 @@ class _Header extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.arrow_back_ios_new_rounded,
-                  color: Colors.white54, size: 16),
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: context.sukoonColors.textPrimary.withValues(alpha: .54),
+                size: 16,
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -382,15 +396,21 @@ class _Header extends StatelessWidget {
                 Text(
                   context.l10n.settingsAppPermissions,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.sukoonColors.textPrimary,
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.3),
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      -0.3,
+                    ),
                   ),
                 ),
                 Text(
                   context.l10n.permissionsSubtitle,
-                  style: const TextStyle(color: Colors.white38, fontSize: 11),
+                  style: TextStyle(
+                    color: context.sukoonColors.textMuted,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
@@ -401,11 +421,14 @@ class _Header extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.refresh_rounded,
-                  color: Colors.white38, size: 18),
+              child: Icon(
+                Icons.refresh_rounded,
+                color: context.sukoonColors.textPrimary.withValues(alpha: .38),
+                size: 18,
+              ),
             ),
           ),
         ],
@@ -426,8 +449,9 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final allGood = critical == criticalTotal;
-    final statusColor =
-        allGood ? const Color(0xFF4CAF50) : const Color(0xFFF44336);
+    final statusColor = allGood
+        ? const Color(0xFF4CAF50)
+        : const Color(0xFFF44336);
     final missing = criticalTotal - critical;
 
     return Container(
@@ -447,9 +471,7 @@ class _SummaryCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              allGood
-                  ? Icons.verified_user_rounded
-                  : Icons.shield_outlined,
+              allGood ? Icons.verified_user_rounded : Icons.shield_outlined,
               color: statusColor,
               size: 22,
             ),
@@ -464,7 +486,9 @@ class _SummaryCard extends StatelessWidget {
                       ? context.l10n.permissionsAllGrantedTitle
                       : context.l10n.permissionsMissingTitle(missing),
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.9,
+                    ),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -475,7 +499,7 @@ class _SummaryCard extends StatelessWidget {
                       ? context.l10n.permissionsAllGrantedSub
                       : context.l10n.permissionsMissingSub,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.4),
+                    color: context.sukoonColors.textMuted,
                     fontSize: 11,
                   ),
                 ),
@@ -496,8 +520,11 @@ class _SectionLabel extends StatelessWidget {
   final String label;
   final String badge;
   final Color badgeColor;
-  const _SectionLabel(
-      {required this.label, required this.badge, required this.badgeColor});
+  const _SectionLabel({
+    required this.label,
+    required this.badge,
+    required this.badgeColor,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -518,7 +545,7 @@ class _SectionLabel extends StatelessWidget {
             fontSize: 11,
             letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.4),
             fontWeight: FontWeight.w700,
-            color: Colors.white.withValues(alpha: 0.35),
+            color: context.sukoonColors.textMuted,
           ),
         ),
         const SizedBox(width: 8),
@@ -689,183 +716,222 @@ class _PermTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final concern = _localizedConcern(l10n);
+    final compact =
+        MediaQuery.sizeOf(context).width < 360 ||
+        MediaQuery.textScalerOf(context).scale(14) > 18;
+    final statusPill = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: _statusColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        _localizedStatusLabel(l10n),
+        style: TextStyle(
+          color: _statusColor,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: granted
             ? entry.color.withValues(alpha: 0.05)
-            : Colors.white.withValues(alpha: 0.03),
+            : context.sukoonColors.textPrimary.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: granted
               ? entry.color.withValues(alpha: 0.18)
-              : Colors.white.withValues(alpha: 0.07),
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.07),
         ),
       ),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          tilePadding:
-              const EdgeInsetsDirectional.only(start: 14, end: 6, top: 2, bottom: 2),
-          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-          iconColor: Colors.white24,
-          collapsedIconColor: Colors.white.withValues(alpha: 0.15),
-          leading: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: entry.color
-                      .withValues(alpha: granted ? 0.18 : 0.09),
-                  borderRadius: BorderRadius.circular(11),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: const EdgeInsetsDirectional.only(
+              start: 14,
+              end: 6,
+              top: 2,
+              bottom: 2,
+            ),
+            childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            iconColor: context.sukoonColors.textPrimary.withValues(alpha: .24),
+            collapsedIconColor: context.sukoonColors.textPrimary.withValues(
+              alpha: 0.15,
+            ),
+            leading: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: entry.color.withValues(alpha: granted ? 0.18 : 0.09),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    entry.icon,
+                    color: entry.color.withValues(alpha: granted ? 1.0 : 0.5),
+                    size: 20,
+                  ),
                 ),
-                child: Icon(entry.icon,
-                    color: entry.color
-                        .withValues(alpha: granted ? 1.0 : 0.5),
-                    size: 20),
+                if (!granted && entry.importance == _PermImportance.critical)
+                  PositionedDirectional(
+                    top: -3,
+                    end: -3,
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF44336),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            title: Text(
+              _localizedName(l10n),
+              style: TextStyle(
+                color: context.sukoonColors.textPrimary.withValues(
+                  alpha: granted ? 0.95 : 0.65,
+                ),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
-              if (!granted &&
-                  entry.importance == _PermImportance.critical)
-                PositionedDirectional(
-                  top: -3,
-                  end: -3,
-                  child: Container(
-                    width: 10,
-                    height: 10,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF44336),
-                      shape: BoxShape.circle,
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _localizedSubtitle(l10n),
+                    style: TextStyle(
+                      color: context.sukoonColors.textMuted,
+                      fontSize: 11,
+                    ),
+                  ),
+                  if (compact) ...[const SizedBox(height: 4), statusPill],
+                ],
+              ),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!compact) ...[statusPill, const SizedBox(width: 6)],
+                // ON/OFF toggle
+                GestureDetector(
+                  onTap: onToggle,
+                  child: _ToggleSwitch(
+                    value: granted,
+                    activeColor: entry.color,
+                  ),
+                ),
+                const SizedBox(width: 4),
+              ],
+            ),
+            children: [
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: entry.color.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      _localizedFeature(l10n),
+                      style: TextStyle(
+                        color: entry.color,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.05,
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      entry.importance == _PermImportance.critical
+                          ? l10n.permissionsBadgeEssential
+                          : l10n.permissionsBadgeOptional,
+                      style: TextStyle(
+                        color: context.sukoonColors.textSecondary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                _localizedPurpose(l10n),
+                style: TextStyle(
+                  color: context.sukoonColors.textSecondary,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
+              ),
+              if (concern != null) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.04,
+                    ),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.08,
+                      ),
+                    ),
+                  ),
+                  child: Text(
+                    concern,
+                    style: TextStyle(
+                      color: context.sukoonColors.textMuted,
+                      fontSize: 12,
+                      height: 1.45,
                     ),
                   ),
                 ),
-            ],
-          ),
-          title: Text(
-            _localizedName(l10n),
-            style: TextStyle(
-              color: Colors.white
-                  .withValues(alpha: granted ? 0.95 : 0.65),
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              _localizedSubtitle(l10n),
-              style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.3),
-                  fontSize: 11),
-            ),
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Status pill
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: _statusColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  _localizedStatusLabel(l10n),
-                  style: TextStyle(
-                    color: _statusColor,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              // ON/OFF toggle
-              GestureDetector(
-                onTap: onToggle,
-                child: _ToggleSwitch(
-                    value: granted, activeColor: entry.color),
-              ),
-              const SizedBox(width: 4),
-            ],
-          ),
-          children: [
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: entry.color.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(_localizedFeature(l10n),
-                      style: TextStyle(
-                          color: entry.color,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600)),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    entry.importance == _PermImportance.critical
-                        ? l10n.permissionsBadgeEssential
-                        : l10n.permissionsBadgeOptional,
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600),
-                  ),
-                ),
               ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              _localizedPurpose(l10n),
-              style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.6),
-                  fontSize: 13,
-                  height: 1.5),
-            ),
-            if (concern != null) ...[
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08)),
-                ),
-                child: Text(
-                  concern,
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.45),
-                      fontSize: 12,
-                      height: 1.45),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: _ActionButton(
+                  granted: granted,
+                  isSpecialOrBlocked:
+                      _isSpecialUnknown ||
+                      status == PermissionStatus.permanentlyDenied,
+                  color: entry.color,
+                  onTap: onToggle,
                 ),
               ),
             ],
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: _ActionButton(
-                granted: granted,
-                isSpecialOrBlocked: _isSpecialUnknown ||
-                    status == PermissionStatus.permanentlyDenied,
-                color: entry.color,
-                onTap: onToggle,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -892,11 +958,11 @@ class _ToggleSwitch extends StatelessWidget {
         borderRadius: BorderRadius.circular(13),
         color: value
             ? activeColor.withValues(alpha: 0.9)
-            : Colors.white.withValues(alpha: 0.12),
+            : context.sukoonColors.textPrimary.withValues(alpha: 0.12),
         border: Border.all(
           color: value
               ? activeColor.withValues(alpha: 0.4)
-              : Colors.white.withValues(alpha: 0.1),
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.1),
         ),
       ),
       child: Padding(
@@ -904,21 +970,24 @@ class _ToggleSwitch extends StatelessWidget {
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeInOut,
-          alignment:
-              value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+          alignment: value
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
           child: Container(
             width: 18,
             height: 18,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color:
-                  value ? Colors.white : Colors.white.withValues(alpha: 0.4),
+              color: value
+                  ? context.sukoonColors.textPrimary
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.4),
               boxShadow: value
                   ? [
                       BoxShadow(
-                          color: activeColor.withValues(alpha: 0.4),
-                          blurRadius: 4,
-                          offset: const Offset(0, 1))
+                        color: activeColor.withValues(alpha: 0.4),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
                     ]
                   : null,
             ),
@@ -952,18 +1021,19 @@ class _ActionButton extends StatelessWidget {
     final label = granted
         ? l10n.permissionsTurnOffSettings
         : isSpecialOrBlocked
-            ? l10n.permissionsTurnOnSettings
-            : l10n.permissionsTurnOn;
+        ? l10n.permissionsTurnOnSettings
+        : l10n.permissionsTurnOn;
     final icon = (granted || isSpecialOrBlocked)
         ? Icons.open_in_new_rounded
         : Icons.check_rounded;
-    final fg =
-        granted ? Colors.white.withValues(alpha: 0.4) : color;
+    final fg = granted
+        ? context.sukoonColors.textPrimary.withValues(alpha: 0.4)
+        : color;
     final bg = granted
-        ? Colors.white.withValues(alpha: 0.05)
+        ? context.sukoonColors.textPrimary.withValues(alpha: 0.05)
         : color.withValues(alpha: 0.12);
     final border = granted
-        ? Colors.white.withValues(alpha: 0.08)
+        ? context.sukoonColors.textPrimary.withValues(alpha: 0.08)
         : color.withValues(alpha: 0.25);
 
     return GestureDetector(
@@ -980,11 +1050,14 @@ class _ActionButton extends StatelessWidget {
           children: [
             Icon(icon, size: 15, color: fg),
             const SizedBox(width: 7),
-            Text(label,
-                style: TextStyle(
-                    color: fg,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              label,
+              style: TextStyle(
+                color: fg,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),
@@ -1004,24 +1077,30 @@ class _InfoNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.info_outline_rounded,
-                  color: Colors.white38, size: 14),
+              Icon(
+                Icons.info_outline_rounded,
+                color: context.sukoonColors.textPrimary.withValues(alpha: .38),
+                size: 14,
+              ),
               const SizedBox(width: 6),
               Text(
                 context.l10n.permissionsBatteryNoteTitle,
                 style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600),
+                  color: context.sukoonColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -1029,9 +1108,10 @@ class _InfoNote extends StatelessWidget {
           Text(
             context.l10n.permissionsBatteryNoteBody,
             style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.35),
-                fontSize: 11,
-                height: 1.6),
+              color: context.sukoonColors.textMuted,
+              fontSize: 11,
+              height: 1.6,
+            ),
           ),
         ],
       ),

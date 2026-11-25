@@ -13,7 +13,7 @@ import '../utils/arabic_text_utils.dart';
 import '../utils/motion.dart';
 
 /// Prayer Tracker Widget - Professional Minimalist Design
-/// 
+///
 /// Design Principles:
 /// 1. Minimalist UI - Clean, uncluttered interface
 /// 2. Micro-interactions - Subtle animations for engagement
@@ -24,33 +24,19 @@ class PrayerTrackerWidget extends ConsumerStatefulWidget {
   const PrayerTrackerWidget({super.key});
 
   @override
-  ConsumerState<PrayerTrackerWidget> createState() => _PrayerTrackerWidgetState();
+  ConsumerState<PrayerTrackerWidget> createState() =>
+      _PrayerTrackerWidgetState();
 }
 
-class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _pulseController;
-  late Animation<double> _pulseAnimation;
-  
+class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget> {
   // Track which day we're viewing: 0 = today, 1 = yesterday
   int _selectedDayOffset = 0;
-  
+
   // Whether nafil section is expanded
   bool _showNafil = false;
 
-  /// Whether the pulse animation is currently running.
-  bool _pulseRunning = false;
-
   /// Celebration overlay tracking
   bool _hasShownCelebration = false;
-
-  // ☪️ Sukoon brand design tokens — semi-transparent to follow dashboard theme
-  static final Color _bgDark = Colors.white.withValues(alpha: 0.02);
-  static final Color _cardBg = Colors.white.withValues(alpha: 0.03);
-  static final Color _borderColor = Colors.white.withValues(alpha: 0.09);
-  static const Color _textPrimary = Color(0xFFE6EDF3);
-  static const Color _textSecondary = Color(0xFF8B949E);
-  static const Color _textMuted = Color(0xFF484F58);
 
   // Prayer data with Islamic context
   static const List<Map<String, dynamic>> _prayers = [
@@ -119,59 +105,6 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
     },
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      duration: const Duration(milliseconds: 2000),
-      vsync: this,
-    );
-    
-    _pulseAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
-
-    // DO NOT start .repeat() here.
-    // This widget lives on the WidgetDashboardScreen (page 1) which uses
-    // AutomaticKeepAliveClientMixin — it stays mounted even when the user
-    // is on the home page or app list.  A repeating animation on a kept-
-    // alive but off-screen widget burns CPU+GPU continuously because
-    // SingleTickerProviderStateMixin only pauses the ticker when the
-    // entire route/tree is off-screen (i.e., pushed route), NOT when a
-    // PageView sibling is off-viewport.
-    //
-    // Instead, we start/stop via the VisibilityDetector pattern: the
-    // parent build method calls _ensurePulseRunning() so the animation
-    // only runs while the widget is actually being painted.
-  }
-
-  @override
-  void deactivate() {
-    // Widget is being removed from the tree (page swiped away, route pushed).
-    // Stop the animation immediately to free the ticker.
-    if (_pulseRunning) {
-      _pulseController.stop();
-      _pulseRunning = false;
-    }
-    super.deactivate();
-  }
-
-  @override
-  void activate() {
-    super.activate();
-    // Widget is re-inserted into the tree — restart the animation.
-    if (!_pulseRunning) {
-      _pulseController.repeat(reverse: true);
-      _pulseRunning = true;
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
-
   DateTime _getSelectedDate() {
     return DateTime.now().subtract(Duration(days: _selectedDayOffset));
   }
@@ -184,7 +117,7 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
   dynamic _getRecordForSelectedDay() {
     final allRecords = ref.watch(prayerRecordListProvider);
     final dateKey = _getDateKey(_getSelectedDate());
-    
+
     try {
       return allRecords.firstWhere((r) => r.dateKey == dateKey);
     } catch (e) {
@@ -246,19 +179,12 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
 
   @override
   Widget build(BuildContext context) {
-    // Lazy-start the pulse animation on the first build frame.
-    // This ensures it only runs when the widget is actually visible.
-    if (!_pulseRunning) {
-      _pulseController.repeat(reverse: true);
-      _pulseRunning = true;
-    }
-
-    final themeColor = ref.watch(themeColorProvider);
+    final colors = context.sukoonColors;
     final selectedRecord = _getRecordForSelectedDay();
     final completedCount = _getCompletedCount(selectedRecord);
     final progress = completedCount / 5;
     final isEditable = _isEditable();
-    final accent = themeColor.color;
+    final accent = ref.watch(themeColorProvider).color;
 
     return GestureDetector(
       onTap: () {
@@ -266,34 +192,39 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
           PageRouteBuilder(
             pageBuilder: (context, animation, secondaryAnimation) =>
                 const PrayerHistoryDashboard(),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.05),
-                    end: Offset.zero,
-                  ).animate(CurvedAnimation(
-                    parent: animation,
-                    curve: Curves.easeOutCubic,
-                  )),
-                  child: child,
-                ),
-              );
-            },
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position:
+                          Tween<Offset>(
+                            begin: const Offset(0, 0.05),
+                            end: Offset.zero,
+                          ).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutCubic,
+                            ),
+                          ),
+                      child: child,
+                    ),
+                  );
+                },
             transitionDuration: const Duration(milliseconds: 300),
           ),
         );
       },
       child: Container(
+        key: const Key('salah-tracker-card'),
         margin: EdgeInsets.zero,
         decoration: BoxDecoration(
-          color: _cardBg,
-          borderRadius: BorderRadius.circular(16),
+          color: colors.textPrimary.withValues(alpha: 0.03),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: completedCount == 5
                 ? accent.withValues(alpha: 0.30)
-                : Colors.white.withValues(alpha: 0.12),
+                : colors.textPrimary.withValues(alpha: 0.12),
             width: 1,
           ),
           boxShadow: completedCount == 5
@@ -318,7 +249,7 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
                       // Progress ring
                       _buildProgressRing(progress, completedCount, accent),
                       const SizedBox(width: 16),
-                      
+
                       // Title & stats
                       Expanded(
                         child: Column(
@@ -330,9 +261,13 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
                                   context.l10n.salahTrackerHeader,
                                   style: TextStyle(
                                     fontSize: 12,
-                                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
+                                    letterSpacing:
+                                        ArabicTextUtils.safeLetterSpacing(
+                                          context,
+                                          1.5,
+                                        ),
                                     fontWeight: FontWeight.w600,
-                                    color: accent.withValues(alpha: 0.9),
+                                    color: accent.withValues(alpha: 0.7),
                                   ),
                                 ),
                                 const Spacer(),
@@ -340,21 +275,23 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
                                   ArabicTextUtils.isRtl(context)
                                       ? Icons.chevron_left_rounded
                                       : Icons.chevron_right_rounded,
-                                  color: _textMuted,
+                                  color: context.sukoonColors.textMuted,
                                   size: 20,
                                 ),
                               ],
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              completedCount == 5 
+                              completedCount == 5
                                   ? context.l10n.salahTrackerAllDone
-                                  : context.l10n.salahTrackerRemaining(5 - completedCount),
+                                  : context.l10n.salahTrackerRemaining(
+                                      5 - completedCount,
+                                    ),
                               style: TextStyle(
                                 fontSize: 14,
-                                color: completedCount == 5 
-                                    ? accent.withValues(alpha: 0.8) 
-                                    : _textSecondary,
+                                color: completedCount == 5
+                                    ? colors.success
+                                    : context.sukoonColors.textSecondary,
                                 fontWeight: FontWeight.w400,
                               ),
                             ),
@@ -363,7 +300,7 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
                       ),
                     ],
                   ),
-                  
+
                   // Day selector
                   const SizedBox(height: 12),
                   _buildDaySelector(accent),
@@ -377,7 +314,10 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: _prayers.map((prayer) {
-                  final isCompleted = _isPrayerCompleted(selectedRecord, prayer['name']);
+                  final isCompleted = _isPrayerCompleted(
+                    selectedRecord,
+                    prayer['name'],
+                  );
                   return _buildPrayerPill(
                     prayer: prayer,
                     isCompleted: isCompleted,
@@ -403,15 +343,13 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: _bgDark,
+        color: context.sukoonColors.surfaceRaised,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: _borderColor),
+        border: Border.all(color: context.sukoonColors.border),
       ),
       child: Row(
         children: [
-          Expanded(
-            child: _buildDayTab(context.l10n.commonToday, 0, accent),
-          ),
+          Expanded(child: _buildDayTab(context.l10n.commonToday, 0, accent)),
           const SizedBox(width: 4),
           Expanded(
             child: _buildDayTab(context.l10n.commonYesterday, 1, accent),
@@ -423,7 +361,7 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
 
   Widget _buildDayTab(String label, int dayOffset, Color accent) {
     final isSelected = _selectedDayOffset == dayOffset;
-    
+
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -431,13 +369,16 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
         });
       },
       child: AnimatedContainer(
+        key: ValueKey('salah-day-$dayOffset'),
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? accent.withValues(alpha: 0.15) : Colors.transparent,
+          color: isSelected
+              ? accent.withValues(alpha: 0.10)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? accent.withValues(alpha: 0.5) : Colors.transparent,
+            color: isSelected ? accent : Colors.transparent,
             width: 1,
           ),
         ),
@@ -445,24 +386,16 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (isSelected && dayOffset == 0)
-              Icon(
-                Icons.today_rounded,
-                color: accent,
-                size: 14,
-              ),
+              Icon(Icons.today_rounded, color: accent, size: 14),
             if (isSelected && dayOffset == 1)
-              Icon(
-                Icons.history_rounded,
-                color: accent,
-                size: 14,
-              ),
+              Icon(Icons.history_rounded, color: accent, size: 14),
             if (isSelected) const SizedBox(width: 4),
             Text(
               label,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                color: isSelected ? accent : _textSecondary,
+                color: isSelected ? accent : context.sukoonColors.textSecondary,
                 letterSpacing: 0.5,
               ),
             ),
@@ -484,7 +417,7 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
             size: const Size(52, 52),
             painter: _RingPainter(
               progress: 1.0,
-              color: _borderColor,
+              color: context.sukoonColors.border,
               strokeWidth: 4,
             ),
           ),
@@ -522,9 +455,14 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
       ),
     );
   }
-  Widget _buildNafilSection(dynamic selectedRecord, Color accent, bool isEditable) {
+
+  Widget _buildNafilSection(
+    dynamic selectedRecord,
+    Color accent,
+    bool isEditable,
+  ) {
     final nafilCount = _getNafilCount(selectedRecord);
-    
+
     return Column(
       children: [
         // Toggle button
@@ -540,12 +478,12 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
               decoration: BoxDecoration(
                 color: nafilCount > 0
                     ? accent.withValues(alpha: 0.06)
-                    : Colors.white.withValues(alpha: 0.02),
+                    : context.sukoonColors.surfaceRaised,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: nafilCount > 0
                       ? accent.withValues(alpha: 0.15)
-                      : _borderColor,
+                      : context.sukoonColors.border,
                 ),
               ),
               child: Row(
@@ -555,8 +493,8 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
                     Icons.add_circle_outline_rounded,
                     size: 13,
                     color: nafilCount > 0
-                        ? accent.withValues(alpha: 0.7)
-                        : _textMuted,
+                        ? accent
+                        : context.sukoonColors.textMuted,
                   ),
                   const SizedBox(width: 6),
                   Text(
@@ -566,10 +504,13 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.8),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        0.8,
+                      ),
                       color: nafilCount > 0
-                          ? accent.withValues(alpha: 0.7)
-                          : _textMuted,
+                          ? accent
+                          : context.sukoonColors.textMuted,
                     ),
                   ),
                   const Spacer(),
@@ -579,7 +520,7 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
                     child: Icon(
                       Icons.keyboard_arrow_down_rounded,
                       size: 16,
-                      color: _textMuted,
+                      color: context.sukoonColors.textMuted,
                     ),
                   ),
                 ],
@@ -596,7 +537,10 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: _nafilPrayers.map((prayer) {
-                final isCompleted = _isPrayerCompleted(selectedRecord, prayer['name']);
+                final isCompleted = _isPrayerCompleted(
+                  selectedRecord,
+                  prayer['name'],
+                );
                 return _buildPrayerPill(
                   prayer: prayer,
                   isCompleted: isCompleted,
@@ -627,25 +571,24 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
     final Color iconColor;
     final Color textColor;
     final double opacity;
-    
+
     if (isCompleted) {
-      // Dark tinted fill — NOT bright white/bright accent
       pillBg = themeColor.withValues(alpha: 0.10);
-      pillBorder = themeColor.withValues(alpha: 0.28);
-      iconColor = themeColor.withValues(alpha: 0.85);
-      textColor = themeColor.withValues(alpha: 0.70);
+      pillBorder = themeColor.withValues(alpha: 0.30);
+      iconColor = context.sukoonColors.success;
+      textColor = context.sukoonColors.success;
       opacity = 1.0;
     } else if (!isEditable) {
-      pillBg = Colors.white.withValues(alpha: 0.01);
-      pillBorder = Colors.white.withValues(alpha: 0.04);
-      iconColor = _textMuted.withValues(alpha: 0.4);
-      textColor = _textMuted.withValues(alpha: 0.5);
+      pillBg = context.sukoonColors.textPrimary.withValues(alpha: 0.01);
+      pillBorder = context.sukoonColors.textPrimary.withValues(alpha: 0.04);
+      iconColor = context.sukoonColors.textMuted.withValues(alpha: 0.4);
+      textColor = context.sukoonColors.textMuted.withValues(alpha: 0.5);
       opacity = 0.5;
     } else {
-      pillBg = Colors.white.withValues(alpha: 0.03);
-      pillBorder = Colors.white.withValues(alpha: 0.06);
-      iconColor = _textMuted;
-      textColor = _textSecondary;
+      pillBg = context.sukoonColors.surfaceRaised;
+      pillBorder = context.sukoonColors.border;
+      iconColor = context.sukoonColors.textMuted;
+      textColor = context.sukoonColors.textSecondary;
       opacity = 1.0;
     }
 
@@ -654,22 +597,29 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
           ? () {
               HapticFeedback.lightImpact();
               final selectedDate = _getSelectedDate();
-              ref.read(prayerRecordListProvider.notifier).togglePrayer(
-                selectedDate,
-                prayer['name'],
-              );
+              ref
+                  .read(prayerRecordListProvider.notifier)
+                  .togglePrayer(selectedDate, prayer['name']);
               // Check if all 5 Fard prayers completed → celebrate
               if (_selectedDayOffset == 0) {
                 Future.delayed(const Duration(milliseconds: 150), () {
+                  if (!mounted) return;
                   final todayRecord = ref.read(todayPrayerRecordProvider);
                   if (todayRecord != null &&
-                      todayRecord.fajr && todayRecord.dhuhr && todayRecord.asr &&
-                      todayRecord.maghrib && todayRecord.isha &&
+                      todayRecord.fajr &&
+                      todayRecord.dhuhr &&
+                      todayRecord.asr &&
+                      todayRecord.maghrib &&
+                      todayRecord.isha &&
                       !_hasShownCelebration) {
                     _hasShownCelebration = true;
                     if (mounted) _showCelebrationOverlay(context, themeColor);
-                  } else if (todayRecord != null && !(todayRecord.fajr && todayRecord.dhuhr &&
-                      todayRecord.asr && todayRecord.maghrib && todayRecord.isha)) {
+                  } else if (todayRecord != null &&
+                      !(todayRecord.fajr &&
+                          todayRecord.dhuhr &&
+                          todayRecord.asr &&
+                          todayRecord.maghrib &&
+                          todayRecord.isha)) {
                     _hasShownCelebration = false;
                   }
                 });
@@ -680,16 +630,14 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
         duration: const Duration(milliseconds: 200),
         opacity: opacity,
         child: AnimatedContainer(
+          key: ValueKey('salah-prayer-${prayer['name']}'),
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
             color: pillBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: pillBorder,
-              width: 1,
-            ),
+            border: Border.all(color: pillBorder, width: 1),
           ),
           child: Column(
             children: [
@@ -709,7 +657,10 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
                   color: textColor,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    0.5,
+                  ),
                 ),
               ),
             ],
@@ -720,23 +671,31 @@ class _PrayerTrackerWidgetState extends ConsumerState<PrayerTrackerWidget>
   }
 
   void _showCelebrationOverlay(BuildContext context, Color accent) {
+    final colors = context.sukoonColors;
     showDialog(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.78),
+      barrierColor: context.sukoonColors.background.withValues(alpha: 0.78),
       barrierDismissible: true,
-      builder: (ctx) => _CelebrationDialog(accent: accent),
+      builder: (ctx) => _CelebrationDialog(
+        accent: accent,
+        success: colors.success,
+        textColor: colors.textPrimary,
+      ),
     );
   }
 }
 
-/// Celebration overlay — a minimalist, refined Islamic celebration when all
-/// 5 Fard prayers are completed, using a cohesive 3-color palette:
-/// Emerald Green, Warm Gold, and Soft Ivory.
-///
+/// Theme-colored celebration shown when all 5 Fard prayers are completed.
 /// Honours the OS "reduce motion" setting.
 class _CelebrationDialog extends StatefulWidget {
   final Color accent;
-  const _CelebrationDialog({required this.accent});
+  final Color success;
+  final Color textColor;
+  const _CelebrationDialog({
+    required this.accent,
+    required this.success,
+    required this.textColor,
+  });
 
   @override
   State<_CelebrationDialog> createState() => _CelebrationDialogState();
@@ -753,16 +712,13 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
     'Isha',
   ];
 
-  // Restrained 3-color Islamic palette: Emerald, Warm Gold, Soft Ivory
-  static const Color _emerald = Color(0xFF34D399);
-  static const Color _gold = Color(0xFFE6C15A);
-  static const Color _ivory = Color(0xFFF6F0E0);
+  Color get _emerald => widget.success;
+  Color get _gold => widget.accent;
+  Color get _ivory => widget.textColor;
 
-  static const List<Color> _palette = [_emerald, _gold, _ivory];
-
-  late final AnimationController _intro;   // one-shot choreography clock
+  late final AnimationController _intro; // one-shot choreography clock
   late final AnimationController _ambient; // continuous float, sway & twinkle
-  late final AnimationController _exit;    // dismissal fade-out
+  late final AnimationController _exit; // dismissal fade-out
 
   late final List<_Particle> _particles;
   late final List<_Balloon> _balloons;
@@ -797,26 +753,24 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
       if (Motion.reduced(context)) return;
       _intro.forward();
       _ambient.repeat();
-      _hapticBeatTimer = Timer(
-        const Duration(milliseconds: 1100),
-        () {
-          if (mounted && !_closing) HapticFeedback.lightImpact();
-        },
-      );
+      _hapticBeatTimer = Timer(const Duration(milliseconds: 1100), () {
+        if (mounted && !_closing) HapticFeedback.lightImpact();
+      });
     });
 
     _autoDismissTimer = Timer(const Duration(milliseconds: 5600), _dismiss);
   }
 
-  /// Restrained mix of minimalist flowers, petals, and 4-point star glints.
+  /// Mix of theme-colored flowers, petals, and 4-point star glints.
   List<_Particle> _buildParticles() {
+    final palette = [widget.success, widget.accent, widget.textColor];
     return List.generate(28, (i) {
       final roll = i % 3;
       final kind = roll == 0
           ? _ParticleKind.flower
           : roll == 1
-              ? _ParticleKind.petal
-              : _ParticleKind.star;
+          ? _ParticleKind.petal
+          : _ParticleKind.star;
       return _Particle(
         angle: _rng.nextDouble() * math.pi * 2,
         speed: 65 + _rng.nextDouble() * 175,
@@ -828,14 +782,14 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
         spin: (_rng.nextDouble() - 0.5) * 4,
         delay: _rng.nextDouble() * 0.22,
         twinklePhase: _rng.nextDouble() * math.pi * 2,
-        color: _palette[i % _palette.length],
+        color: palette[i % palette.length],
         kind: kind,
         glow: kind == _ParticleKind.star,
       );
     });
   }
 
-  /// Minimalist translucent emerald & gold balloons along the outer sides.
+  /// Translucent theme-colored balloons along the outer sides.
   List<_Balloon> _buildBalloons() {
     const xPositions = [0.10, 0.20, 0.80, 0.90];
     return List.generate(xPositions.length, (i) {
@@ -847,7 +801,7 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
         swayAmp: 8.0 + _rng.nextDouble() * 8.0,
         phase: _rng.nextDouble() * math.pi * 2,
         delay: i * 0.08,
-        color: i.isEven ? _emerald : _gold,
+        color: i.isEven ? widget.success : widget.accent,
       );
     });
   }
@@ -890,8 +844,9 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
           final exit = _exit.value;
           final ambientAngle = _ambient.value * math.pi * 2;
           final breathe = 0.5 - 0.5 * math.cos(ambientAngle * 2);
-          final bloom =
-              reduced ? 1.0 : _seg(0.0, 0.50, curve: Curves.easeOutCubic);
+          final bloom = reduced
+              ? 1.0
+              : _seg(0.0, 0.50, curve: Curves.easeOutCubic);
 
           return Opacity(
             opacity: (1.0 - exit).clamp(0.0, 1.0),
@@ -905,7 +860,7 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    // Subtle emerald + gold ambient glow
+                    // Subtle theme accent and success glow
                     if (!reduced)
                       Positioned.fill(
                         child: DecoratedBox(
@@ -914,7 +869,9 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                               center: const Alignment(0, -0.14),
                               radius: 0.92,
                               colors: [
-                                _emerald.withValues(alpha: (0.12 + breathe * 0.04) * bloom),
+                                _emerald.withValues(
+                                  alpha: (0.12 + breathe * 0.04) * bloom,
+                                ),
                                 _gold.withValues(alpha: 0.04 * bloom),
                                 Colors.transparent,
                               ],
@@ -938,7 +895,7 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                         ),
                       ),
 
-                    // Restrainted emerald, gold & ivory flowers, petals & stars
+                    // Restrained theme-colored flowers, petals, and stars
                     if (!reduced)
                       Positioned.fill(
                         child: RepaintBoundary(
@@ -958,21 +915,31 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                         opacity: reduced ? 1.0 : _seg(0.0, 0.20),
                         child: Transform.translate(
                           offset: Offset(
-                              0,
-                              reduced
-                                  ? 0
-                                  : (1 -
-                                          _seg(0.0, 0.40,
-                                              curve: Curves.easeOutCubic)) *
-                                      16),
+                            0,
+                            reduced
+                                ? 0
+                                : (1 -
+                                          _seg(
+                                            0.0,
+                                            0.40,
+                                            curve: Curves.easeOutCubic,
+                                          )) *
+                                      16,
+                          ),
                           child: Transform.scale(
                             scale: reduced
                                 ? 1.0
                                 : 0.95 +
-                                    _seg(0.0, 0.40, curve: Curves.easeOutCubic) *
-                                        0.05,
+                                      _seg(
+                                            0.0,
+                                            0.40,
+                                            curve: Curves.easeOutCubic,
+                                          ) *
+                                          0.05,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 28),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 28,
+                              ),
                               child: _buildCard(breathe, ambientAngle, reduced),
                             ),
                           ),
@@ -990,24 +957,27 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
   }
 
   Widget _buildCard(double breathe, double ambientAngle, bool reduced) {
-    final ringProgress =
-        reduced ? 1.0 : _seg(0.10, 0.54, curve: Curves.easeInOutCubic);
-    final checkProgress =
-        reduced ? 1.0 : _seg(0.42, 0.66, curve: Curves.easeInOutCubic);
-    final pulseWave =
-        reduced ? 0.0 : _seg(0.50, 0.82, curve: Curves.easeOutCubic);
+    final ringProgress = reduced
+        ? 1.0
+        : _seg(0.10, 0.54, curve: Curves.easeInOutCubic);
+    final checkProgress = reduced
+        ? 1.0
+        : _seg(0.42, 0.66, curve: Curves.easeInOutCubic);
+    final pulseWave = reduced
+        ? 0.0
+        : _seg(0.50, 0.82, curve: Curves.easeOutCubic);
 
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
-        // Clean gold → emerald hairline border
+        // Clean theme-colored hairline border
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
             _gold.withValues(alpha: 0.42),
             _emerald.withValues(alpha: 0.20),
-            Colors.white.withValues(alpha: 0.05),
+            context.sukoonColors.textPrimary.withValues(alpha: 0.05),
           ],
           stops: const [0.0, 0.42, 1.0],
         ),
@@ -1018,7 +988,7 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
             spreadRadius: 1,
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.65),
+            color: context.sukoonColors.background.withValues(alpha: 0.65),
             blurRadius: 30,
             offset: const Offset(0, 18),
           ),
@@ -1029,12 +999,12 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 22),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(29),
-          gradient: const RadialGradient(
+          gradient: RadialGradient(
             center: Alignment(0, -0.85),
             radius: 1.25,
             colors: [
-              Color(0xFF15191C),
-              Color(0xFF0A0C0E),
+              context.sukoonColors.surface,
+              context.sukoonColors.surface,
             ],
           ),
         ),
@@ -1045,7 +1015,10 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
             Opacity(
               opacity: reduced ? 1.0 : _seg(0.18, 0.42),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
                   color: _gold.withValues(alpha: 0.10),
@@ -1054,7 +1027,7 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.auto_awesome_rounded, size: 11, color: _gold),
+                    Icon(Icons.auto_awesome_rounded, size: 11, color: _gold),
                     const SizedBox(width: 6),
                     Text(
                       context.l10n.celebrationBadge,
@@ -1073,7 +1046,7 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
 
             const SizedBox(height: 18),
 
-            // Medallion: minimalist floral rosette + emerald ring + check
+            // Medallion: minimalist floral rosette + success ring + check
             SizedBox(
               width: 132,
               height: 132,
@@ -1085,10 +1058,12 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                     height: 86,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: RadialGradient(colors: [
-                        _emerald.withValues(alpha: 0.18 + breathe * 0.06),
-                        Colors.transparent,
-                      ]),
+                      gradient: RadialGradient(
+                        colors: [
+                          _emerald.withValues(alpha: 0.18 + breathe * 0.06),
+                          Colors.transparent,
+                        ],
+                      ),
                     ),
                   ),
                   if (!reduced && pulseWave > 0 && pulseWave < 1)
@@ -1121,7 +1096,9 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                       progress: ringProgress,
                       color: _emerald,
                       highlightColor: _gold,
-                      trackColor: Colors.white.withValues(alpha: 0.07),
+                      trackColor: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.07,
+                      ),
                     ),
                   ),
                   SizedBox(
@@ -1160,7 +1137,7 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
 
             const SizedBox(height: 10),
 
-            // Arabic dua in Amiri (warm gold)
+            // Arabic dua in Amiri with the theme accent
             Opacity(
               opacity: reduced ? 1.0 : _seg(0.54, 0.76),
               child: Text(
@@ -1188,7 +1165,7 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                   context,
                   fontSize: 12.5,
                   height: 1.45,
-                  color: Colors.white.withValues(alpha: 0.48),
+                  color: context.sukoonColors.textSecondary,
                   letterSpacing: 0.1,
                 ),
               ),
@@ -1196,13 +1173,17 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
 
             const SizedBox(height: 20),
 
-            // Minimalist 5-prayer pill strip (unified emerald + gold)
+            // Minimalist 5-prayer pill strip in the shared theme colors
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.03),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                border: Border.all(
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.06,
+                  ),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1222,13 +1203,17 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: Color.lerp(
-                              Colors.white.withValues(alpha: 0.05),
+                              context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.05,
+                              ),
                               _emerald.withValues(alpha: 0.18),
                               clampedP,
                             ),
                             border: Border.all(
                               color: Color.lerp(
-                                Colors.white.withValues(alpha: 0.10),
+                                context.sukoonColors.textPrimary.withValues(
+                                  alpha: 0.10,
+                                ),
                                 _emerald,
                                 clampedP,
                               )!,
@@ -1247,9 +1232,11 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                           style: _celebrationStyle(
                             context,
                             fontSize: 9.5,
-                            fontWeight: clampedP > 0.6 ? FontWeight.w600 : FontWeight.w500,
+                            fontWeight: clampedP > 0.6
+                                ? FontWeight.w600
+                                : FontWeight.w500,
                             color: Color.lerp(
-                              Colors.white.withValues(alpha: 0.25),
+                              context.sukoonColors.textSecondary,
                               _ivory.withValues(alpha: 0.88),
                               clampedP,
                             ),
@@ -1273,7 +1260,7 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
                 style: _celebrationStyle(
                   context,
                   fontSize: 11.5,
-                  color: Colors.white.withValues(alpha: 0.34),
+                  color: context.sukoonColors.textSecondary,
                   letterSpacing: 0.2,
                   fontWeight: FontWeight.w400,
                 ),
@@ -1293,7 +1280,10 @@ class _CelebrationDialogState extends State<_CelebrationDialog>
     double? height,
     double letterSpacing = 0.0,
   }) {
-    final safeSpacing = ArabicTextUtils.safeLetterSpacing(context, letterSpacing);
+    final safeSpacing = ArabicTextUtils.safeLetterSpacing(
+      context,
+      letterSpacing,
+    );
     if (ArabicTextUtils.isRtl(context)) {
       return TextStyle(
         fontSize: fontSize,
@@ -1369,10 +1359,12 @@ class _BalloonPainter extends CustomPainter {
       final local = ((progress - b.delay) / (1 - b.delay)).clamp(0.0, 1.0);
       if (local <= 0) continue;
 
-      final sway = math.sin(b.phase + local * math.pi * 2.5 + ambient * math.pi * 2) *
+      final sway =
+          math.sin(b.phase + local * math.pi * 2.5 + ambient * math.pi * 2) *
           b.swayAmp;
       final cx = size.width * b.xFrac + sway;
-      final cy = size.height * b.startYFrac -
+      final cy =
+          size.height * b.startYFrac -
           (size.height * 1.25 * b.speedFrac) * Curves.easeOut.transform(local);
 
       final fadeIn = (local / 0.16).clamp(0.0, 1.0);
@@ -1401,7 +1393,11 @@ class _BalloonPainter extends CustomPainter {
       );
 
       // Soft translucent balloon body
-      final rect = Rect.fromCenter(center: Offset(cx, cy), width: rx * 2, height: ry * 2);
+      final rect = Rect.fromCenter(
+        center: Offset(cx, cy),
+        width: rx * 2,
+        height: ry * 2,
+      );
       canvas.drawOval(
         rect,
         Paint()
@@ -1409,9 +1405,17 @@ class _BalloonPainter extends CustomPainter {
             center: const Alignment(-0.35, -0.4),
             radius: 0.9,
             colors: [
-              Color.lerp(b.color, Colors.white, 0.45)!.withValues(alpha: opacity),
+              Color.lerp(
+                b.color,
+                Colors.white,
+                0.45,
+              )!.withValues(alpha: opacity),
               b.color.withValues(alpha: opacity * 0.80),
-              Color.lerp(b.color, Colors.black, 0.30)!.withValues(alpha: opacity * 0.85),
+              Color.lerp(
+                b.color,
+                Colors.black,
+                0.30,
+              )!.withValues(alpha: opacity * 0.85),
             ],
           ).createShader(rect),
       );
@@ -1433,7 +1437,7 @@ class _BalloonPainter extends CustomPainter {
       old.progress != progress || old.ambient != ambient;
 }
 
-/// Minimalist flowers, petals, and 4-point star glints in emerald, gold & ivory.
+/// Minimalist flowers, petals, and 4-point star glints in theme colors.
 class _SparklePainter extends CustomPainter {
   final List<_Particle> particles;
   final double progress;
@@ -1449,9 +1453,11 @@ class _SparklePainter extends CustomPainter {
       if (local <= 0) continue;
 
       final reach = pt.speed * Curves.easeOutCubic.transform(local);
-      final flutter = math.sin(pt.twinklePhase + local * math.pi * 3) * pt.swayAmp;
+      final flutter =
+          math.sin(pt.twinklePhase + local * math.pi * 3) * pt.swayAmp;
       final cx = origin.dx + math.cos(pt.angle) * reach + flutter * 0.35;
-      final cy = origin.dy +
+      final cy =
+          origin.dy +
           math.sin(pt.angle) * reach +
           pt.driftY * Curves.easeOutQuad.transform(local);
 
@@ -1487,7 +1493,7 @@ class _SparklePainter extends CustomPainter {
           canvas.drawCircle(
             Offset.zero,
             petalR * 0.38,
-            Paint()..color = const Color(0xFFE6C15A).withValues(alpha: opacity),
+            Paint()..color = pt.color.withValues(alpha: opacity),
           );
           break;
         case _ParticleKind.petal:
@@ -1519,7 +1525,7 @@ class _SparklePainter extends CustomPainter {
   bool shouldRepaint(covariant _SparklePainter old) => old.progress != progress;
 }
 
-/// Minimalist 8-petal floral rosette + golden Rub el Hizb hairline geometry.
+/// Minimalist 8-petal floral rosette with Rub el Hizb hairline geometry.
 class _SacredFloralPainter extends CustomPainter {
   final double rotation;
   final double bloom;
@@ -1586,7 +1592,7 @@ class _SacredFloralPainter extends CustomPainter {
       old.rotation != rotation || old.bloom != bloom;
 }
 
-/// Emerald & gold progress ring with 5 harmonic prayer nodes.
+/// Theme-colored progress ring with 5 harmonic prayer nodes.
 class _RingProgressPainter extends CustomPainter {
   final double progress;
   final Color color;
@@ -1649,10 +1655,15 @@ class _RingProgressPainter extends CustomPainter {
 
     if (progress > 0 && progress < 0.999) {
       final ang = start + sweep;
-      final head = Offset(center.dx + radius * math.cos(ang),
-          center.dy + radius * math.sin(ang));
+      final head = Offset(
+        center.dx + radius * math.cos(ang),
+        center.dy + radius * math.sin(ang),
+      );
       canvas.drawCircle(
-          head, 5.5, Paint()..color = highlightColor.withValues(alpha: 0.30));
+        head,
+        5.5,
+        Paint()..color = highlightColor.withValues(alpha: 0.30),
+      );
       canvas.drawCircle(head, 2.4, Paint()..color = Colors.white);
     }
   }
@@ -1683,7 +1694,10 @@ class _CheckPainter extends CustomPainter {
       ..lineTo(w * 0.43, h * 0.67)
       ..lineTo(w * 0.72, h * 0.34);
     final metric = path.computeMetrics().first;
-    final drawn = metric.extractPath(0, metric.length * progress.clamp(0.0, 1.0));
+    final drawn = metric.extractPath(
+      0,
+      metric.length * progress.clamp(0.0, 1.0),
+    );
     canvas.drawPath(
       drawn,
       Paint()

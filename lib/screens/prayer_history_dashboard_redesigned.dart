@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import '../l10n/locale_formats.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,18 +21,15 @@ class PrayerHistoryDashboard extends ConsumerStatefulWidget {
   const PrayerHistoryDashboard({super.key});
 
   @override
-  ConsumerState<PrayerHistoryDashboard> createState() => _PrayerHistoryDashboardState();
+  ConsumerState<PrayerHistoryDashboard> createState() =>
+      _PrayerHistoryDashboardState();
 }
 
-class _PrayerHistoryDashboardState extends ConsumerState<PrayerHistoryDashboard> with SingleTickerProviderStateMixin {
+class _PrayerHistoryDashboardState extends ConsumerState<PrayerHistoryDashboard>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   int _selectedYear = DateTime.now().year;
   int _selectedMonth = DateTime.now().month;
-
-  // Minimalist color palette - gold accent only
-  static const _gold = Color(0xFFC2A366);
-  static const _bg = Color(0xFF000000);
-  static const _cardBg = Color(0xFF0D0D0D);
 
   @override
   void initState() {
@@ -55,42 +53,42 @@ class _PrayerHistoryDashboardState extends ConsumerState<PrayerHistoryDashboard>
 
     return SwipeBackWrapper(
       child: Scaffold(
-      backgroundColor: _bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(context),
-            _buildTabBar(),
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                physics: const BouncingScrollPhysics(),
-                children: [
-                  _OverviewTab(recordsMap: recordsMap, records: records),
-                  const _QadhaTab(),
-                  _CalendarTab(
-                    recordsMap: recordsMap,
-                    selectedYear: _selectedYear,
-                    selectedMonth: _selectedMonth,
-                    onMonthChanged: (y, m) => setState(() {
-                      _selectedYear = y;
-                      _selectedMonth = m;
-                    }),
-                  ),
-                  _AchievementsTab(recordsMap: recordsMap),
-                ],
+        backgroundColor: context.sukoonColors.background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(context),
+              _buildTabBar(),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  physics: const BouncingScrollPhysics(),
+                  children: [
+                    _OverviewTab(recordsMap: recordsMap, records: records),
+                    const _QadhaTab(),
+                    _CalendarTab(
+                      recordsMap: recordsMap,
+                      selectedYear: _selectedYear,
+                      selectedMonth: _selectedMonth,
+                      onMonthChanged: (y, m) => setState(() {
+                        _selectedYear = y;
+                        _selectedMonth = m;
+                      }),
+                    ),
+                    _AchievementsTab(recordsMap: recordsMap),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
   Widget _buildLockedScreen(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.sukoonColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -106,36 +104,62 @@ class _PrayerHistoryDashboardState extends ConsumerState<PrayerHistoryDashboard>
                         width: 80,
                         height: 80,
                         decoration: BoxDecoration(
-                          color: _gold.withValues(alpha: 0.08),
+                          color: context.sukoonColors.accent.withValues(
+                            alpha: 0.08,
+                          ),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.lock_outline, color: _gold, size: 36),
+                        child: Icon(
+                          Icons.lock_outline,
+                          color: context.sukoonColors.accent,
+                          size: 36,
+                        ),
                       ),
                       const SizedBox(height: 24),
                       Text(
                         context.l10n.prayerAnalyticsTitle,
-                        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          color: context.sukoonColors.textPrimary,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         context.l10n.prayerAnalyticsPaywallSub,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 14, height: 1.6),
+                        style: TextStyle(
+                          color: context.sukoonColors.textSecondary,
+                          fontSize: 14,
+                          height: 1.6,
+                        ),
                       ),
                       const SizedBox(height: 32),
                       GestureDetector(
                         onTap: () {
-                          Navigator.push(context, MaterialPageRoute(builder: (_) => const PremiumPaywallScreen()));
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const PremiumPaywallScreen(),
+                            ),
+                          );
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 15),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 32,
+                            vertical: 15,
+                          ),
                           decoration: BoxDecoration(
-                            color: _gold,
+                            color: context.sukoonColors.accent,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             context.l10n.prayerAnalyticsUpgrade,
-                            style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w600, fontSize: 15),
+                            style: TextStyle(
+                              color: context.sukoonColors.onAccent,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                            ),
                           ),
                         ),
                       ),
@@ -163,10 +187,14 @@ class _PrayerHistoryDashboardState extends ConsumerState<PrayerHistoryDashboard>
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7), size: 18),
+              child: Icon(
+                Icons.arrow_back_ios_new,
+                color: context.sukoonColors.textPrimary,
+                size: 18,
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -174,30 +202,53 @@ class _PrayerHistoryDashboardState extends ConsumerState<PrayerHistoryDashboard>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.prayerAnalyticsTitle, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
-                Text(l10n.prayerAnalyticsHeaderSub, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                Text(
+                  l10n.prayerAnalyticsTitle,
+                  style: TextStyle(
+                    color: context.sukoonColors.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  l10n.prayerAnalyticsHeaderSub,
+                  style: TextStyle(
+                    color: context.sukoonColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: _gold.withValues(alpha: 0.12),
+              color: context.sukoonColors.accent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: _gold.withValues(alpha: 0.3), width: 1),
+              border: Border.all(
+                color: context.sukoonColors.accent.withValues(alpha: 0.3),
+                width: 1,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.workspace_premium_rounded, color: _gold, size: 14),
+                Icon(
+                  Icons.workspace_premium_rounded,
+                  color: context.sukoonColors.accent,
+                  size: 14,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   l10n.badgePro,
                   style: TextStyle(
-                    color: _gold,
+                    color: context.sukoonColors.accent,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      0.5,
+                    ),
                   ),
                 ),
               ],
@@ -213,19 +264,21 @@ class _PrayerHistoryDashboardState extends ConsumerState<PrayerHistoryDashboard>
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
+        ),
       ),
       child: TabBar(
         controller: _tabController,
         indicator: BoxDecoration(
-          color: _gold.withValues(alpha: 0.12),
+          color: context.sukoonColors.accent.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(8),
         ),
         dividerColor: Colors.transparent,
-        labelColor: _gold,
-        unselectedLabelColor: Colors.white38,
+        labelColor: context.sukoonColors.accent,
+        unselectedLabelColor: context.sukoonColors.textSecondary,
         labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         tabs: [
           Tab(text: context.l10n.prayerAnalyticsTabOverview),
@@ -244,26 +297,23 @@ class _PrayerHistoryDashboardState extends ConsumerState<PrayerHistoryDashboard>
 class _OverviewTab extends StatelessWidget {
   final Map<String, PrayerRecord> recordsMap;
   final List<PrayerRecord> records;
-  
-  const _OverviewTab({required this.recordsMap, required this.records});
 
-  static const _gold = Color(0xFFC2A366);
-  static const _cardBg = Color(0xFF0D0D0D);
+  const _OverviewTab({required this.recordsMap, required this.records});
 
   @override
   Widget build(BuildContext context) {
     final stats = _calculateStats();
-    
+
     final todayKey = _formatDate(DateTime.now());
     final todayCount = recordsMap[todayKey]?.completedCount ?? 0;
 
     int monthlyTotal = 0;
     final now = DateTime.now();
     for (int i = 1; i <= 31; i++) {
-        final d = DateTime(now.year, now.month, i);
-        if (d.month > now.month) break;
-        final k = _formatDate(d);
-        monthlyTotal += recordsMap[k]?.completedCount ?? 0;
+      final d = DateTime(now.year, now.month, i);
+      if (d.month > now.month) break;
+      final k = _formatDate(d);
+      monthlyTotal += recordsMap[k]?.completedCount ?? 0;
     }
 
     final l10n = context.l10n;
@@ -293,7 +343,7 @@ class _OverviewTab extends StatelessWidget {
     return Text(
       text,
       style: TextStyle(
-        color: Colors.white.withValues(alpha: 0.4),
+        color: context.sukoonColors.textSecondary,
         fontSize: 10,
         fontWeight: FontWeight.w700,
         letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
@@ -304,7 +354,13 @@ class _OverviewTab extends StatelessWidget {
   Map<String, dynamic> _calculateStats() {
     int currentStreak = 0, bestStreak = 0, tempStreak = 0;
     int totalPrayers = 0, perfectDays = 0;
-    final prayerCounts = {'Fajr': 0, 'Dhuhr': 0, 'Asr': 0, 'Maghrib': 0, 'Isha': 0};
+    final prayerCounts = {
+      'Fajr': 0,
+      'Dhuhr': 0,
+      'Asr': 0,
+      'Maghrib': 0,
+      'Isha': 0,
+    };
 
     final sorted = recordsMap.keys.toList()..sort();
     for (int i = sorted.length - 1; i >= 0; i--) {
@@ -315,12 +371,14 @@ class _OverviewTab extends StatelessWidget {
         if (r.fajr) prayerCounts['Fajr'] = (prayerCounts['Fajr'] ?? 0) + 1;
         if (r.dhuhr) prayerCounts['Dhuhr'] = (prayerCounts['Dhuhr'] ?? 0) + 1;
         if (r.asr) prayerCounts['Asr'] = (prayerCounts['Asr'] ?? 0) + 1;
-        if (r.maghrib) prayerCounts['Maghrib'] = (prayerCounts['Maghrib'] ?? 0) + 1;
+        if (r.maghrib)
+          prayerCounts['Maghrib'] = (prayerCounts['Maghrib'] ?? 0) + 1;
         if (r.isha) prayerCounts['Isha'] = (prayerCounts['Isha'] ?? 0) + 1;
-        
+
         if (r.completedCount >= 3) {
           tempStreak++;
-          if (i == sorted.length - 1 || i == sorted.length - 2) currentStreak = tempStreak;
+          if (i == sorted.length - 1 || i == sorted.length - 2)
+            currentStreak = tempStreak;
         } else {
           if (tempStreak > bestStreak) bestStreak = tempStreak;
           tempStreak = 0;
@@ -342,35 +400,70 @@ class _OverviewTab extends StatelessWidget {
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 
-  Widget _buildMetricsGrid(BuildContext context, Map<String, dynamic> stats, int todayCount, int monthlyTotal) {
+  Widget _buildMetricsGrid(
+    BuildContext context,
+    Map<String, dynamic> stats,
+    int todayCount,
+    int monthlyTotal,
+  ) {
     final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _gold.withValues(alpha: 0.1)),
+        border: Border.all(
+          color: context.sukoonColors.accent.withValues(alpha: 0.1),
+        ),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              _buildMetric(context, '${stats['totalPrayers']}', l10n.prayerAnalyticsTotalPrayers, Icons.mosque_rounded),
-              Container(width: 1, height: 48, color: Colors.white.withValues(alpha: 0.06)),
-              _buildMetric(context, '$todayCount', l10n.prayerAnalyticsTodayUpper, Icons.today_rounded),
+              _buildMetric(
+                context,
+                '${stats['totalPrayers']}',
+                l10n.prayerAnalyticsTotalPrayers,
+                Icons.mosque_rounded,
+              ),
+              Container(
+                width: 1,
+                height: 48,
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
+              ),
+              _buildMetric(
+                context,
+                '$todayCount',
+                l10n.prayerAnalyticsTodayUpper,
+                Icons.today_rounded,
+              ),
             ],
           ),
           const SizedBox(height: 20),
           Container(
             height: 1,
-            color: Colors.white.withValues(alpha: 0.05),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
           ),
           const SizedBox(height: 20),
           Row(
             children: [
-              _buildMetric(context, '$monthlyTotal', l10n.prayerAnalyticsThisMonth, Icons.calendar_month_rounded),
-              Container(width: 1, height: 48, color: Colors.white.withValues(alpha: 0.06)),
-              _buildMetric(context, '${records.where((r) => r.tahajjud).length + records.where((r) => r.ishraq).length + records.where((r) => r.chasht).length + records.where((r) => r.awwabin).length}', l10n.prayerAnalyticsTotalNafil, Icons.auto_awesome_rounded),
+              _buildMetric(
+                context,
+                '$monthlyTotal',
+                l10n.prayerAnalyticsThisMonth,
+                Icons.calendar_month_rounded,
+              ),
+              Container(
+                width: 1,
+                height: 48,
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
+              ),
+              _buildMetric(
+                context,
+                '${records.where((r) => r.tahajjud).length + records.where((r) => r.ishraq).length + records.where((r) => r.chasht).length + records.where((r) => r.awwabin).length}',
+                l10n.prayerAnalyticsTotalNafil,
+                Icons.auto_awesome_rounded,
+              ),
             ],
           ),
         ],
@@ -378,7 +471,12 @@ class _OverviewTab extends StatelessWidget {
     );
   }
 
-  Widget _buildMetric(BuildContext context, String value, String label, IconData icon) {
+  Widget _buildMetric(
+    BuildContext context,
+    String value,
+    String label,
+    IconData icon,
+  ) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -386,15 +484,22 @@ class _OverviewTab extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: _gold.withValues(alpha: 0.5), size: 14),
+              Icon(
+                icon,
+                color: context.sukoonColors.accent.withValues(alpha: 0.5),
+                size: 14,
+              ),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: context.sukoonColors.textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.0),
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    1.0,
+                  ),
                 ),
               ),
             ],
@@ -403,7 +508,7 @@ class _OverviewTab extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              color: Colors.white,
+              color: context.sukoonColors.textPrimary,
               fontSize: 28,
               fontWeight: FontWeight.w800,
               letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.5),
@@ -414,22 +519,32 @@ class _OverviewTab extends StatelessWidget {
     );
   }
 
-  Widget _buildStreakCard(BuildContext context, Map<String, dynamic> stats, int todayCount) {
+  Widget _buildStreakCard(
+    BuildContext context,
+    Map<String, dynamic> stats,
+    int todayCount,
+  ) {
     final l10n = context.l10n;
     final streak = stats['currentStreak'] as int;
     final atRisk = todayCount < 3 && streak > 0;
 
+    final warning = context.sukoonColors.isLight
+        ? const Color(0xFF9A431E)
+        : const Color(0xFFFF6B35);
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: atRisk ? const Color(0xFFFF6B35).withValues(alpha: 0.04) : _cardBg,
+        color: atRisk
+            ? warning.withValues(alpha: 0.04)
+            : context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: atRisk 
-              ? const Color(0xFFFF6B35).withValues(alpha: 0.2)
-              : streak > 0 
-                  ? _gold.withValues(alpha: 0.15)
-                  : Colors.white.withValues(alpha: 0.05),
+          color: atRisk
+              ? warning.withValues(alpha: 0.2)
+              : streak > 0
+              ? context.sukoonColors.accent.withValues(alpha: 0.15)
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.05),
         ),
       ),
       child: Row(
@@ -438,24 +553,29 @@ class _OverviewTab extends StatelessWidget {
             width: 60,
             height: 60,
             decoration: BoxDecoration(
-              color: streak > 0 
-                  ? (atRisk ? const Color(0xFFFF6B35) : _gold).withValues(alpha: 0.1)
-                  : Colors.white.withValues(alpha: 0.03),
+              color: streak > 0
+                  ? (atRisk ? warning : context.sukoonColors.accent).withValues(
+                      alpha: 0.1,
+                    )
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: streak > 0 
-                    ? (atRisk ? const Color(0xFFFF6B35) : _gold).withValues(alpha: 0.2)
-                    : Colors.white.withValues(alpha: 0.05),
+                color: streak > 0
+                    ? (atRisk ? warning : context.sukoonColors.accent)
+                          .withValues(alpha: 0.2)
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.05),
               ),
             ),
             child: Stack(
               alignment: Alignment.center,
               children: [
                 Icon(
-                  streak > 0 ? Icons.local_fire_department_rounded : Icons.star_outline_rounded,
-                  color: streak > 0 
-                      ? (atRisk ? const Color(0xFFFF6B35) : _gold)
-                      : Colors.white.withValues(alpha: 0.3),
+                  streak > 0
+                      ? Icons.local_fire_department_rounded
+                      : Icons.star_outline_rounded,
+                  color: streak > 0
+                      ? (atRisk ? warning : context.sukoonColors.accent)
+                      : context.sukoonColors.textSecondary,
                   size: 28,
                 ),
               ],
@@ -471,20 +591,26 @@ class _OverviewTab extends StatelessWidget {
                     Text(
                       '$streak',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: context.sukoonColors.textPrimary,
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.5),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          -0.5,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       l10n.prayerAnalyticsDayStreakUpper,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.0),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          1.0,
+                        ),
                       ),
                     ),
                   ],
@@ -494,7 +620,7 @@ class _OverviewTab extends StatelessWidget {
                   Text(
                     l10n.prayerAnalyticsSaveStreakHint,
                     style: TextStyle(
-                      color: const Color(0xFFFF6B35).withValues(alpha: 0.9),
+                      color: warning,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -517,12 +643,14 @@ class _OverviewTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: isComplete ? _gold.withValues(alpha: 0.04) : _cardBg,
+        color: isComplete
+            ? context.sukoonColors.accent.withValues(alpha: 0.04)
+            : context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isComplete 
-              ? _gold.withValues(alpha: 0.15)
-              : Colors.white.withValues(alpha: 0.05),
+          color: isComplete
+              ? context.sukoonColors.accent.withValues(alpha: 0.15)
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.05),
         ),
       ),
       child: Row(
@@ -536,12 +664,15 @@ class _OverviewTab extends StatelessWidget {
                       ? l10n.prayerAnalyticsDailyGoalDone
                       : l10n.prayerAnalyticsDailyGoal,
                   style: TextStyle(
-                    color: isComplete 
-                        ? _gold 
-                        : Colors.white.withValues(alpha: 0.4),
+                    color: isComplete
+                        ? context.sukoonColors.accent
+                        : context.sukoonColors.textSecondary,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      1.5,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -555,16 +686,21 @@ class _OverviewTab extends StatelessWidget {
                       Text(
                         '$todayCount',
                         style: TextStyle(
-                          color: isComplete ? _gold : Colors.white,
+                          color: isComplete
+                              ? context.sukoonColors.accent
+                              : context.sukoonColors.textPrimary,
                           fontSize: 28,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.5),
+                          letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                            context,
+                            -0.5,
+                          ),
                         ),
                       ),
                       Text(
                         ' / $targetCount',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.4),
+                          color: context.sukoonColors.textSecondary,
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
                         ),
@@ -575,9 +711,11 @@ class _OverviewTab extends StatelessWidget {
                 if (!isComplete && targetCount > todayCount) ...[
                   const SizedBox(height: 6),
                   Text(
-                    l10n.prayerAnalyticsRemainingToday(targetCount - todayCount),
+                    l10n.prayerAnalyticsRemainingToday(
+                      targetCount - todayCount,
+                    ),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -596,7 +734,7 @@ class _OverviewTab extends StatelessWidget {
                   value: 1.0,
                   strokeWidth: 4,
                   valueColor: AlwaysStoppedAnimation(
-                    Colors.white.withValues(alpha: 0.05),
+                    context.sukoonColors.textPrimary.withValues(alpha: 0.05),
                   ),
                 ),
                 CircularProgressIndicator(
@@ -605,16 +743,22 @@ class _OverviewTab extends StatelessWidget {
                   strokeCap: StrokeCap.round,
                   backgroundColor: Colors.transparent,
                   valueColor: AlwaysStoppedAnimation(
-                    isComplete ? _gold : _gold.withValues(alpha: 0.8),
+                    isComplete
+                        ? context.sukoonColors.accent
+                        : context.sukoonColors.accent.withValues(alpha: 0.8),
                   ),
                 ),
                 if (isComplete)
-                  const Icon(Icons.check_rounded, color: _gold, size: 24)
+                  Icon(
+                    Icons.check_rounded,
+                    color: context.sukoonColors.accent,
+                    size: 24,
+                  )
                 else
                   Text(
                     '${(progress * 100).toInt()}%',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: context.sukoonColors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
@@ -638,10 +782,10 @@ class _OverviewTab extends StatelessWidget {
       l10n.weekdaySatNarrow,
       l10n.weekdaySunNarrow,
     ];
-    
+
     final now = DateTime.now();
     int currentWeekday = now.weekday; // 1=Mon, 7=Sun
-    
+
     final days = List.generate(7, (i) {
       DateTime d = now.subtract(Duration(days: currentWeekday - 1 - i));
       if (d.isAfter(now)) return 0;
@@ -652,7 +796,7 @@ class _OverviewTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -665,8 +809,10 @@ class _OverviewTab extends StatelessWidget {
               final count = days[i];
               double barHeight = count == 0 ? 4.0 : (count / 5 * 100);
               // Matches the image colors; standard gold and darker gold for 1 less.
-              Color barColor = (count > 0 && count < 5) ? const Color(0xFF906927) : _gold;
-              
+              Color barColor = (count > 0 && count < 5)
+                  ? const Color(0xFF906927)
+                  : context.sukoonColors.accent;
+
               return Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -680,7 +826,7 @@ class _OverviewTab extends StatelessWidget {
                           Text(
                             '$count',
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.5),
+                              color: context.sukoonColors.textSecondary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -691,8 +837,14 @@ class _OverviewTab extends StatelessWidget {
                           width: 38,
                           height: count == 0 ? 4 : barHeight,
                           decoration: BoxDecoration(
-                            color: count > 0 ? barColor : Colors.white.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(count > 0 ? 6 : 2),
+                            color: count > 0
+                                ? barColor
+                                : context.sukoonColors.textPrimary.withValues(
+                                    alpha: 0.05,
+                                  ),
+                            borderRadius: BorderRadius.circular(
+                              count > 0 ? 6 : 2,
+                            ),
                           ),
                         ),
                       ],
@@ -702,7 +854,7 @@ class _OverviewTab extends StatelessWidget {
                   Text(
                     weekDays[i],
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.3),
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -724,10 +876,7 @@ class _OverviewTab extends StatelessWidget {
     final days = List.generate(7, (i) {
       final d = now.subtract(Duration(days: i));
       final key = _formatDate(d);
-      return {
-        'date': d,
-        'record': recordsMap[key],
-      };
+      return {'date': d, 'record': recordsMap[key]};
     });
 
     final prayerNames = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -741,9 +890,11 @@ class _OverviewTab extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
+        ),
       ),
       child: Column(
         children: days.asMap().entries.map((entry) {
@@ -774,12 +925,16 @@ class _OverviewTab extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
             decoration: BoxDecoration(
-              color: isToday ? _gold.withValues(alpha: 0.02) : null,
+              color: isToday
+                  ? context.sukoonColors.accent.withValues(alpha: 0.02)
+                  : null,
               border: isLast
                   ? null
                   : Border(
                       bottom: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.05,
+                        ),
                       ),
                     ),
             ),
@@ -792,31 +947,45 @@ class _OverviewTab extends StatelessWidget {
                     Text(
                       dayLabel,
                       style: TextStyle(
-                        color: isToday ? _gold : Colors.white.withValues(alpha: 0.8),
+                        color: isToday
+                            ? context.sukoonColors.accent
+                            : context.sukoonColors.textPrimary,
                         fontSize: 14,
                         fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
                       ),
                     ),
                     const Spacer(),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: completed == 5
-                            ? _gold.withValues(alpha: 0.15)
+                            ? context.sukoonColors.accent.withValues(
+                                alpha: 0.15,
+                              )
                             : completed > 0
-                                ? Colors.white.withValues(alpha: 0.05)
-                                : Colors.transparent,
+                            ? context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.05,
+                              )
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        completed == 5 ? l10n.prayerAnalyticsPerfectBadge : '$completed/5',
+                        completed == 5
+                            ? l10n.prayerAnalyticsPerfectBadge
+                            : '$completed/5',
                         style: TextStyle(
                           color: completed == 5
-                              ? _gold
-                              : Colors.white.withValues(alpha: 0.4),
+                              ? context.sukoonColors.accent
+                              : context.sukoonColors.textSecondary,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                          letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                            context,
+                            0.5,
+                          ),
                         ),
                       ),
                     ),
@@ -833,23 +1002,33 @@ class _OverviewTab extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
                           color: done
-                              ? _gold.withValues(alpha: 0.1)
-                              : Colors.white.withValues(alpha: 0.02),
+                              ? context.sukoonColors.accent.withValues(
+                                  alpha: 0.1,
+                                )
+                              : context.sukoonColors.textPrimary.withValues(
+                                  alpha: 0.02,
+                                ),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: done
-                                ? _gold.withValues(alpha: 0.3)
-                                : Colors.white.withValues(alpha: 0.05),
+                                ? context.sukoonColors.accent.withValues(
+                                    alpha: 0.3,
+                                  )
+                                : context.sukoonColors.textPrimary.withValues(
+                                    alpha: 0.05,
+                                  ),
                           ),
                         ),
                         child: Column(
                           children: [
                             Icon(
-                              done ? Icons.check_circle_rounded : prayerIcons[pi],
+                              done
+                                  ? Icons.check_circle_rounded
+                                  : prayerIcons[pi],
                               size: 18,
                               color: done
-                                  ? _gold
-                                  : Colors.white.withValues(alpha: 0.15),
+                                  ? context.sukoonColors.accent
+                                  : context.sukoonColors.textSecondary,
                             ),
                             const SizedBox(height: 6),
                             Text(
@@ -857,9 +1036,13 @@ class _OverviewTab extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 10,
                                 color: done
-                                    ? _gold.withValues(alpha: 0.9)
-                                    : Colors.white.withValues(alpha: 0.3),
-                                fontWeight: done ? FontWeight.w700 : FontWeight.w500,
+                                    ? context.sukoonColors.accent.withValues(
+                                        alpha: 0.9,
+                                      )
+                                    : context.sukoonColors.textSecondary,
+                                fontWeight: done
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                               ),
                             ),
                           ],
@@ -884,19 +1067,37 @@ class _OverviewTab extends StatelessWidget {
     final totalAwwabin = recordsList.where((r) => r.awwabin).length;
 
     final nafils = [
-      {'name': 'Tahajjud', 'icon': Icons.bedtime_rounded, 'count': totalTahajjud},
-      {'name': 'Ishraq', 'icon': Icons.wb_twilight_rounded, 'count': totalIshraq},
-      {'name': 'Chasht', 'icon': Icons.light_mode_rounded, 'count': totalChasht},
-      {'name': 'Awwabin', 'icon': Icons.nights_stay_rounded, 'count': totalAwwabin},
+      {
+        'name': 'Tahajjud',
+        'icon': Icons.bedtime_rounded,
+        'count': totalTahajjud,
+      },
+      {
+        'name': 'Ishraq',
+        'icon': Icons.wb_twilight_rounded,
+        'count': totalIshraq,
+      },
+      {
+        'name': 'Chasht',
+        'icon': Icons.light_mode_rounded,
+        'count': totalChasht,
+      },
+      {
+        'name': 'Awwabin',
+        'icon': Icons.nights_stay_rounded,
+        'count': totalAwwabin,
+      },
     ];
     final total = totalTahajjud + totalIshraq + totalChasht + totalAwwabin;
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0D0D),
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -907,10 +1108,13 @@ class _OverviewTab extends StatelessWidget {
               Text(
                 context.l10n.salahTrackerNafilUpper,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.40),
+                  color: context.sukoonColors.textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    1.5,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -921,7 +1125,7 @@ class _OverviewTab extends StatelessWidget {
                   padding: const EdgeInsets.all(4.0),
                   child: Icon(
                     Icons.info_outline_rounded,
-                    color: Colors.white.withValues(alpha: 0.3),
+                    color: context.sukoonColors.textSecondary,
                     size: 14,
                   ),
                 ),
@@ -936,7 +1140,9 @@ class _OverviewTab extends StatelessWidget {
                 child: Text(
                   context.l10n.prayerAnalyticsTotalBadge(total),
                   style: TextStyle(
-                    color: const Color(0xFFC2A366).withValues(alpha: 0.65),
+                    color: context.sukoonColors.isLight
+                        ? const Color(0xFF76581F)
+                        : const Color(0xFFC2A366).withValues(alpha: 0.65),
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                   ),
@@ -948,23 +1154,33 @@ class _OverviewTab extends StatelessWidget {
           Row(
             children: nafils.map((n) {
               final count = n['count'] as int;
-              final maxCount = nafils.map((x) => x['count'] as int).fold<int>(0, (a, b) => a > b ? a : b);
+              final maxCount = nafils
+                  .map((x) => x['count'] as int)
+                  .fold<int>(0, (a, b) => a > b ? a : b);
               final frac = maxCount > 0 ? count / maxCount : 0.0;
               return Expanded(
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(end: 10),
                   child: Column(
                     children: [
-                      Icon(n['icon'] as IconData,
-                          size: 16,
-                          color: count > 0
-                              ? const Color(0xFFC2A366).withValues(alpha: 0.70)
-                              : Colors.white.withValues(alpha: 0.15)),
+                      Icon(
+                        n['icon'] as IconData,
+                        size: 16,
+                        color: count > 0
+                            ? (context.sukoonColors.isLight
+                                  ? const Color(0xFF76581F)
+                                  : const Color(
+                                      0xFFC2A366,
+                                    ).withValues(alpha: 0.70))
+                            : context.sukoonColors.textSecondary,
+                      ),
                       const SizedBox(height: 8),
                       Container(
                         height: 40,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.03),
+                          color: context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.03,
+                          ),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         alignment: Alignment.bottomCenter,
@@ -975,8 +1191,12 @@ class _OverviewTab extends StatelessWidget {
                           child: Container(
                             decoration: BoxDecoration(
                               color: count > 0
-                                  ? const Color(0xFFC2A366).withValues(alpha: 0.25)
-                                  : Colors.white.withValues(alpha: 0.03),
+                                  ? const Color(
+                                      0xFFC2A366,
+                                    ).withValues(alpha: 0.25)
+                                  : context.sukoonColors.textPrimary.withValues(
+                                      alpha: 0.03,
+                                    ),
                               borderRadius: BorderRadius.circular(6),
                             ),
                           ),
@@ -987,8 +1207,12 @@ class _OverviewTab extends StatelessWidget {
                         '$count',
                         style: TextStyle(
                           color: count > 0
-                              ? const Color(0xFFC2A366).withValues(alpha: 0.80)
-                              : Colors.white.withValues(alpha: 0.20),
+                              ? (context.sukoonColors.isLight
+                                    ? const Color(0xFF76581F)
+                                    : const Color(
+                                        0xFFC2A366,
+                                      ).withValues(alpha: 0.80))
+                              : context.sukoonColors.textSecondary,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -997,10 +1221,13 @@ class _OverviewTab extends StatelessWidget {
                       Text(
                         context.l10n.prayerName(n['name'] as String),
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.25),
+                          color: context.sukoonColors.textSecondary,
                           fontSize: 9,
                           fontWeight: FontWeight.w600,
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.3),
+                          letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                            context,
+                            0.3,
+                          ),
                         ),
                       ),
                     ],
@@ -1018,7 +1245,7 @@ class _OverviewTab extends StatelessWidget {
     final l10n = context.l10n;
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF0D0D0D),
+      backgroundColor: context.sukoonColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -1032,9 +1259,12 @@ class _OverviewTab extends StatelessWidget {
             children: [
               Center(
                 child: Container(
-                  width: 36, height: 4,
+                  width: 36,
+                  height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.1,
+                    ),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1042,15 +1272,22 @@ class _OverviewTab extends StatelessWidget {
               const SizedBox(height: 24),
               Row(
                 children: [
-                  Icon(Icons.info_outline_rounded, color: _gold, size: 24),
+                  Icon(
+                    Icons.info_outline_rounded,
+                    color: context.sukoonColors.accent,
+                    size: 24,
+                  ),
                   const SizedBox(width: 12),
                   Text(
                     l10n.prayerNafilGuideTitle,
                     style: TextStyle(
-                      color: Colors.white,
+                      color: context.sukoonColors.textPrimary,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(ctx, -0.5),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        ctx,
+                        -0.5,
+                      ),
                     ),
                   ),
                 ],
@@ -1094,13 +1331,21 @@ class _OverviewTab extends StatelessWidget {
     );
   }
 
-  Widget _buildNiflInfoItem(BuildContext context, String title, String time, String desc, IconData icon) {
+  Widget _buildNiflInfoItem(
+    BuildContext context,
+    String title,
+    String time,
+    String desc,
+    IconData icon,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1108,10 +1353,10 @@ class _OverviewTab extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: _gold.withValues(alpha: 0.1),
+              color: context.sukoonColors.accent.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: _gold, size: 18),
+            child: Icon(icon, color: context.sukoonColors.accent, size: 18),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -1123,8 +1368,8 @@ class _OverviewTab extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: context.sukoonColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1135,17 +1380,20 @@ class _OverviewTab extends StatelessWidget {
                 Text(
                   time,
                   style: TextStyle(
-                    color: _gold.withValues(alpha: 0.8),
+                    color: context.sukoonColors.accent.withValues(alpha: 0.8),
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      0.5,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   desc,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: context.sukoonColors.textSecondary,
                     fontSize: 13,
                     height: 1.4,
                   ),
@@ -1158,6 +1406,7 @@ class _OverviewTab extends StatelessWidget {
     );
   }
 }
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // CALENDAR TAB
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -1179,9 +1428,6 @@ class _CalendarTab extends StatefulWidget {
 }
 
 class _CalendarTabState extends State<_CalendarTab> {
-  //ignore: unused_field
-  static const _gold = Color(0xFFC2A366);
-  static const _cardBg = Color(0xFF0D0D0D);
   static const _hiveKey = 'prayer_dots_color';
 
   DotsColorTheme _colorTheme = DotsColorTheme.gold;
@@ -1207,8 +1453,13 @@ class _CalendarTabState extends State<_CalendarTab> {
 
   // Get data for day-of-year from prayer records
   DayDotData _prayerDataForDay(int dayOfYear) {
-    final date = DateTime(widget.selectedYear, 1, 1).add(Duration(days: dayOfYear - 1));
-    final key = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    final date = DateTime(
+      widget.selectedYear,
+      1,
+      1,
+    ).add(Duration(days: dayOfYear - 1));
+    final key =
+        '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
     final count = widget.recordsMap[key]?.completedCount ?? 0;
 
     double intensity;
@@ -1227,10 +1478,12 @@ class _CalendarTabState extends State<_CalendarTab> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.black, // High contrast pure black background
+      color: context
+          .sukoonColors
+          .background, // High contrast pure black background
       child: CustomPaint(
         painter: _PremiumGridPainter(
-          color: Colors.white.withValues(alpha: 0.03),
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
           spacing: 24,
         ),
         child: ListView(
@@ -1241,12 +1494,18 @@ class _CalendarTabState extends State<_CalendarTab> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: _cardBg.withValues(alpha: 0.8),
+                color: context.sukoonColors.surface.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                border: Border.all(
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.06,
+                  ),
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.4),
+                    color: context.sukoonColors.background.withValues(
+                      alpha: 0.4,
+                    ),
                     blurRadius: 30,
                     offset: const Offset(0, 15),
                   ),
@@ -1256,7 +1515,9 @@ class _CalendarTabState extends State<_CalendarTab> {
                 year: widget.selectedYear,
                 colorTheme: _colorTheme,
                 dataForDay: _prayerDataForDay,
-                subtitle: context.l10n.prayerCalendarNamazSubtitle(widget.selectedYear),
+                subtitle: context.l10n.prayerCalendarNamazSubtitle(
+                  widget.selectedYear,
+                ),
                 legendLabels: const ['0', '1-2', '3-4', '5'],
               ),
             ),
@@ -1310,9 +1571,6 @@ class _AchievementsTab extends StatelessWidget {
 
   const _AchievementsTab({required this.recordsMap});
 
-  static const _gold = Color(0xFFC2A366);
-  static const _cardBg = Color(0xFF0D0D0D);
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -1325,12 +1583,14 @@ class _AchievementsTab extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: _cardBg,
+            color: context.sukoonColors.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: _gold.withValues(alpha: 0.15)),
+            border: Border.all(
+              color: context.sukoonColors.accent.withValues(alpha: 0.15),
+            ),
             boxShadow: [
               BoxShadow(
-                color: _gold.withValues(alpha: 0.05),
+                color: context.sukoonColors.accent.withValues(alpha: 0.05),
                 blurRadius: 20,
                 offset: const Offset(0, 4),
               ),
@@ -1345,14 +1605,18 @@ class _AchievementsTab extends StatelessWidget {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: _gold.withValues(alpha: 0.1),
+                      color: context.sukoonColors.accent.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: _gold.withValues(alpha: 0.2)),
+                      border: Border.all(
+                        color: context.sukoonColors.accent.withValues(
+                          alpha: 0.2,
+                        ),
+                      ),
                     ),
                     child: Center(
                       child: Icon(
                         Icons.emoji_events_rounded,
-                        color: _gold,
+                        color: context.sukoonColors.accent,
                         size: 28,
                       ),
                     ),
@@ -1363,22 +1627,31 @@ class _AchievementsTab extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.prayerAchievementsUnlockedOf(unlocked, achievements.length),
+                          l10n.prayerAchievementsUnlockedOf(
+                            unlocked,
+                            achievements.length,
+                          ),
                           style: TextStyle(
-                            color: Colors.white,
+                            color: context.sukoonColors.textPrimary,
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.5),
+                            letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                              context,
+                              -0.5,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           l10n.prayerAchievementsUnlockedLabel,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: context.sukoonColors.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                            letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                              context,
+                              0.5,
+                            ),
                           ),
                         ),
                       ],
@@ -1391,8 +1664,12 @@ class _AchievementsTab extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(
                   value: unlocked / achievements.length,
-                  backgroundColor: Colors.white.withValues(alpha: 0.05),
-                  valueColor: const AlwaysStoppedAnimation(_gold),
+                  backgroundColor: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.05,
+                  ),
+                  valueColor: AlwaysStoppedAnimation(
+                    context.sukoonColors.accent,
+                  ),
                   minHeight: 8,
                 ),
               ),
@@ -1405,7 +1682,7 @@ class _AchievementsTab extends StatelessWidget {
           child: Text(
             l10n.prayerMilestonesUpper,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: context.sukoonColors.textSecondary,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
@@ -1433,7 +1710,10 @@ class _AchievementsTab extends StatelessWidget {
     );
   }
 
-  Widget _buildAchievementCard(BuildContext context, Map<String, dynamic> achievement) {
+  Widget _buildAchievementCard(
+    BuildContext context,
+    Map<String, dynamic> achievement,
+  ) {
     final l10n = context.l10n;
     final unlocked = achievement['unlocked'] as bool;
     final progress = achievement['progress'] as double;
@@ -1444,14 +1724,14 @@ class _AchievementsTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: unlocked 
+        color: unlocked
             ? tierColor.withValues(alpha: 0.05)
-            : Colors.white.withValues(alpha: 0.02),
+            : context.sukoonColors.textPrimary.withValues(alpha: 0.02),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: unlocked 
+          color: unlocked
               ? tierColor.withValues(alpha: 0.2)
-              : Colors.white.withValues(alpha: 0.03),
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.03),
         ),
       ),
       child: Column(
@@ -1463,7 +1743,9 @@ class _AchievementsTab extends StatelessWidget {
               Text(
                 achievement['title'] as String,
                 style: TextStyle(
-                  color: unlocked ? tierColor : Colors.white.withValues(alpha: 0.3),
+                  color: unlocked
+                      ? tierColor
+                      : context.sukoonColors.textSecondary,
                   fontSize: 32,
                   fontWeight: FontWeight.w800,
                   height: 1.0,
@@ -1476,12 +1758,17 @@ class _AchievementsTab extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  ArabicTextUtils.isRtl(context) ? tierDisplay : tierDisplay.toUpperCase(),
+                  ArabicTextUtils.isRtl(context)
+                      ? tierDisplay
+                      : tierDisplay.toUpperCase(),
                   style: TextStyle(
                     color: tierColor,
                     fontSize: 7,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      0.5,
+                    ),
                   ),
                 ),
               ),
@@ -1491,7 +1778,7 @@ class _AchievementsTab extends StatelessWidget {
           Text(
             achievement['subtitle'] as String,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: context.sukoonColors.textSecondary,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.2),
@@ -1501,7 +1788,7 @@ class _AchievementsTab extends StatelessWidget {
           Text(
             achievement['description'] as String,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.3),
+              color: context.sukoonColors.textSecondary,
               fontSize: 10,
             ),
             maxLines: 2,
@@ -1513,8 +1800,12 @@ class _AchievementsTab extends StatelessWidget {
               borderRadius: BorderRadius.circular(3),
               child: LinearProgressIndicator(
                 value: progress,
-                backgroundColor: Colors.white.withValues(alpha: 0.05),
-                valueColor: AlwaysStoppedAnimation(tierColor.withValues(alpha: 0.4)),
+                backgroundColor: context.sukoonColors.textPrimary.withValues(
+                  alpha: 0.05,
+                ),
+                valueColor: AlwaysStoppedAnimation(
+                  tierColor.withValues(alpha: 0.4),
+                ),
                 minHeight: 3,
               ),
             )
@@ -1522,16 +1813,16 @@ class _AchievementsTab extends StatelessWidget {
             Row(
               children: [
                 if (unlocked)
-                  Icon(
-                    Icons.check_rounded,
-                    color: tierColor,
-                    size: 14,
-                  ),
+                  Icon(Icons.check_rounded, color: tierColor, size: 14),
                 if (unlocked) const SizedBox(width: 4),
                 Text(
-                  unlocked ? l10n.prayerAchievementUnlocked : l10n.prayerAchievementLocked,
+                  unlocked
+                      ? l10n.prayerAchievementUnlocked
+                      : l10n.prayerAchievementLocked,
                   style: TextStyle(
-                    color: unlocked ? tierColor : Colors.white.withValues(alpha: 0.2),
+                    color: unlocked
+                        ? tierColor
+                        : context.sukoonColors.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1560,13 +1851,17 @@ class _AchievementsTab extends StatelessWidget {
 
   List<Map<String, dynamic>> _calculateAchievements(BuildContext context) {
     final l10n = context.l10n;
-    int totalPrayers = 0, perfectDays = 0, bestStreak = 0, tempStreak = 0, fajrCount = 0;
-    
+    int totalPrayers = 0,
+        perfectDays = 0,
+        bestStreak = 0,
+        tempStreak = 0,
+        fajrCount = 0;
+
     for (final r in recordsMap.values) {
       totalPrayers += r.completedCount;
       if (r.completedCount == 5) perfectDays++;
       if (r.fajr) fajrCount++;
-      
+
       if (r.completedCount >= 3) {
         tempStreak++;
       } else {
@@ -1668,9 +1963,6 @@ class _AchievementsTab extends StatelessWidget {
 class _QadhaTab extends ConsumerWidget {
   const _QadhaTab();
 
-  static const _gold = Color(0xFFC2A366);
-  static const _cardBg = Color(0xFF0D0D0D);
-
   static const List<Map<String, dynamic>> _prayers = [
     {'name': 'Fajr', 'icon': Icons.wb_twilight_rounded},
     {'name': 'Dhuhr', 'icon': Icons.wb_sunny_rounded},
@@ -1702,16 +1994,20 @@ class _QadhaTab extends ConsumerWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: _gold.withValues(alpha: 0.08),
+                color: context.sukoonColors.accent.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.replay_rounded, color: _gold, size: 36),
+              child: Icon(
+                Icons.replay_rounded,
+                color: context.sukoonColors.accent,
+                size: 36,
+              ),
             ),
             const SizedBox(height: 24),
             Text(
               context.l10n.qadhaTrackerTitle,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.sukoonColors.textPrimary,
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
               ),
@@ -1721,7 +2017,7 @@ class _QadhaTab extends ConsumerWidget {
               context.l10n.qadhaIntroDesc,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.4),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 14,
                 height: 1.6,
               ),
@@ -1742,19 +2038,25 @@ class _QadhaTab extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 decoration: BoxDecoration(
-                  color: _gold.withValues(alpha: 0.15),
+                  color: context.sukoonColors.accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: _gold.withValues(alpha: 0.35)),
+                  border: Border.all(
+                    color: context.sukoonColors.accent.withValues(alpha: 0.35),
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.auto_awesome_rounded, color: _gold, size: 18),
+                    Icon(
+                      Icons.auto_awesome_rounded,
+                      color: context.sukoonColors.accent,
+                      size: 18,
+                    ),
                     const SizedBox(width: 10),
                     Text(
                       context.l10n.qadhaEstimateBtn,
                       style: TextStyle(
-                        color: _gold,
+                        color: context.sukoonColors.accent,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1775,14 +2077,16 @@ class _QadhaTab extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.04,
+                  ),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Center(
                   child: Text(
                     context.l10n.qadhaEnterManuallyBtn,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1798,7 +2102,7 @@ class _QadhaTab extends ConsumerWidget {
               context.l10n.qadhaIntentionQuote,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 12,
                 fontStyle: ArabicTextUtils.isRtl(context)
                     ? FontStyle.normal
@@ -1813,7 +2117,11 @@ class _QadhaTab extends ConsumerWidget {
   }
 
   // ── Tracking view: shows progress and prayer-by-prayer controls ──
-  Widget _buildTrackingView(BuildContext context, WidgetRef ref, dynamic qadha) {
+  Widget _buildTrackingView(
+    BuildContext context,
+    WidgetRef ref,
+    dynamic qadha,
+  ) {
     final totalRemaining = qadha.totalRemaining as int;
     final grandTotal = qadha.grandTotal as int;
     final progress = qadha.progress as double;
@@ -1827,20 +2135,20 @@ class _QadhaTab extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: _cardBg,
+            color: context.sukoonColors.surface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: isComplete
-                  ? _gold.withValues(alpha: 0.3)
-                  : Colors.white.withValues(alpha: 0.05),
+                  ? context.sukoonColors.accent.withValues(alpha: 0.3)
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.05),
             ),
             gradient: isComplete
                 ? LinearGradient(
                     begin: AlignmentDirectional.topEnd,
                     end: AlignmentDirectional.bottomStart,
                     colors: [
-                      _gold.withValues(alpha: 0.05),
-                      _cardBg,
+                      context.sukoonColors.accent.withValues(alpha: 0.05),
+                      context.sukoonColors.surface,
                     ],
                   )
                 : null,
@@ -1860,9 +2168,14 @@ class _QadhaTab extends ConsumerWidget {
                       child: CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 8,
-                        backgroundColor: Colors.white.withValues(alpha: 0.05),
+                        backgroundColor: context.sukoonColors.textPrimary
+                            .withValues(alpha: 0.05),
                         valueColor: AlwaysStoppedAnimation(
-                          isComplete ? _gold : _gold.withValues(alpha: 0.7),
+                          isComplete
+                              ? context.sukoonColors.accent
+                              : context.sukoonColors.accent.withValues(
+                                  alpha: 0.7,
+                                ),
                         ),
                         strokeCap: StrokeCap.round,
                       ),
@@ -1873,8 +2186,9 @@ class _QadhaTab extends ConsumerWidget {
                         Text(
                           context.l10n.percentage(progress, digits: 1),
                           style: TextStyle(
-                            color:
-                                isComplete ? _gold : Colors.white,
+                            color: isComplete
+                                ? context.sukoonColors.accent
+                                : context.sukoonColors.textPrimary,
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1883,7 +2197,7 @@ class _QadhaTab extends ConsumerWidget {
                           Text(
                             context.l10n.qadhaCompleteLabel,
                             style: TextStyle(
-                              color: _gold,
+                              color: context.sukoonColors.accent,
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                             ),
@@ -1900,19 +2214,35 @@ class _QadhaTab extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _buildStat(context, '$completed', context.l10n.qadhaStatPrayed),
+                  _buildStat(
+                    context,
+                    '$completed',
+                    context.l10n.qadhaStatPrayed,
+                  ),
                   Container(
                     width: 1,
                     height: 24,
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.08,
+                    ),
                   ),
-                  _buildStat(context, '$totalRemaining', context.l10n.qadhaStatRemaining),
+                  _buildStat(
+                    context,
+                    '$totalRemaining',
+                    context.l10n.qadhaStatRemaining,
+                  ),
                   Container(
                     width: 1,
                     height: 24,
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.08,
+                    ),
                   ),
-                  _buildStat(context, '$grandTotal', context.l10n.qadhaStatTotal),
+                  _buildStat(
+                    context,
+                    '$grandTotal',
+                    context.l10n.qadhaStatTotal,
+                  ),
                 ],
               ),
             ],
@@ -1932,20 +2262,25 @@ class _QadhaTab extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 decoration: BoxDecoration(
-                  color: _gold.withValues(alpha: 0.08),
+                  color: context.sukoonColors.accent.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: _gold.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: context.sukoonColors.accent.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.add_circle_outline_rounded,
-                        color: _gold, size: 18),
+                    Icon(
+                      Icons.add_circle_outline_rounded,
+                      color: context.sukoonColors.accent,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       context.l10n.qadhaPlusFullDay,
                       style: TextStyle(
-                        color: _gold,
+                        color: context.sukoonColors.accent,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1959,9 +2294,11 @@ class _QadhaTab extends ConsumerWidget {
         // ── Prayer-by-prayer tracking rows ──
         Container(
           decoration: BoxDecoration(
-            color: _cardBg,
+            color: context.sukoonColors.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+            border: Border.all(
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1974,26 +2311,40 @@ class _QadhaTab extends ConsumerWidget {
                     Text(
                       context.l10n.qadhaBreakdownUpper,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.4),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          1.5,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.auto_awesome_rounded, size: 14, color: _gold.withValues(alpha: 0.7)),
+                        Icon(
+                          Icons.auto_awesome_rounded,
+                          size: 14,
+                          color: context.sukoonColors.accent.withValues(
+                            alpha: 0.7,
+                          ),
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             context.l10n.qadhaAutoAddedNotice,
-                            style: TextStyle(color: _gold.withValues(alpha: 0.7), fontSize: 11)
-                          )
+                            style: TextStyle(
+                              color: context.sukoonColors.accent.withValues(
+                                alpha: 0.7,
+                              ),
+                              fontSize: 11,
+                            ),
+                          ),
                         ),
-                      ]
-                    )
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -2005,20 +2356,30 @@ class _QadhaTab extends ConsumerWidget {
                 final isDone = remaining == 0;
 
                 return Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12),
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: isDone
-                          ? _gold.withValues(alpha: 0.04)
-                          : Colors.white.withValues(alpha: 0.02),
+                          ? context.sukoonColors.accent.withValues(alpha: 0.04)
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.02,
+                            ),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: isDone
-                            ? _gold.withValues(alpha: 0.15)
-                            : Colors.white.withValues(alpha: 0.04),
+                            ? context.sukoonColors.accent.withValues(
+                                alpha: 0.15,
+                              )
+                            : context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.04,
+                              ),
                       ),
                     ),
                     child: Row(
@@ -2029,8 +2390,8 @@ class _QadhaTab extends ConsumerWidget {
                               : prayer['icon'] as IconData,
                           size: 18,
                           color: isDone
-                              ? _gold
-                              : Colors.white.withValues(alpha: 0.5),
+                              ? context.sukoonColors.accent
+                              : context.sukoonColors.textSecondary,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -2038,23 +2399,27 @@ class _QadhaTab extends ConsumerWidget {
                             context.l10n.qadhaCountRemaining(remaining),
                             style: TextStyle(
                               fontSize: 13,
-                              color: Colors.white.withValues(alpha: 0.4),
+                              color: context.sukoonColors.textSecondary,
                             ),
-                          )
+                          ),
                         ),
                         // Add more + button
                         GestureDetector(
                           onTap: () {
-                            ref.read(qadhaRecordProvider.notifier).addOne(name); 
+                            ref.read(qadhaRecordProvider.notifier).addOne(name);
                           },
                           child: Container(
                             padding: const EdgeInsets.all(6),
-                            child: Icon(Icons.add, size: 16, color: Colors.white.withValues(alpha: 0.35)),
-                          )
+                            child: Icon(
+                              Icons.add,
+                              size: 16,
+                              color: context.sukoonColors.textSecondary,
+                            ),
+                          ),
                         ),
-                        
+
                         const SizedBox(width: 10),
-                        
+
                         // Main "I Prayed" button
                         GestureDetector(
                           onTap: isDone
@@ -2065,37 +2430,55 @@ class _QadhaTab extends ConsumerWidget {
                                       .prayedOne(name);
                                 },
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
                             decoration: BoxDecoration(
-                              color: isDone 
-                                  ? Colors.white.withValues(alpha: 0.02) 
-                                  : _gold.withValues(alpha: 0.1),
+                              color: isDone
+                                  ? context.sukoonColors.textPrimary.withValues(
+                                      alpha: 0.02,
+                                    )
+                                  : context.sukoonColors.accent.withValues(
+                                      alpha: 0.1,
+                                    ),
                               borderRadius: BorderRadius.circular(12),
-                              border: isDone 
-                                  ? null 
-                                  : Border.all(color: _gold.withValues(alpha: 0.3)),
+                              border: isDone
+                                  ? null
+                                  : Border.all(
+                                      color: context.sukoonColors.accent
+                                          .withValues(alpha: 0.3),
+                                    ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                if (!isDone) 
+                                if (!isDone)
                                   Padding(
-                                    padding: const EdgeInsetsDirectional.only(end: 6),
-                                    child: Icon(Icons.check_circle_outline_rounded, size: 14, color: _gold),
+                                    padding: const EdgeInsetsDirectional.only(
+                                      end: 6,
+                                    ),
+                                    child: Icon(
+                                      Icons.check_circle_outline_rounded,
+                                      size: 14,
+                                      color: context.sukoonColors.accent,
+                                    ),
                                   ),
                                 Text(
-                                  isDone ? context.l10n.commonDone : context.l10n.qadhaIPrayedBtn,
+                                  isDone
+                                      ? context.l10n.commonDone
+                                      : context.l10n.qadhaIPrayedBtn,
                                   style: TextStyle(
-                                    color: isDone 
-                                        ? Colors.white.withValues(alpha: 0.2) 
-                                        : _gold,
+                                    color: isDone
+                                        ? context.sukoonColors.textSecondary
+                                        : context.sukoonColors.accent,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
-                            )
-                          )
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -2125,16 +2508,21 @@ class _QadhaTab extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.03),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.03,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.06)),
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.06,
+                      ),
+                    ),
                   ),
                   child: Center(
                     child: Text(
                       context.l10n.qadhaReestimateBtn,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
@@ -2150,16 +2538,21 @@ class _QadhaTab extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.03),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.03,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.06)),
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.06,
+                      ),
+                    ),
                   ),
                   child: Center(
                     child: Text(
                       context.l10n.commonReset,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.35),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
@@ -2178,7 +2571,7 @@ class _QadhaTab extends ConsumerWidget {
           child: Text(
             context.l10n.qadhaEncouragementNote,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: context.sukoonColors.textSecondary,
               fontSize: 12,
               fontStyle: ArabicTextUtils.isRtl(context)
                   ? FontStyle.normal
@@ -2195,8 +2588,8 @@ class _QadhaTab extends ConsumerWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w700,
           ),
@@ -2205,7 +2598,7 @@ class _QadhaTab extends ConsumerWidget {
         Text(
           label,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: context.sukoonColors.textSecondary,
             fontSize: 11,
             letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
           ),
@@ -2229,9 +2622,13 @@ class _QadhaTab extends ConsumerWidget {
       isScrollControlled: true,
       builder: (ctx) => Container(
         padding: EdgeInsets.fromLTRB(
-            24, 24, 24, MediaQuery.of(ctx).viewInsets.bottom + 24),
-        decoration: const BoxDecoration(
-          color: Color(0xFF0A0A0A),
+          24,
+          24,
+          24,
+          MediaQuery.of(ctx).viewInsets.bottom + 24,
+        ),
+        decoration: BoxDecoration(
+          color: context.sukoonColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -2241,7 +2638,7 @@ class _QadhaTab extends ConsumerWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -2249,7 +2646,7 @@ class _QadhaTab extends ConsumerWidget {
             Text(
               ctx.l10n.qadhaManualTitle,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: context.sukoonColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
@@ -2258,7 +2655,7 @@ class _QadhaTab extends ConsumerWidget {
             Text(
               ctx.l10n.qadhaManualSub,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 13,
               ),
             ),
@@ -2270,9 +2667,11 @@ class _QadhaTab extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Row(
                   children: [
-                    Icon(prayer['icon'] as IconData,
-                        size: 18,
-                        color: Colors.white.withValues(alpha: 0.5)),
+                    Icon(
+                      prayer['icon'] as IconData,
+                      size: 18,
+                      color: context.sukoonColors.textSecondary,
+                    ),
                     const SizedBox(width: 10),
                     SizedBox(
                       width: 70,
@@ -2280,7 +2679,7 @@ class _QadhaTab extends ConsumerWidget {
                         ctx.l10n.prayerName(name),
                         style: TextStyle(
                           fontSize: 14,
-                          color: Colors.white.withValues(alpha: 0.8),
+                          color: context.sukoonColors.textPrimary,
                         ),
                       ),
                     ),
@@ -2293,33 +2692,39 @@ class _QadhaTab extends ConsumerWidget {
                         textAlign: TextAlign.center,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly
+                          FilteringTextInputFormatter.digitsOnly,
                         ],
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: context.sukoonColors.textPrimary,
                         ),
                         decoration: InputDecoration(
                           contentPadding: EdgeInsets.zero,
                           filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.04),
+                          fillColor: context.sukoonColors.textPrimary
+                              .withValues(alpha: 0.04),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide: BorderSide(
-                                color:
-                                    Colors.white.withValues(alpha: 0.08)),
+                              color: context.sukoonColors.textPrimary
+                                  .withValues(alpha: 0.08),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide: BorderSide(
-                                color:
-                                    Colors.white.withValues(alpha: 0.08)),
+                              color: context.sukoonColors.textPrimary
+                                  .withValues(alpha: 0.08),
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide: BorderSide(
-                                color: _gold.withValues(alpha: 0.4)),
+                              color: context.sukoonColors.accent.withValues(
+                                alpha: 0.4,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -2331,22 +2736,19 @@ class _QadhaTab extends ConsumerWidget {
             const SizedBox(height: 16),
             GestureDetector(
               onTap: () async {
-                final fajr =
-                    int.tryParse(controllers['fajr']!.text) ?? 0;
-                final dhuhr =
-                    int.tryParse(controllers['dhuhr']!.text) ?? 0;
-                final asr =
-                    int.tryParse(controllers['asr']!.text) ?? 0;
-                final maghrib =
-                    int.tryParse(controllers['maghrib']!.text) ?? 0;
-                final isha =
-                    int.tryParse(controllers['isha']!.text) ?? 0;
+                final fajr = int.tryParse(controllers['fajr']!.text) ?? 0;
+                final dhuhr = int.tryParse(controllers['dhuhr']!.text) ?? 0;
+                final asr = int.tryParse(controllers['asr']!.text) ?? 0;
+                final maghrib = int.tryParse(controllers['maghrib']!.text) ?? 0;
+                final isha = int.tryParse(controllers['isha']!.text) ?? 0;
                 final total = fajr + dhuhr + asr + maghrib + isha;
                 if (total == 0) {
                   Navigator.pop(ctx);
                   return;
                 }
-                await ref.read(qadhaRecordProvider.notifier).setTotals(
+                await ref
+                    .read(qadhaRecordProvider.notifier)
+                    .setTotals(
                       fajr: fajr,
                       dhuhr: dhuhr,
                       asr: asr,
@@ -2361,21 +2763,25 @@ class _QadhaTab extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 decoration: BoxDecoration(
-                  color: _gold.withValues(alpha: 0.15),
+                  color: context.sukoonColors.accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(14),
-                  border:
-                      Border.all(color: _gold.withValues(alpha: 0.35)),
+                  border: Border.all(
+                    color: context.sukoonColors.accent.withValues(alpha: 0.35),
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.lock_outline_rounded,
-                        color: _gold, size: 16),
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      color: context.sukoonColors.accent,
+                      size: 16,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       ctx.l10n.qadhaLockStartBtn,
                       style: TextStyle(
-                        color: _gold,
+                        color: context.sukoonColors.accent,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -2400,8 +2806,8 @@ class _QadhaTab extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Color(0xFF0A0A0A),
+        decoration: BoxDecoration(
+          color: context.sukoonColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -2411,18 +2817,21 @@ class _QadhaTab extends ConsumerWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             const SizedBox(height: 20),
-            Icon(Icons.refresh_rounded,
-                size: 36, color: Colors.white.withValues(alpha: 0.5)),
+            Icon(
+              Icons.refresh_rounded,
+              size: 36,
+              color: context.sukoonColors.textSecondary,
+            ),
             const SizedBox(height: 16),
             Text(
               ctx.l10n.qadhaResetDialogTitle,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: context.sukoonColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
@@ -2432,7 +2841,7 @@ class _QadhaTab extends ConsumerWidget {
               ctx.l10n.qadhaResetDialogBody,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.4),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 13,
                 height: 1.5,
               ),
@@ -2444,18 +2853,18 @@ class _QadhaTab extends ConsumerWidget {
                   child: GestureDetector(
                     onTap: () => Navigator.pop(ctx),
                     child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(vertical: 14),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.05,
+                        ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Center(
                         child: Text(
                           ctx.l10n.commonCancel,
                           style: TextStyle(
-                            color:
-                                Colors.white.withValues(alpha: 0.5),
+                            color: context.sukoonColors.textSecondary,
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),
@@ -2472,22 +2881,19 @@ class _QadhaTab extends ConsumerWidget {
                       Navigator.pop(ctx);
                     },
                     child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(vertical: 14),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
-                        color: Colors.orange
-                            .withValues(alpha: 0.12),
+                        color: Colors.orange.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                            color: Colors.orange
-                                .withValues(alpha: 0.25)),
+                          color: Colors.orange.withValues(alpha: 0.25),
+                        ),
                       ),
                       child: Center(
                         child: Text(
                           ctx.l10n.commonReset,
                           style: TextStyle(
-                            color: Colors.orange
-                                .withValues(alpha: 0.8),
+                            color: Colors.orange.withValues(alpha: 0.8),
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),

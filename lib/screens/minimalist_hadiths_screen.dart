@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../l10n/dashboard_labels.dart';
 import 'dart:ui' as ui;
@@ -381,7 +382,7 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
     final filtered = _filteredHadiths;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0A),
+      backgroundColor: context.sukoonColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -393,13 +394,13 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
 
             // Hadith count
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 0),
+              padding: EdgeInsetsDirectional.fromSTEB(20, 8, 20, 0),
               child: Row(
                 children: [
                   Text(
                     context.l10n.settingsHadithsCount(filtered.length),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.25),
+                      color: context.sukoonColors.textPrimary.withValues(alpha: 0.25),
                       fontSize: 11,
                     ),
                   ),
@@ -410,7 +411,7 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
             // Hadiths List
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 40),
+                padding: EdgeInsetsDirectional.fromSTEB(20, 12, 20, 40),
                 itemCount: filtered.length,
                 itemBuilder: (context, index) =>
                     _buildHadithCard(index, filtered[index]),
@@ -424,26 +425,26 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
 
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 8),
+      padding: EdgeInsetsDirectional.fromSTEB(20, 8, 20, 8),
       child: Row(
         children: [
           // Title with icon
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: const Color(0xFFC2A366).withValues(alpha: 0.15),
+              color: context.sukoonColors.accent.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Text('📚', style: TextStyle(fontSize: 14)),
+            child: Text('📚', style: TextStyle(fontSize: 14)),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 context.l10n.dashboardFortyHadiths,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.9),
+                  color: context.sukoonColors.textPrimary.withValues(alpha: 0.9),
                   fontSize: 18,
                   fontWeight: FontWeight.w400,
                   letterSpacing:
@@ -455,7 +456,7 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
               Text(
                 context.l10n.dashboardPropheticWisdom,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.35),
+                  color: context.sukoonColors.textPrimary.withValues(alpha: 0.35),
                   fontSize: 11,
                 ),
               ),
@@ -471,7 +472,7 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
       height: 36,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: 16),
         itemCount: _categories.length,
         itemBuilder: (context, index) {
           final category = _categories[index];
@@ -485,17 +486,17 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
               });
             },
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              margin: const EdgeInsetsDirectional.only(end: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              duration: Duration(milliseconds: 200),
+              margin: EdgeInsetsDirectional.only(end: 8),
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFFC2A366).withValues(alpha: 0.2)
-                    : Colors.white.withValues(alpha: 0.04),
+                    ? context.sukoonColors.accent.withValues(alpha: 0.2)
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFFC2A366).withValues(alpha: 0.4)
+                      ? context.sukoonColors.accent.withValues(alpha: 0.4)
                       : Colors.transparent,
                 ),
               ),
@@ -503,8 +504,8 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
                 context.l10n.dashboardLabel(category),
                 style: TextStyle(
                   color: isSelected
-                      ? const Color(0xFFC2A366)
-                      : Colors.white.withValues(alpha: 0.5),
+                      ? context.sukoonColors.accent
+                      : context.sukoonColors.textPrimary.withValues(alpha: 0.5),
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
                 ),
@@ -526,19 +527,19 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
         });
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
+        duration: Duration(milliseconds: 250),
         curve: Curves.easeOut,
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(20),
+        margin: EdgeInsets.only(bottom: 12),
+        padding: EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: isExpanded
-              ? Colors.white.withValues(alpha: 0.04)
-              : Colors.white.withValues(alpha: 0.02),
+              ? context.sukoonColors.textPrimary.withValues(alpha: 0.04)
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.02),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isExpanded
-                ? const Color(0xFFC2A366).withValues(alpha: 0.15)
-                : Colors.white.withValues(alpha: 0.04),
+                ? context.sukoonColors.accent.withValues(alpha: 0.15)
+                : context.sukoonColors.textPrimary.withValues(alpha: 0.04),
           ),
         ),
         child: Column(
@@ -549,30 +550,30 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
               children: [
                 // Source badge
                 Container(
-                  padding: const EdgeInsets.symmetric(
+                  padding: EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFC2A366).withValues(alpha: 0.1),
+                    color: context.sukoonColors.accent.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     hadith['source']!,
                     style: TextStyle(
-                      color: const Color(0xFFC2A366).withValues(alpha: 0.8),
+                      color: context.sukoonColors.accent.withValues(alpha: 0.8),
                       fontSize: 9,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Text(
                   context.l10n
                       .dashboardLabel(hadith['category']!)
                       .toUpperCase(),
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: context.sukoonColors.textPrimary.withValues(alpha: 0.25),
                     fontSize: 9,
                     letterSpacing:
                         Localizations.localeOf(context).languageCode == 'ar'
@@ -580,24 +581,24 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
                         : 0.5,
                   ),
                 ),
-                const Spacer(),
+                Spacer(),
                 Icon(
                   isExpanded
                       ? Icons.keyboard_arrow_up
                       : Icons.keyboard_arrow_down,
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: context.sukoonColors.textPrimary.withValues(alpha: 0.2),
                   size: 18,
                 ),
               ],
             ),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
 
             // Arabic text
             Text(
               hadith['arabic']!,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.85),
                 fontSize: isExpanded ? 22 : 18,
                 height: 1.8,
               ),
@@ -607,22 +608,22 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
 
             // Expanded content
             if (isExpanded) ...[
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
 
               // Divider
-              Container(height: 1, color: Colors.white.withValues(alpha: 0.05)),
+              Container(height: 1, color: context.sukoonColors.textPrimary.withValues(alpha: 0.05)),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
 
               // Translation
               ReligiousContentNotice.english(
-                color: Colors.white70,
+                color: context.sukoonColors.textSecondary,
                 child: Text(
                   Localizations.localeOf(context).languageCode == 'ar'
                       ? ''
                       : hadith['translation']!,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.6),
+                    color: context.sukoonColors.textPrimary.withValues(alpha: 0.6),
                     fontSize: 14,
                     height: 1.6,
                     fontStyle: FontStyle.italic,
@@ -631,19 +632,19 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
                 ),
               ),
 
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
 
               // Narrator
               Text(
                 '— ${hadith['narrator']}',
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.3),
+                  color: context.sukoonColors.textPrimary.withValues(alpha: 0.3),
                   fontSize: 11,
                 ),
                 textAlign: TextAlign.center,
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
 
               // Actions
               Row(
@@ -659,14 +660,14 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(context.l10n.dashboardHadithCopied),
-                        backgroundColor: const Color(
+                        backgroundColor: Color(
                           0xFFC2A366,
                         ).withValues(alpha: 0.9),
-                        duration: const Duration(seconds: 1),
+                        duration: Duration(seconds: 1),
                       ),
                     );
                   }),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   _buildActionButton(
                     Icons.share,
                     context.l10n.dashboardShare,
@@ -677,7 +678,7 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
                 ],
               ),
             ] else ...[
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
 
               // Hint
               Text(
@@ -685,7 +686,7 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
                     ? context.l10n.dashboardTapRead
                     : context.l10n.dashboardTapTranslation,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.15),
+                  color: context.sukoonColors.textPrimary.withValues(alpha: 0.15),
                   fontSize: 10,
                 ),
                 textAlign: TextAlign.center,
@@ -701,19 +702,19 @@ class _MinimalistHadithsScreenState extends State<MinimalistHadithsScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           children: [
-            Icon(icon, color: Colors.white.withValues(alpha: 0.4), size: 14),
-            const SizedBox(width: 6),
+            Icon(icon, color: context.sukoonColors.textPrimary.withValues(alpha: 0.4), size: 14),
+            SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.5),
                 fontSize: 11,
               ),
             ),

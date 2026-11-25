@@ -16,45 +16,68 @@ class FontPickerScreen extends ConsumerWidget {
     final themeColor = ref.watch(themeColorProvider);
     final accent = themeColor.color;
     final isLight = themeColor.isLight;
-    final bgColor = isLight ? const Color(0xFFF5F5F5) : Colors.black;
-    final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
+    final bgColor = context.sukoonColors.background;
+    final primaryText = context.sukoonColors.textPrimary;
     final grouped = AppFonts.grouped;
-    final categories = [FontCategory.sansSerif, FontCategory.serif, FontCategory.display];
+    final categories = [
+      FontCategory.sansSerif,
+      FontCategory.serif,
+      FontCategory.display,
+    ];
 
     return SwipeBackWrapper(
       child: Scaffold(
-      backgroundColor: bgColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            _buildHeader(context, isLight: isLight, primaryText: primaryText),
+        backgroundColor: bgColor,
+        body: SafeArea(
+          child: Column(
+            children: [
+              // Header
+              _buildHeader(context, isLight: isLight, primaryText: primaryText),
 
-            // Font list grouped by category
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                children: [
-                  for (final category in categories) ...[
-                    if (grouped[category] != null) ...[
-                      _buildCategoryHeader(context, context.l10n.fontCategoryLabel(category), accent),
-                      const SizedBox(height: 10),
-                      for (final font in grouped[category]!)
-                        _buildFontOption(context, ref, font, font.name == currentFont.name, accent, isLight: isLight, primaryText: primaryText),
-                      const SizedBox(height: 20),
+              // Font list grouped by category
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
+                  children: [
+                    for (final category in categories) ...[
+                      if (grouped[category] != null) ...[
+                        _buildCategoryHeader(
+                          context,
+                          context.l10n.fontCategoryLabel(category),
+                          accent,
+                        ),
+                        const SizedBox(height: 10),
+                        for (final font in grouped[category]!)
+                          _buildFontOption(
+                            context,
+                            ref,
+                            font,
+                            font.name == currentFont.name,
+                            accent,
+                            isLight: isLight,
+                            primaryText: primaryText,
+                          ),
+                        const SizedBox(height: 20),
+                      ],
                     ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
-  Widget _buildHeader(BuildContext context, {required bool isLight, required Color primaryText}) {
+  Widget _buildHeader(
+    BuildContext context, {
+    required bool isLight,
+    required Color primaryText,
+  }) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 20, 8),
       child: Row(
@@ -91,7 +114,7 @@ class FontPickerScreen extends ConsumerWidget {
                 context.l10n.fontStyleChooseTypography,
                 style: TextStyle(
                   fontSize: 12,
-                  color: primaryText.withValues(alpha: 0.4),
+                  color: context.sukoonColors.textMuted,
                 ),
               ),
             ],
@@ -101,7 +124,11 @@ class FontPickerScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildCategoryHeader(BuildContext context, String title, Color accent) {
+  Widget _buildCategoryHeader(
+    BuildContext context,
+    String title,
+    Color accent,
+  ) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 4, top: 8),
       child: Row(
@@ -138,9 +165,11 @@ class FontPickerScreen extends ConsumerWidget {
     required bool isLight,
     required Color primaryText,
   }) {
-    final bool isPair = font.headingFontFamily != null && font.headingFontFamily != font.fontFamily;
-    final itemBg = isLight ? Colors.black.withValues(alpha: 0.04) : Colors.white.withValues(alpha: 0.03);
-    final itemBorder = isLight ? Colors.black.withValues(alpha: 0.06) : Colors.white.withValues(alpha: 0.04);
+    final bool isPair =
+        font.headingFontFamily != null &&
+        font.headingFontFamily != font.fontFamily;
+    final itemBg = context.sukoonColors.surface;
+    final itemBorder = context.sukoonColors.border;
 
     return GestureDetector(
       onTap: () {
@@ -151,14 +180,10 @@ class FontPickerScreen extends ConsumerWidget {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected
-              ? accent.withValues(alpha: 0.06)
-              : itemBg,
+          color: isSelected ? accent.withValues(alpha: 0.06) : itemBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected
-                ? accent.withValues(alpha: 0.3)
-                : itemBorder,
+            color: isSelected ? accent.withValues(alpha: 0.3) : itemBorder,
             width: 1,
           ),
         ),
@@ -173,7 +198,9 @@ class FontPickerScreen extends ConsumerWidget {
                     context.l10n.fontDisplayName(font.name),
                     style: TextStyle(
                       fontFamily: font.headingFamily,
-                      color: isSelected ? primaryText : primaryText.withValues(alpha: 0.8),
+                      color: isSelected
+                          ? primaryText
+                          : primaryText.withValues(alpha: 0.8),
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -185,7 +212,7 @@ class FontPickerScreen extends ConsumerWidget {
                       context.l10n.fontPreviewHeading,
                       style: TextStyle(
                         fontFamily: font.headingFamily,
-                        color: primaryText.withValues(alpha: 0.6),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -197,7 +224,7 @@ class FontPickerScreen extends ConsumerWidget {
                     context.l10n.fontPreviewBody,
                     style: TextStyle(
                       fontFamily: font.fontFamily,
-                      color: primaryText.withValues(alpha: 0.35),
+                      color: context.sukoonColors.textMuted,
                       fontSize: 13,
                       height: 1.4,
                     ),
@@ -207,9 +234,21 @@ class FontPickerScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        _buildPairChip(context, 'H', font.headingFontFamily, accent, primaryText: primaryText),
+                        _buildPairChip(
+                          context,
+                          'H',
+                          font.headingFontFamily,
+                          accent,
+                          primaryText: primaryText,
+                        ),
                         const SizedBox(width: 8),
-                        _buildPairChip(context, 'B', font.fontFamily, accent, primaryText: primaryText),
+                        _buildPairChip(
+                          context,
+                          'B',
+                          font.fontFamily,
+                          accent,
+                          primaryText: primaryText,
+                        ),
                       ],
                     ),
                   ],
@@ -217,18 +256,20 @@ class FontPickerScreen extends ConsumerWidget {
               ),
             ),
             if (isSelected)
-              Icon(
-                Icons.check_circle_rounded,
-                color: accent,
-                size: 22,
-              ),
+              Icon(Icons.check_circle_rounded, color: accent, size: 22),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildPairChip(BuildContext context, String label, String? fontFamily, Color accent, {required Color primaryText}) {
+  Widget _buildPairChip(
+    BuildContext context,
+    String label,
+    String? fontFamily,
+    Color accent, {
+    required Color primaryText,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -250,7 +291,7 @@ class FontPickerScreen extends ConsumerWidget {
           Text(
             fontFamily ?? context.l10n.fontSystemLabel,
             style: TextStyle(
-              color: primaryText.withValues(alpha: 0.4),
+              color: context.sukoonColors.textMuted,
               fontSize: 10,
             ),
           ),

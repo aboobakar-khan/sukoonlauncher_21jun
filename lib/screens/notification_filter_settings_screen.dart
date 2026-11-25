@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
-import '../providers/hub_theme_provider.dart';
 import '../providers/installed_apps_provider.dart';
 import '../providers/notification_filter_provider.dart';
 import '../services/native_app_blocker_service.dart';
@@ -25,8 +24,6 @@ class _NotificationFilterSettingsScreenState
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
-  static const _seed = Color(0xff698068);
-
   @override
   void initState() {
     super.initState();
@@ -39,7 +36,9 @@ class _NotificationFilterSettingsScreenState
     });
     _searchController.addListener(() {
       setState(
-        () => _searchQuery = ArabicTextUtils.normalizeForSearch(_searchController.text),
+        () => _searchQuery = ArabicTextUtils.normalizeForSearch(
+          _searchController.text,
+        ),
       );
     });
   }
@@ -62,18 +61,7 @@ class _NotificationFilterSettingsScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final light = ref.watch(hubThemeLightModeProvider);
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final theme = ArabicTextUtils.applyLocalizedTypography(
-      ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _seed,
-          brightness: light ? Brightness.light : Brightness.dark,
-        ),
-      ),
-      isArabic: isArabic,
-    );
+    final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final filterState = ref.watch(notificationFilterProvider);
 
@@ -288,36 +276,55 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
     final cs = theme.colorScheme;
     final allApps = ref.watch(installedAppsProvider);
 
-    final allowed = allApps
-        .where((a) => widget.filterState.allowedPackages.contains(a.packageName))
-        .toList()
-      ..sort((a, b) =>
-          a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()));
-    final notAllowed = allApps
-        .where((a) => !widget.filterState.allowedPackages.contains(a.packageName))
-        .toList()
-      ..sort((a, b) =>
-          a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()));
+    final allowed =
+        allApps
+            .where(
+              (a) => widget.filterState.allowedPackages.contains(a.packageName),
+            )
+            .toList()
+          ..sort(
+            (a, b) => a.displayName.toLowerCase().compareTo(
+              b.displayName.toLowerCase(),
+            ),
+          );
+    final notAllowed =
+        allApps
+            .where(
+              (a) =>
+                  !widget.filterState.allowedPackages.contains(a.packageName),
+            )
+            .toList()
+          ..sort(
+            (a, b) => a.displayName.toLowerCase().compareTo(
+              b.displayName.toLowerCase(),
+            ),
+          );
 
     final l10n = context.l10n;
     final items = widget.searchQuery.isNotEmpty
         ? (allApps
-            .where((a) =>
-                ArabicTextUtils.normalizeForSearch(a.displayName)
-                    .contains(widget.searchQuery) ||
-                ArabicTextUtils.normalizeForSearch(a.appName)
-                    .contains(widget.searchQuery))
-            .toList()
-          ..sort((a, b) {
-            final aAllowed =
-                widget.filterState.allowedPackages.contains(a.packageName);
-            final bAllowed =
-                widget.filterState.allowedPackages.contains(b.packageName);
-            if (aAllowed != bAllowed) return aAllowed ? -1 : 1;
-            return a.displayName
-                .toLowerCase()
-                .compareTo(b.displayName.toLowerCase());
-          }))
+              .where(
+                (a) =>
+                    ArabicTextUtils.normalizeForSearch(
+                      a.displayName,
+                    ).contains(widget.searchQuery) ||
+                    ArabicTextUtils.normalizeForSearch(
+                      a.appName,
+                    ).contains(widget.searchQuery),
+              )
+              .toList()
+            ..sort((a, b) {
+              final aAllowed = widget.filterState.allowedPackages.contains(
+                a.packageName,
+              );
+              final bAllowed = widget.filterState.allowedPackages.contains(
+                b.packageName,
+              );
+              if (aAllowed != bAllowed) return aAllowed ? -1 : 1;
+              return a.displayName.toLowerCase().compareTo(
+                b.displayName.toLowerCase(),
+              );
+            }))
         : [...allowed, ...notAllowed];
 
     return Column(
@@ -332,21 +339,25 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
             ref.read(notificationFilterProvider.notifier).setEnabled(v);
           },
         ),
-        if (widget.filterState.featureEnabled && !widget.filterState.hasPermission)
+        if (widget.filterState.featureEnabled &&
+            !widget.filterState.hasPermission)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Card(
               elevation: 0,
               color: cs.errorContainer.withValues(alpha: 0.45),
               child: ListTile(
-                leading: Icon(Icons.notifications_none_rounded,
-                    color: cs.onErrorContainer),
+                leading: Icon(
+                  Icons.notifications_none_rounded,
+                  color: cs.onErrorContainer,
+                ),
                 title: Text(
                   l10n.notifGrantAccess,
                   style: TextStyle(color: cs.onErrorContainer),
                 ),
                 trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                onTap: NativeAppBlockerService.requestNotificationListenerPermission,
+                onTap: NativeAppBlockerService
+                    .requestNotificationListenerPermission,
               ),
             ),
           ),
@@ -400,8 +411,9 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
             ),
             itemBuilder: (context, i) {
               final app = items[i];
-              final isAllowed =
-                  widget.filterState.allowedPackages.contains(app.packageName);
+              final isAllowed = widget.filterState.allowedPackages.contains(
+                app.packageName,
+              );
               return SwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                 title: Text(app.displayName),

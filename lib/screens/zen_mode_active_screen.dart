@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -5,13 +6,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../l10n/l10n.dart';
+import '../l10n/kahf_reminders.dart';
 import '../providers/zen_mode_provider.dart';
 import '../utils/arabic_text_utils.dart';
 
 /// ─────────────────────────────────────────────
 /// Zen Mode Active Screen
 /// Full-screen lockdown with countdown timer
-/// NO EXIT possible — timer must expire
+/// In-app navigation stays locked until the session deadline.
 /// ─────────────────────────────────────────────
 
 class ZenModeActiveScreen extends ConsumerStatefulWidget {
@@ -23,19 +25,24 @@ class ZenModeActiveScreen extends ConsumerStatefulWidget {
 }
 
 class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   Timer? _timer;
   Timer? _immersiveEnforcer;
   late AnimationController _breatheCtrl;
   int _quoteIndex = 0;
+  final _random = Random();
+  List<int> _quoteOrder = [];
+  int _quotePosition = 0;
   Timer? _quoteTimer;
-  
+
   // Audio
   final AudioPlayer _audioPlayer = AudioPlayer();
   bool _isMelodyPlaying = false;
   int _selectedSoundIndex = 0;
-  
-  static const _blockerChannel = MethodChannel('com.sukoon.launcher/app_blocker');
+
+  static const _blockerChannel = MethodChannel(
+    'com.sukoon.launcher/app_blocker',
+  );
 
   static const _soundFiles = [
     'sounds/gentle_water.mp3',
@@ -59,26 +66,29 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
     }
   }
 
-  static const _quoteCount = 12;
+  void _shuffleQuotes(int count) {
+    final previous = _quoteIndex;
+    _quoteOrder = List.generate(count, (i) => i)..shuffle(_random);
+    if (count > 1 && _quoteOrder.first == previous) {
+      final first = _quoteOrder.first;
+      _quoteOrder[0] = _quoteOrder[1];
+      _quoteOrder[1] = first;
+    }
+    _quotePosition = 0;
+    _quoteIndex = _quoteOrder.first;
+  }
 
-  List<String> _quotes(AppLocalizations l10n) => [
-    l10n.zenQuote1,
-    l10n.zenQuote2,
-    l10n.zenQuote3,
-    l10n.zenQuote4,
-    l10n.zenQuote5,
-    l10n.zenQuote6,
-    l10n.zenQuote7,
-    l10n.zenQuote8,
-    l10n.zenQuote9,
-    l10n.zenQuote10,
-    l10n.zenQuote11,
-    l10n.zenQuote12,
-  ];
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final count = kahfReminders(context.l10n).length;
+    if (_quoteOrder.length != count) _shuffleQuotes(count);
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     // NATIVE: Show over lock screen + full immersive mode
     _enableNativeLockdown();
@@ -88,11 +98,13 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
       SystemUiMode.immersiveSticky,
       overlays: [],
     );
-    
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      systemNavigationBarColor: Colors.transparent,
-    ));
+
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+      ),
+    );
 
     _breatheCtrl = AnimationController(
       vsync: this,
@@ -109,17 +121,19 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
       setState(() {});
     });
 
-    // Rotate quotes every 8 seconds
-    _quoteTimer = Timer.periodic(const Duration(seconds: 8), (_) {
-      if (mounted) {
+    // A calm reading interval, with every reminder used before another cycle.
+    _quoteTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted && _quoteOrder.isNotEmpty) {
         setState(() {
-          _quoteIndex = (_quoteIndex + 1) % _quoteCount;
+          if (_quotePosition + 1 == _quoteOrder.length) {
+            _shuffleQuotes(_quoteOrder.length);
+          } else {
+            _quoteIndex = _quoteOrder[++_quotePosition];
+          }
         });
       }
     });
 
-    _quoteIndex = DateTime.now().second % _quoteCount;
-    
     // Re-enforce immersive mode every 10 seconds.
     // Native service re-applies it on each foreground-app check (200ms),
     // so 10s here is a lightweight safety net only.
@@ -127,10 +141,19 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
       if (!mounted) return;
       _enforceImmersive();
     });
-    
   }
 
   bool _changingSound = false;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    if (ref.read(zenModeProvider).isLocked) {
+      _enableNativeLockdown();
+    } else {
+      _onTimerComplete();
+    }
+  }
 
   Future<void> _selectSound(int? index) async {
     if (_changingSound || _audioReleased) return;
@@ -145,15 +168,15 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
       }
       if (mounted) {
         setState(() {
-        _isMelodyPlaying = index != null;
-        if (index != null) _selectedSoundIndex = index;
+          _isMelodyPlaying = index != null;
+          if (index != null) _selectedSoundIndex = index;
         });
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.zenSoundError)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.zenSoundError)));
       }
     } finally {
       if (mounted) setState(() => _changingSound = false);
@@ -161,8 +184,10 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
   }
 
   // ─── Native Lockdown ───
-  
+
   Future<void> _enableNativeLockdown() async {
+    if (!mounted || !ref.read(zenModeProvider).isLocked) return;
+    if (!mounted || !ref.read(zenModeProvider).isLocked) return;
     try {
       await _blockerChannel.invokeMethod('enableZenLockScreen');
     } catch (_) {}
@@ -170,8 +195,9 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
       await _blockerChannel.invokeMethod('enterFullImmersive');
     } catch (_) {}
   }
-  
+
   Future<void> _enforceImmersive() async {
+    if (!mounted || !ref.read(zenModeProvider).isLocked) return;
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.immersiveSticky,
       overlays: [],
@@ -199,8 +225,15 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
       await ref.read(zenModeProvider.notifier).endZenMode();
       if (!mounted || ref.read(zenModeProvider).isActive) return;
       _timer?.cancel();
+      _quoteTimer?.cancel();
       _immersiveEnforcer?.cancel();
       _releaseAudio();
+      // Platform chrome restoration must never hold an expired route open.
+      unawaited(
+        SystemChrome.setEnabledSystemUIMode(
+          SystemUiMode.edgeToEdge,
+        ).catchError((Object _) {}),
+      );
       final navigator = Navigator.of(context);
       final route = ModalRoute.of(context);
       if (route != null) {
@@ -214,6 +247,7 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _quoteTimer?.cancel();
     _immersiveEnforcer?.cancel();
@@ -227,10 +261,10 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final zen = ref.watch(zenModeProvider);
-    final quotes = _quotes(l10n);
+    final quotes = kahfReminders(l10n);
 
     return PopScope(
-      canPop: false,
+      canPop: !zen.isLocked,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
       },
@@ -243,21 +277,19 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
           backgroundColor: Colors.transparent,
           resizeToAvoidBottomInset: false,
           body: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFF0D3B27),
-                Color(0xFF164A33),
-                Color(0xFF1A6B3F),
-                Color(0xFF1E7A48),
-                Color(0xFF22894F),
-              ],
+                colors: [
+                  context.sukoonColors.background,
+                  context.sukoonColors.surface,
+                  context.sukoonColors.accentSoft,
+                ],
+              ),
             ),
-          ),
-          child: Stack(
-            children: [
+            child: Stack(
+              children: [
                 // Subtle animated wave/gradient overlay
                 AnimatedBuilder(
                   animation: _breatheCtrl,
@@ -265,6 +297,7 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
                     size: MediaQuery.of(context).size,
                     painter: _WavePainter(
                       progress: _breatheCtrl.value,
+                      color: context.sukoonColors.accent,
                     ),
                   ),
                 ),
@@ -279,14 +312,20 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
                         // ─── Countdown Timer ───
                         Directionality(
                           textDirection: TextDirection.ltr,
-                          child: Text(
-                            zen.remainingFormatted,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 72,
-                              fontWeight: FontWeight.w200,
-                              fontFeatures: [FontFeature.tabularFigures()],
-                              letterSpacing: 4,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                zen.remainingFormatted,
+                                style: TextStyle(
+                                  color: context.sukoonColors.textPrimary,
+                                  fontSize: 72,
+                                  fontWeight: FontWeight.w200,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                  letterSpacing: 4,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -296,14 +335,23 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
                         // ─── Motivational quote ───
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 600),
-                          child: Text(
-                            quotes[_quoteIndex % quotes.length],
+                          child: Padding(
                             key: ValueKey(_quoteIndex),
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 18,
-                              fontWeight: FontWeight.w400,
-                              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                            padding: const EdgeInsets.symmetric(horizontal: 28),
+                            child: Text(
+                              quotes[_quoteIndex % quotes.length],
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: context.sukoonColors.textPrimary
+                                    .withValues(alpha: 0.7),
+                                fontSize: 18,
+                                fontWeight: FontWeight.w400,
+                                letterSpacing:
+                                    ArabicTextUtils.safeLetterSpacing(
+                                      context,
+                                      0.5,
+                                    ),
+                              ),
                             ),
                           ),
                         ),
@@ -330,30 +378,43 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
 
   // ─── Melody Section Widget ───
   Widget _buildMelodySection(AppLocalizations l10n) => TextButton.icon(
-    style: TextButton.styleFrom(foregroundColor: Colors.white),
-    icon: Icon(_isMelodyPlaying ? Icons.volume_up_outlined : Icons.volume_off_outlined),
+    style: TextButton.styleFrom(
+      foregroundColor: context.sukoonColors.textPrimary,
+    ),
+    icon: Icon(
+      _isMelodyPlaying ? Icons.volume_up_outlined : Icons.volume_off_outlined,
+    ),
     label: Text(
       _isMelodyPlaying
           ? _soundName(l10n, _selectedSoundIndex)
           : l10n.zenAmbientSoundOff,
     ),
-    onPressed: _changingSound ? null : () async {
-      final choice = await showDialog<int>(
-        context: context,
-        builder: (ctx) => SimpleDialog(
-          title: Text(ctx.l10n.zenAmbientSound),
-          children: [
-            for (int i = -1; i < _soundFiles.length; i++)
-              ListTile(
-                trailing: i == (_isMelodyPlaying ? _selectedSoundIndex : -1) ? const Icon(Icons.check) : null,
-                title: Text(i < 0 ? ctx.l10n.commonOff : _soundName(ctx.l10n, i)),
-                onTap: () => Navigator.pop(ctx, i),
+    onPressed: _changingSound
+        ? null
+        : () async {
+            final choice = await showDialog<int>(
+              context: context,
+              builder: (ctx) => SimpleDialog(
+                title: Text(ctx.l10n.zenAmbientSound),
+                children: [
+                  for (int i = -1; i < _soundFiles.length; i++)
+                    ListTile(
+                      trailing:
+                          i == (_isMelodyPlaying ? _selectedSoundIndex : -1)
+                          ? const Icon(Icons.check)
+                          : null,
+                      title: Text(
+                        i < 0 ? ctx.l10n.commonOff : _soundName(ctx.l10n, i),
+                      ),
+                      onTap: () => Navigator.pop(ctx, i),
+                    ),
+                ],
               ),
-          ],
-        ),
-      );
-      if (mounted && choice != null) await _selectSound(choice < 0 ? null : choice);
-    },
+            );
+            if (mounted && choice != null) {
+              await _selectSound(choice < 0 ? null : choice);
+            }
+          },
   );
 }
 
@@ -362,13 +423,14 @@ class _ZenModeActiveScreenState extends ConsumerState<ZenModeActiveScreen>
 /// ─────────────────────────────────────────────
 class _WavePainter extends CustomPainter {
   final double progress;
+  final Color color;
 
-  _WavePainter({required this.progress});
+  _WavePainter({required this.progress, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.03)
+      ..color = color.withValues(alpha: 0.03)
       ..style = PaintingStyle.fill;
 
     // Gentle rolling hills
@@ -376,7 +438,8 @@ class _WavePainter extends CustomPainter {
     path.moveTo(0, size.height * 0.7);
 
     for (double x = 0; x <= size.width; x += 1) {
-      final y = size.height * 0.7 +
+      final y =
+          size.height * 0.7 +
           sin((x / size.width) * pi * 2 + progress * pi * 2) * 20 +
           sin((x / size.width) * pi * 3 + progress * pi) * 15;
       path.lineTo(x, y);
@@ -390,14 +453,15 @@ class _WavePainter extends CustomPainter {
 
     // Second wave
     final paint2 = Paint()
-      ..color = Colors.white.withValues(alpha: 0.02)
+      ..color = color.withValues(alpha: 0.02)
       ..style = PaintingStyle.fill;
 
     final path2 = Path();
     path2.moveTo(0, size.height * 0.75);
 
     for (double x = 0; x <= size.width; x += 1) {
-      final y = size.height * 0.75 +
+      final y =
+          size.height * 0.75 +
           sin((x / size.width) * pi * 2.5 + progress * pi * 1.5 + 1) * 25 +
           cos((x / size.width) * pi * 1.5 + progress * pi * 2) * 10;
       path2.lineTo(x, y);

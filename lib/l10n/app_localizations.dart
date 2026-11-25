@@ -100,6 +100,30 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @appearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// No description provided for @appearanceLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get appearanceLight;
+
+  /// No description provided for @appearanceDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get appearanceDark;
+
+  /// No description provided for @appearanceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a look for every screen.'**
+  String get appearanceDescription;
+
   /// No description provided for @seerahBeginReading.
   ///
   /// In en, this message translates to:
@@ -309,6 +333,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get commonClose;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
 
   /// No description provided for @commonSearch.
   ///
@@ -1999,7 +2029,7 @@ abstract class AppLocalizations {
   /// No description provided for @favoritesMaxReached.
   ///
   /// In en, this message translates to:
-  /// **'Max 7 apps reached — remove one first'**
+  /// **'All 7 favorites are filled — remove one first'**
   String get favoritesMaxReached;
 
   /// No description provided for @foldersEnableTitle.
@@ -2365,7 +2395,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAddFavoriteApps.
   ///
   /// In en, this message translates to:
-  /// **'Add your favorite apps'**
+  /// **'Add favorite apps or folders'**
   String get homeAddFavoriteApps;
 
   /// No description provided for @appListRenameTitle.
@@ -2947,13 +2977,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPersonaliseItem2Title.
   ///
   /// In en, this message translates to:
-  /// **'Wallpapers & Themes'**
+  /// **'Light & Dark Themes'**
   String get onboardingPersonaliseItem2Title;
 
   /// No description provided for @onboardingPersonaliseItem2Sub.
   ///
   /// In en, this message translates to:
-  /// **'Curated Islamic wallpapers and themes'**
+  /// **'Choose the appearance that suits you'**
   String get onboardingPersonaliseItem2Sub;
 
   /// No description provided for @onboardingPersonaliseItem3Title.
@@ -3021,6 +3051,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can change this anytime in Android Settings.'**
   String get onboardingActivateFootnote;
+
+  /// No description provided for @onboardingIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A quieter home for your day'**
+  String get onboardingIntroTitle;
+
+  /// No description provided for @onboardingIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer, reflection and mindful app use, gathered in one calm place.'**
+  String get onboardingIntroBody;
+
+  /// No description provided for @onboardingFocusQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How long feels right for one focus session?'**
+  String get onboardingFocusQuestion;
+
+  /// No description provided for @onboardingFocusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This sets your starting Pomodoro length. You can adjust it anytime.'**
+  String get onboardingFocusHint;
+
+  /// No description provided for @onboardingHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make Sukoon your home'**
+  String get onboardingHomeTitle;
+
+  /// No description provided for @onboardingHomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring prayer times, favourite apps and quiet tools to one place. Setting Sukoon as your home app is optional.'**
+  String get onboardingHomeBody;
+
+  /// No description provided for @onboardingHomeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Sukoon as home app'**
+  String get onboardingHomeAction;
+
+  /// No description provided for @onboardingLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which language feels most natural?'**
+  String get onboardingLanguageTitle;
+
+  /// No description provided for @onboardingLanguageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a language for Sukoon. You can change it later in Settings.'**
+  String get onboardingLanguageBody;
 
   /// No description provided for @permissionsSubtitle.
   ///
@@ -3793,74 +3877,302 @@ abstract class AppLocalizations {
   /// No description provided for @zenQuote1.
   ///
   /// In en, this message translates to:
-  /// **'Don\'t give up'**
+  /// **'The dunya can wait.'**
   String get zenQuote1;
 
   /// No description provided for @zenQuote2.
   ///
   /// In en, this message translates to:
-  /// **'Be present'**
+  /// **'Less noise, more dhikr.'**
   String get zenQuote2;
 
   /// No description provided for @zenQuote3.
   ///
   /// In en, this message translates to:
-  /// **'Breathe deeply'**
+  /// **'Renew your niyyah.'**
   String get zenQuote3;
 
   /// No description provided for @zenQuote4.
   ///
   /// In en, this message translates to:
-  /// **'Find your calm'**
+  /// **'Seek barakah, not busyness.'**
   String get zenQuote4;
 
   /// No description provided for @zenQuote5.
   ///
   /// In en, this message translates to:
-  /// **'This moment matters'**
+  /// **'Let your heart find sukoon.'**
   String get zenQuote5;
 
   /// No description provided for @zenQuote6.
   ///
   /// In en, this message translates to:
-  /// **'Let go of distractions'**
+  /// **'Return to your Creator, not your feed.'**
   String get zenQuote6;
 
   /// No description provided for @zenQuote7.
   ///
   /// In en, this message translates to:
-  /// **'You are enough'**
+  /// **'Guard your precious time.'**
   String get zenQuote7;
 
   /// No description provided for @zenQuote8.
   ///
   /// In en, this message translates to:
-  /// **'Stay grounded'**
+  /// **'Let go, and trust Allah.'**
   String get zenQuote8;
 
   /// No description provided for @zenQuote9.
   ///
   /// In en, this message translates to:
-  /// **'Embrace the silence'**
+  /// **'Make room for remembrance.'**
   String get zenQuote9;
 
   /// No description provided for @zenQuote10.
   ///
   /// In en, this message translates to:
-  /// **'Peace begins within'**
+  /// **'Make time for your akhirah.'**
   String get zenQuote10;
 
   /// No description provided for @zenQuote11.
   ///
   /// In en, this message translates to:
-  /// **'Rest your mind'**
+  /// **'May this moment bring you closer to Allah.'**
   String get zenQuote11;
 
   /// No description provided for @zenQuote12.
   ///
   /// In en, this message translates to:
-  /// **'You chose this'**
+  /// **'Begin again, with a sincere heart.'**
   String get zenQuote12;
+
+  /// No description provided for @zenQuote13.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a breath. Remember Allah.'**
+  String get zenQuote13;
+
+  /// No description provided for @zenQuote14.
+  ///
+  /// In en, this message translates to:
+  /// **'A quiet moment for your soul.'**
+  String get zenQuote14;
+
+  /// No description provided for @zenQuote15.
+  ///
+  /// In en, this message translates to:
+  /// **'Let gratitude soften your heart.'**
+  String get zenQuote15;
+
+  /// No description provided for @zenQuote16.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust Allah with what lies ahead.'**
+  String get zenQuote16;
+
+  /// No description provided for @zenQuote17.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what nourishes your soul.'**
+  String get zenQuote17;
+
+  /// No description provided for @zenQuote18.
+  ///
+  /// In en, this message translates to:
+  /// **'A little sabr, a little stillness.'**
+  String get zenQuote18;
+
+  /// No description provided for @zenQuote19.
+  ///
+  /// In en, this message translates to:
+  /// **'Your heart deserves a gentle pause.'**
+  String get zenQuote19;
+
+  /// No description provided for @zenQuote20.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry your intention with care.'**
+  String get zenQuote20;
+
+  /// No description provided for @zenQuote21.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a little space for dua.'**
+  String get zenQuote21;
+
+  /// No description provided for @zenQuote22.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice the blessings around you.'**
+  String get zenQuote22;
+
+  /// No description provided for @zenQuote23.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose presence over scrolling.'**
+  String get zenQuote23;
+
+  /// No description provided for @zenQuote24.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your heart a moment of dhikr.'**
+  String get zenQuote24;
+
+  /// No description provided for @zenQuote25.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the next step with tawakkul.'**
+  String get zenQuote25;
+
+  /// No description provided for @zenQuote26.
+  ///
+  /// In en, this message translates to:
+  /// **'Let this pause renew your purpose.'**
+  String get zenQuote26;
+
+  /// No description provided for @zenQuote27.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple moments can hold sincere intentions.'**
+  String get zenQuote27;
+
+  /// No description provided for @zenQuote28.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep what brings you nearer to Allah.'**
+  String get zenQuote28;
+
+  /// No description provided for @zenQuote29.
+  ///
+  /// In en, this message translates to:
+  /// **'Be gentle with your journey.'**
+  String get zenQuote29;
+
+  /// No description provided for @zenQuote30.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember what truly lasts.'**
+  String get zenQuote30;
+
+  /// No description provided for @zenQuote31.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice Allah’s blessings in the ordinary.'**
+  String get zenQuote31;
+
+  /// No description provided for @zenQuote32.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin with gratitude.'**
+  String get zenQuote32;
+
+  /// No description provided for @zenQuote33.
+  ///
+  /// In en, this message translates to:
+  /// **'Care for the time entrusted to you.'**
+  String get zenQuote33;
+
+  /// No description provided for @zenQuote34.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest from the feed. Return to what matters.'**
+  String get zenQuote34;
+
+  /// No description provided for @zenQuote35.
+  ///
+  /// In en, this message translates to:
+  /// **'A small pause can hold a sincere dua.'**
+  String get zenQuote35;
+
+  /// No description provided for @zenQuote36.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your worries down for a moment.'**
+  String get zenQuote36;
+
+  /// No description provided for @zenQuote37.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet this moment with sabr.'**
+  String get zenQuote37;
+
+  /// No description provided for @zenQuote38.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a little less, with a little more intention.'**
+  String get zenQuote38;
+
+  /// No description provided for @zenQuote39.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave room for what is lasting.'**
+  String get zenQuote39;
+
+  /// No description provided for @zenQuote40.
+  ///
+  /// In en, this message translates to:
+  /// **'Let your intention lead your time.'**
+  String get zenQuote40;
+
+  /// No description provided for @zenQuote41.
+  ///
+  /// In en, this message translates to:
+  /// **'A moment of stillness, a heart turned to Allah.'**
+  String get zenQuote41;
+
+  /// No description provided for @zenQuote42.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer this moment a better intention.'**
+  String get zenQuote42;
+
+  /// No description provided for @zenQuote43.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a little time for your soul.'**
+  String get zenQuote43;
+
+  /// No description provided for @zenQuote44.
+  ///
+  /// In en, this message translates to:
+  /// **'Let shukr shape your day.'**
+  String get zenQuote44;
+
+  /// No description provided for @zenQuote45.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet the screen. Reconnect with your purpose.'**
+  String get zenQuote45;
+
+  /// No description provided for @zenQuote46.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the akhirah give today its meaning.'**
+  String get zenQuote46;
+
+  /// No description provided for @zenQuote47.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your hope in Allah.'**
+  String get zenQuote47;
+
+  /// No description provided for @zenQuote48.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe, and make a little dhikr.'**
+  String get zenQuote48;
+
+  /// No description provided for @zenQuote49.
+  ///
+  /// In en, this message translates to:
+  /// **'May your time be filled with barakah.'**
+  String get zenQuote49;
+
+  /// No description provided for @zenQuote50.
+  ///
+  /// In en, this message translates to:
+  /// **'Bismillah. Begin with purpose.'**
+  String get zenQuote50;
 
   /// No description provided for @sessionTimerHowLong.
   ///
@@ -3868,10 +4180,52 @@ abstract class AppLocalizations {
   /// **'How long on {appName}?'**
   String sessionTimerHowLong(String appName);
 
+  /// No description provided for @sessionTimerCloseApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Close app'**
+  String get sessionTimerCloseApp;
+
+  /// No description provided for @favoritesAppsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get favoritesAppsTab;
+
+  /// No description provided for @favoritesFoldersTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get favoritesFoldersTab;
+
+  /// No description provided for @favoritesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search apps or folders…'**
+  String get favoritesSearchHint;
+
+  /// No description provided for @favoritesEmptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps in this folder yet'**
+  String get favoritesEmptyFolder;
+
+  /// No description provided for @favoritesFolderAppCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 app} other{{count} apps}}'**
+  String favoritesFolderAppCount(int count);
+
+  /// No description provided for @favoritesNoFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders found'**
+  String get favoritesNoFolders;
+
   /// No description provided for @sessionTimerIntention.
   ///
   /// In en, this message translates to:
-  /// **'Set an intention before you dive in.'**
+  /// **'Your time is precious.\nTake only what you need.'**
   String get sessionTimerIntention;
 
   /// No description provided for @sessionTimerAlreadyToday.
@@ -3879,12 +4233,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Already {time} on this today'**
   String sessionTimerAlreadyToday(String time);
-
-  /// No description provided for @sessionTimerNoLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Open without a limit'**
-  String get sessionTimerNoLimit;
 
   /// No description provided for @sessionTimerTimesUp.
   ///
@@ -5127,6 +5475,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off permanently'**
   String get hubBlockerTurnOffPerm;
+
+  /// No description provided for @hubBlockerDhikrPauseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause the blocker?'**
+  String get hubBlockerDhikrPauseTitle;
+
+  /// No description provided for @hubBlockerDhikrDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this block rule?'**
+  String get hubBlockerDhikrDeleteTitle;
+
+  /// No description provided for @hubBlockerDhikrPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Recite SubhanAllah 100 times to continue.'**
+  String get hubBlockerDhikrPrompt;
+
+  /// No description provided for @hubBlockerDhikrProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / 100'**
+  String hubBlockerDhikrProgress(int count);
+
+  /// No description provided for @hubBlockerDhikrTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap once for each recitation'**
+  String get hubBlockerDhikrTap;
+
+  /// No description provided for @hubBlockerDhikrPauseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause until tomorrow'**
+  String get hubBlockerDhikrPauseAction;
+
+  /// No description provided for @hubBlockerDhikrDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rule'**
+  String get hubBlockerDhikrDeleteAction;
 
   /// No description provided for @hubBlockerBlocksDistractions.
   ///

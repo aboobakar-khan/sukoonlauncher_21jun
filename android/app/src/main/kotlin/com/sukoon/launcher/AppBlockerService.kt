@@ -51,6 +51,7 @@ class AppBlockerService : Service() {
         const val KEY_BLOCKED_PACKAGES = "blocked_packages"
         const val KEY_SERVICE_ENABLED = "service_enabled"
         const val KEY_ZEN_MODE = "zen_mode_active"
+        const val KEY_ZEN_END_TIME = "zen_mode_end_time"
         const val KEY_TIMED_SESSION_PKG = "timed_session_package"
         const val KEY_TIMED_SESSION_END = "timed_session_end_time"
         const val KEY_TIMED_SESSION_START = "timed_session_start_time"
@@ -102,19 +103,50 @@ class AppBlockerService : Service() {
 
 
         /** Enable/disable Zen Mode lockdown — also controls DND */
-        fun setZenMode(context: Context, active: Boolean) {
-            KahfNotificationPolicy.apply(context, active)
-            getPrefs(context).edit().putBoolean(KEY_ZEN_MODE, active).apply()
+        fun setZenMode(context: Context, active: Boolean, endTimeMillis: Long? = null) {
+            if (active) {
+                val now = System.currentTimeMillis()
+                require(endTimeMillis != null && endTimeMillis > now &&
+                    endTimeMillis <= now + 775L * 60_000L + 15_000L) {
+                    "A valid Kahf session deadline is required"
+                }
+                KahfNotificationPolicy.apply(context, true)
+                getPrefs(context).edit().putLong(KEY_ZEN_END_TIME, endTimeMillis)
+                    .putBoolean(KEY_ZEN_MODE, true).apply()
+            } else {
+                // Always release the lock, even if notification access was revoked.
+                getPrefs(context).edit().putBoolean(KEY_ZEN_MODE, false)
+                    .remove(KEY_ZEN_END_TIME).apply()
+                try { KahfNotificationPolicy.apply(context, false) }
+                catch (e: Exception) { Log.w(TAG, "Could not restore Kahf notification policy", e) }
+                ZenLockScreenActivity.dismiss(context)
+            }
             Log.d(TAG, "Zen Mode set to: $active")
             // Force the running service to pick up the change immediately
             _instance?.invalidateCache()
-            
+            _instance?.let { service ->
+                service.mainHandler.post {
+                    if (active && isZenMode(context)) service.addStatusBarOverlay()
+                    else service.removeStatusBarOverlay()
+                    service.refreshNotification()
+                }
+            }
         }
 
-        /** Check if Zen Mode is active */
+        /** A stale process or restart can never turn a session into an endless lock. */
+        @Synchronized
         fun isZenMode(context: Context): Boolean {
-            return getPrefs(context).getBoolean(KEY_ZEN_MODE, false)
+            val prefs = getPrefs(context)
+            if (!prefs.getBoolean(KEY_ZEN_MODE, false)) return false
+            if (prefs.getLong(KEY_ZEN_END_TIME, 0L) <= System.currentTimeMillis()) {
+                setZenMode(context, false)
+                return false
+            }
+            return true
         }
+
+        fun zenEndTimeMillis(context: Context): Long =
+            getPrefs(context).getLong(KEY_ZEN_END_TIME, 0L)
 
         /** Start the blocker service */
         fun start(context: Context) {
@@ -377,6 +409,11 @@ class AppBlockerService : Service() {
     private val pollRunnable = object : Runnable {
         override fun run() {
             if (!isRunning) return
+
+            // Native expiry still applies when Flutter is paused or was killed.
+            if (cachedIsZen && !isZenMode(this@AppBlockerService)) {
+                cachedIsZen = false
+            }
             
             // Refresh cached state periodically (not every poll)
             val now = System.currentTimeMillis()
@@ -424,7 +461,8 @@ class AppBlockerService : Service() {
             val interval = when {
                 cachedIsZen -> ZEN_POLL_INTERVAL_MS
                 hasBlockedApps -> POLL_INTERVAL_MS  // 500ms — blocked apps need fast detection
-                hasActiveTimer -> TIMER_ONLY_POLL_INTERVAL_MS  // 3s — alarm handles deadline
+                hasActiveTimer || getTimerPackages(this@AppBlockerService).isNotEmpty() ->
+                    TIMER_ONLY_POLL_INTERVAL_MS  // 3s — alarms handle session deadlines
                 consecutiveIdlePolls > 3 -> IDLE_POLL_INTERVAL_MS  // 10s ramp-down
                 else -> POLL_INTERVAL_MS
             }
@@ -463,8 +501,9 @@ class AppBlockerService : Service() {
         //    "Running in background" OS notification that alarms users.
         val hasBlockedApps = getBlockedPackages(this).isNotEmpty()
         val hasTimedSession = getTimedSession(this) != null
+        val hasTimerPackages = getTimerPackages(this).isNotEmpty()
         val isZen = isZenMode(this)
-        if (!hasBlockedApps && !hasTimedSession && !isZen) {
+        if (!hasBlockedApps && !hasTimedSession && !hasTimerPackages && !isZen) {
             Log.d(TAG, "Service started with nothing to do — stopping immediately")
             getPrefs(this).edit().putBoolean(KEY_SERVICE_ENABLED, false).apply()
             stopSelf()

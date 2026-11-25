@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
+import '../models/favorite_app.dart';
 import '../providers/favorite_apps_provider.dart';
 import '../providers/installed_apps_provider.dart';
 import '../providers/theme_provider.dart';
@@ -8,7 +9,7 @@ import '../providers/app_folder_provider.dart';
 import '../utils/arabic_text_utils.dart';
 import '../widgets/swipe_back_wrapper.dart';
 
-/// Favorite Picker Screen — Select up to 7 favorite apps
+/// Favorite Picker Screen — Select up to 7 apps or folder shortcuts.
 class FavoritePickerScreen extends ConsumerStatefulWidget {
   const FavoritePickerScreen({super.key});
 
@@ -20,11 +21,14 @@ class FavoritePickerScreen extends ConsumerStatefulWidget {
 class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
   String _searchQuery = '';
   String? _activeFolder;
+  bool _showFolders = false;
   final TextEditingController _searchCtrl = TextEditingController();
 
-  static const Color _sandGold = Color(0xFFC2A366);
-  static const Color _warmBrown = Color(0xFFA67B5B);
-  static const Color _desertSunset = Color(0xFFE8915A);
+  Color get _sandGold => context.sukoonColors.accent;
+  Color get _warmBrown => context.sukoonColors.isLight
+      ? context.sukoonColors.accent
+      : const Color(0xFFA67B5B);
+  Color get _desertSunset => context.sukoonColors.danger;
 
   @override
   void dispose() {
@@ -36,8 +40,8 @@ class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
   Widget build(BuildContext context) {
     final themeColor = ref.watch(themeColorProvider);
     final isLight = themeColor.isLight;
-    final bgColor = isLight ? const Color(0xFFF5F5F5) : Colors.black;
-    final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
+    final bgColor = context.sukoonColors.background;
+    final primaryText = context.sukoonColors.textPrimary;
     final allApps = ref.watch(visibleInstalledAppsProvider);
     final favorites = ref.watch(favoriteAppsProvider);
     final favPackages = favorites.map((f) => f.packageName).toSet();
@@ -52,6 +56,12 @@ class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
       }
     }
     final activeFolders = folders.getActiveFolders(folderCounts);
+    final availableFolders = <String>{
+      ...activeFolders,
+      for (final favorite in favorites)
+        if (favorite.folderName case final name?)
+          if (folders.getAllFolderNames().contains(name)) name,
+    };
     final activeFolder =
         folderState.enabled && activeFolders.contains(_activeFolder)
         ? _activeFolder
@@ -59,6 +69,13 @@ class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
 
     // Filter apps by search
     final normalizedQuery = ArabicTextUtils.normalizeForSearch(_searchQuery);
+    final filteredFolders = availableFolders.where((name) {
+      return normalizedQuery.isEmpty ||
+          ArabicTextUtils.normalizeForSearch(name).contains(normalizedQuery) ||
+          ArabicTextUtils.normalizeForSearch(
+            context.l10n.folderName(name),
+          ).contains(normalizedQuery);
+    }).toList();
     final filteredApps = allApps.where((app) {
       if (activeFolder != null &&
           folders.getCategoryFor(app.packageName) != activeFolder) {
@@ -97,7 +114,7 @@ class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
               Text(
                 context.l10n.favoritesSelectedCount(favCount),
                 style: TextStyle(
-                  color: favCount >= 7
+                  color: favCount >= FavoriteAppsNotifier.maxFavorites
                       ? _desertSunset.withValues(alpha: 0.8)
                       : _sandGold.withValues(alpha: 0.5),
                   fontSize: 12,
@@ -122,7 +139,7 @@ class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
                   ),
                   child: Text(
                     context.l10n.commonDone,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _sandGold,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -145,13 +162,16 @@ class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
               ),
               child: FractionallySizedBox(
                 alignment: AlignmentDirectional.centerStart,
-                widthFactor: (favCount / 7).clamp(0.0, 1.0),
+                widthFactor: (favCount / FavoriteAppsNotifier.maxFavorites)
+                    .clamp(0.0, 1.0),
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
                         _sandGold,
-                        favCount >= 7 ? _desertSunset : _warmBrown,
+                        favCount >= FavoriteAppsNotifier.maxFavorites
+                            ? _desertSunset
+                            : _warmBrown,
                       ],
                     ),
                     borderRadius: BorderRadius.circular(2),
@@ -160,7 +180,34 @@ class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
               ),
             ),
 
-            if (folderState.enabled && activeFolders.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: false,
+                      label: Text(context.l10n.favoritesAppsTab),
+                      icon: const Icon(Icons.apps_rounded, size: 18),
+                    ),
+                    ButtonSegment(
+                      value: true,
+                      label: Text(context.l10n.favoritesFoldersTab),
+                      icon: const Icon(Icons.folder_outlined, size: 18),
+                    ),
+                  ],
+                  selected: {_showFolders},
+                  onSelectionChanged: (selection) =>
+                      setState(() => _showFolders = selection.single),
+                ),
+              ),
+            ),
+
+            if (!_showFolders &&
+                folderState.enabled &&
+                activeFolders.isNotEmpty)
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
@@ -213,7 +260,7 @@ class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
                   fontSize: 15,
                 ),
                 decoration: InputDecoration(
-                  hintText: context.l10n.commonSearchApps,
+                  hintText: context.l10n.favoritesSearchHint,
                   hintStyle: TextStyle(
                     color: primaryText.withValues(alpha: 0.25),
                   ),
@@ -251,7 +298,68 @@ class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
 
             // App list
             Expanded(
-              child: filteredApps.isEmpty
+              child: _showFolders
+                  ? filteredFolders.isEmpty
+                        ? Center(child: Text(context.l10n.favoritesNoFolders))
+                        : ListView.builder(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            itemCount: filteredFolders.length,
+                            itemBuilder: (context, index) {
+                              final folder = filteredFolders[index];
+                              final selected = favPackages.contains(
+                                FavoriteApp.folderPackageName(folder),
+                              );
+                              Future<void> toggle() async {
+                                final accepted = await ref
+                                    .read(favoriteAppsProvider.notifier)
+                                    .toggleFolderFavorite(folder);
+                                if (!accepted && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        context.l10n.favoritesMaxReached,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
+
+                              return ListTile(
+                                key: ValueKey('favorite-folder-$folder'),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 4,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                selected: selected,
+                                selectedTileColor: _sandGold.withValues(
+                                  alpha: 0.06,
+                                ),
+                                leading: Icon(
+                                  Icons.folder_outlined,
+                                  color: _sandGold,
+                                ),
+                                title: Text(
+                                  context.l10n.folderName(folder),
+                                  style: TextStyle(color: primaryText),
+                                ),
+                                subtitle: Text(
+                                  context.l10n.favoritesFolderAppCount(
+                                    folderCounts[folder] ?? 0,
+                                  ),
+                                ),
+                                trailing: Checkbox(
+                                  value: selected,
+                                  activeColor: _sandGold,
+                                  onChanged: (_) => toggle(),
+                                ),
+                                onTap: toggle,
+                              );
+                            },
+                          )
+                  : filteredApps.isEmpty
                   ? Center(
                       child: Text(
                         context.l10n.appListNoAppsFound,
@@ -266,7 +374,9 @@ class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
                       itemBuilder: (context, index) {
                         final app = filteredApps[index];
                         final isFav = favPackages.contains(app.packageName);
-                        final isMaxReached = favCount >= 7 && !isFav;
+                        final isMaxReached =
+                            favCount >= FavoriteAppsNotifier.maxFavorites &&
+                            !isFav;
 
                         return GestureDetector(
                           onTap: () async {
@@ -340,7 +450,7 @@ class _FavoritePickerScreenState extends ConsumerState<FavoritePickerScreen> {
                                     ),
                                   ),
                                   child: isFav
-                                      ? const Icon(
+                                      ? Icon(
                                           Icons.check_rounded,
                                           color: _sandGold,
                                           size: 16,

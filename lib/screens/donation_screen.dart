@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -5,10 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-const _paper = Color(0xfff8f6ef);
-const _ink = Color(0xff232e27);
-const _muted = Color(0xff505e53);
-const _green = Color(0xff315742);
 const _upiId = '8171114186@ibl';
 final _upi = Uri.parse(
   'upi://pay?pa=$_upiId&pn=Abu%20Bakar&cu=INR&tn=Donation%20for%20Sukoon%20Launcher',
@@ -77,11 +74,11 @@ class DonationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _paper,
+      backgroundColor: context.sukoonColors.background,
       appBar: AppBar(
         title: Text(context.l10n.donationSupportTitle),
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+        backgroundColor: context.sukoonColors.background,
+        foregroundColor: context.sukoonColors.textPrimary,
         surfaceTintColor: Colors.transparent,
       ),
       body: SafeArea(
@@ -100,24 +97,31 @@ class DonationScreen extends StatelessWidget {
                       fontFamily: 'serif',
                       fontSize: 34,
                       height: 1.14,
-                      color: _ink,
+                      color: context.sukoonColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 14),
                   Text(
                     context.l10n.donationDeveloperMessage,
-                    style: TextStyle(color: _muted, fontSize: 16, height: 1.5),
+                    style: TextStyle(
+                      color: context.sukoonColors.textSecondary,
+                      fontSize: 16,
+                      height: 1.5,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     context.l10n.donationDeveloperSignature,
-                    style: TextStyle(color: _green, fontSize: 14),
+                    style: TextStyle(
+                      color: context.sukoonColors.accent,
+                      fontSize: 14,
+                    ),
                   ),
                   const SizedBox(height: 24),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: _green,
-                      foregroundColor: Colors.white,
+                      backgroundColor: context.sukoonColors.accent,
+                      foregroundColor: context.sukoonColors.onAccent,
                       minimumSize: const Size.fromHeight(50),
                     ),
                     icon: const Icon(Icons.favorite_outline, size: 19),
@@ -127,7 +131,7 @@ class DonationScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: _green,
+                      foregroundColor: context.sukoonColors.accent,
                       minimumSize: const Size.fromHeight(48),
                     ),
                     onPressed: () => _give(context, _kofi),
@@ -137,12 +141,16 @@ class DonationScreen extends StatelessWidget {
                   Text(
                     context.l10n.donationVoluntaryNotice,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
+                    style: TextStyle(
+                      color: context.sukoonColors.textSecondary,
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
                   ),
                   const SizedBox(height: 26),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: const Color(0xffe9eee5),
+                      color: context.sukoonColors.accentSoft,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Padding(
@@ -150,23 +158,23 @@ class DonationScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Text(
+                          Text(
                             'وَأَحۡسِنُوٓاْۚ إِنَّ ٱللَّهَ يُحِبُّ ٱلۡمُحۡسِنِينَ',
                             textDirection: TextDirection.rtl,
                             style: TextStyle(
-                              color: _green,
+                              color: context.sukoonColors.accent,
                               fontFamily: 'serif',
                               fontSize: 25,
                               height: 1.65,
                             ),
                           ),
                           const SizedBox(height: 12),
-                          const ReligiousContentNotice.english(
-                            color: _muted,
+                          ReligiousContentNotice.english(
+                            color: context.sukoonColors.textSecondary,
                             child: Text(
                               '“And do good, for Allah certainly loves the good-doers.”',
                               style: TextStyle(
-                                color: _ink,
+                                color: context.sukoonColors.textPrimary,
                                 fontFamily: 'serif',
                                 fontSize: 20,
                                 height: 1.35,
@@ -174,10 +182,10 @@ class DonationScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          const Text(
+                          Text(
                             'Al-Baqarah 2:195 · excerpt\nDr. Mustafa Khattab, The Clear Quran',
                             style: TextStyle(
-                              color: _muted,
+                              color: context.sukoonColors.textSecondary,
                               fontSize: 12,
                               height: 1.5,
                             ),
@@ -186,7 +194,7 @@ class DonationScreen extends StatelessWidget {
                             alignment: AlignmentDirectional.centerStart,
                             child: TextButton(
                               style: TextButton.styleFrom(
-                                foregroundColor: _green,
+                                foregroundColor: context.sukoonColors.accent,
                               ),
                               onPressed: () => showModalBottomSheet<void>(
                                 context: context,
@@ -267,9 +275,11 @@ class _VerseReaderState extends State<_VerseReader> {
         trailing: CloseButton(onPressed: () => Navigator.pop(context)),
       ),
       if (loading && !failed) const LinearProgressIndicator(),
-      const Padding(
+      Padding(
         padding: EdgeInsets.symmetric(horizontal: 16),
-        child: ReligiousContentNotice.english(color: _muted),
+        child: ReligiousContentNotice.english(
+          color: context.sukoonColors.textSecondary,
+        ),
       ),
       Expanded(
         child: failed

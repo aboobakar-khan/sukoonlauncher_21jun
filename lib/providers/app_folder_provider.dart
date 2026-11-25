@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/installed_app.dart';
 import '../utils/app_category_utils.dart';
-import 'installed_apps_provider.dart';
+import 'favorite_apps_provider.dart';
 
 /// State for the app folder system
 class AppFolderState {
@@ -44,9 +44,14 @@ class AppFolderState {
 
 /// Manages folder state, categorization, and persistence
 class AppFolderNotifier extends StateNotifier<AppFolderState> {
-  AppFolderNotifier() : super(const AppFolderState()) {
-    _load();
+  AppFolderNotifier({FavoriteAppsNotifier Function()? favorites})
+    : _favorites = favorites,
+      super(const AppFolderState()) {
+    ready = _load();
   }
+
+  final FavoriteAppsNotifier Function()? _favorites;
+  late final Future<void> ready;
 
   static const _kEnabledKey = 'app_folders_enabled';
   static const _kCustomFoldersKey = 'app_folders_custom';
@@ -67,7 +72,8 @@ class AppFolderNotifier extends StateNotifier<AppFolderState> {
 
       Map<String, String> assignments = {};
       if (assignmentsJson != null) {
-        assignments = (jsonDecode(assignmentsJson) as Map).cast<String, String>();
+        assignments = (jsonDecode(assignmentsJson) as Map)
+            .cast<String, String>();
       }
 
       state = AppFolderState(
@@ -83,17 +89,20 @@ class AppFolderNotifier extends StateNotifier<AppFolderState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_kEnabledKey, state.enabled);
-      await prefs.setString(_kCustomFoldersKey, jsonEncode(state.customFolders));
-      await prefs.setString(_kAssignmentsKey, jsonEncode(state.customAssignments));
+      await prefs.setString(
+        _kCustomFoldersKey,
+        jsonEncode(state.customFolders),
+      );
+      await prefs.setString(
+        _kAssignmentsKey,
+        jsonEncode(state.customAssignments),
+      );
     } catch (_) {}
   }
 
   /// Toggle the feature on/off
   Future<void> toggleFeature() async {
-    state = state.copyWith(
-      enabled: !state.enabled,
-      activeFolder: () => null,
-    );
+    state = state.copyWith(enabled: !state.enabled, activeFolder: () => null);
     await _save();
   }
 
@@ -113,30 +122,33 @@ class AppFolderNotifier extends StateNotifier<AppFolderState> {
 
   /// Create a custom folder
   Future<void> createFolder(String name) async {
+    await ready;
     if (name.trim().isEmpty) return;
     final trimmed = name.trim();
     // Don't allow duplicates (case-insensitive check)
-    final exists = state.customFolders.any(
-      (f) => f.toLowerCase() == trimmed.toLowerCase(),
-    ) || AppCategories.defaultNames.any(
-      (f) => f.toLowerCase() == trimmed.toLowerCase(),
-    );
+    final exists =
+        state.customFolders.any(
+          (f) => f.toLowerCase() == trimmed.toLowerCase(),
+        ) ||
+        AppCategories.defaultNames.any(
+          (f) => f.toLowerCase() == trimmed.toLowerCase(),
+        );
     if (exists) return;
 
-    state = state.copyWith(
-      customFolders: [...state.customFolders, trimmed],
-    );
+    state = state.copyWith(customFolders: [...state.customFolders, trimmed]);
     await _save();
   }
 
   /// Delete a custom folder (only user-created)
   Future<void> deleteFolder(String name) async {
+    await ready;
     // Can't delete default categories
-    if (AppCategories.defaultNames.contains(name)) return;
+    if (AppCategories.defaultNames.contains(name) ||
+        !state.customFolders.contains(name)) {
+      return;
+    }
 
-    final updatedFolders = state.customFolders
-        .where((f) => f != name)
-        .toList();
+    final updatedFolders = state.customFolders.where((f) => f != name).toList();
 
     // Remove assignments pointing to deleted folder
     final updatedAssignments = Map<String, String>.from(state.customAssignments)
@@ -145,17 +157,30 @@ class AppFolderNotifier extends StateNotifier<AppFolderState> {
     state = state.copyWith(
       customFolders: updatedFolders,
       customAssignments: updatedAssignments,
-      activeFolder: () => state.activeFolder == name ? null : state.activeFolder,
+      activeFolder: () =>
+          state.activeFolder == name ? null : state.activeFolder,
     );
     await _save();
+    await _favorites?.call().removeFolderFavorite(name);
   }
 
   /// Rename a custom folder
   Future<void> renameFolder(String oldName, String newName) async {
+    await ready;
     if (newName.trim().isEmpty) return;
-    if (AppCategories.defaultNames.contains(oldName)) return;
+    if (AppCategories.defaultNames.contains(oldName) ||
+        !state.customFolders.contains(oldName)) {
+      return;
+    }
 
     final trimmed = newName.trim();
+    if (trimmed == oldName ||
+        getAllFolderNames().any(
+          (name) =>
+              name != oldName && name.toLowerCase() == trimmed.toLowerCase(),
+        )) {
+      return;
+    }
     final updatedFolders = state.customFolders
         .map((f) => f == oldName ? trimmed : f)
         .toList();
@@ -168,13 +193,16 @@ class AppFolderNotifier extends StateNotifier<AppFolderState> {
     state = state.copyWith(
       customFolders: updatedFolders,
       customAssignments: updatedAssignments,
-      activeFolder: () => state.activeFolder == oldName ? trimmed : state.activeFolder,
+      activeFolder: () =>
+          state.activeFolder == oldName ? trimmed : state.activeFolder,
     );
     await _save();
+    await _favorites?.call().renameFolderFavorite(oldName, trimmed);
   }
 
   /// Override: move an app to a specific folder
   Future<void> moveAppToFolder(String packageName, String folderName) async {
+    await ready;
     final updated = Map<String, String>.from(state.customAssignments);
     updated[packageName] = folderName;
     state = state.copyWith(customAssignments: updated);
@@ -183,6 +211,7 @@ class AppFolderNotifier extends StateNotifier<AppFolderState> {
 
   /// Remove manual override — revert to auto-categorization
   Future<void> removeAppFromFolder(String packageName) async {
+    await ready;
     final updated = Map<String, String>.from(state.customAssignments);
     updated.remove(packageName);
     state = state.copyWith(customAssignments: updated);
@@ -237,7 +266,10 @@ class AppFolderNotifier extends StateNotifier<AppFolderState> {
 
   /// Get all available folder names (for "move to" dialog)
   List<String> getAllFolderNames() {
-    final names = <String>[...AppCategories.defaultNames, ...state.customFolders];
+    final names = <String>[
+      ...AppCategories.defaultNames,
+      ...state.customFolders,
+    ];
     return names;
   }
 
@@ -250,5 +282,7 @@ class AppFolderNotifier extends StateNotifier<AppFolderState> {
 /// Provider
 final appFolderProvider =
     StateNotifierProvider<AppFolderNotifier, AppFolderState>(
-  (ref) => AppFolderNotifier(),
-);
+      (ref) => AppFolderNotifier(
+        favorites: () => ref.read(favoriteAppsProvider.notifier),
+      ),
+    );

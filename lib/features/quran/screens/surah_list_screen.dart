@@ -1,3 +1,4 @@
+import '../../../theme/app_palette.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
 import 'package:flutter/material.dart';
@@ -57,7 +58,7 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
   @override
   Widget build(BuildContext context) {
     final surahsAsync = ref.watch(surahsProvider);
-    final tc = ref.watch(islamicThemeColorsProvider);
+    final tc = IslamicThemeColors.fromPalette(context.sukoonColors);
     final recentReads = ref.watch(recentReadsProvider);
 
     return SwipeBackWrapper(
@@ -143,18 +144,21 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
             padding: const EdgeInsets.fromLTRB(20, 6, 12, 4),
             child: Row(
               children: [
-                Text(
-                  context.l10n.libraryAlQuran,
-                  style: libraryUiStyle(
-                    context,
-                    GoogleFonts.notoSerif(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                      color: tc.text,
+                Expanded(
+                  child: Text(
+                    context.l10n.libraryAlQuran,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: libraryUiStyle(
+                      context,
+                      GoogleFonts.notoSerif(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        color: tc.text,
+                      ),
                     ),
                   ),
                 ),
-                const Spacer(),
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => Navigator.push(
@@ -271,8 +275,11 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
             itemBuilder: (_, i) {
               final (id, label, ayah) = _frequentlyRead[i];
               final surah = _byId(all, id);
-              final displayLabel = Localizations.localeOf(context).languageCode == 'ar'
-                  ? (ayah == 255 ? context.l10n.libraryLabel(label) : surah?.name ?? context.l10n.libraryLabel(label))
+              final displayLabel =
+                  Localizations.localeOf(context).languageCode == 'ar'
+                  ? (ayah == 255
+                        ? context.l10n.libraryLabel(label)
+                        : surah?.name ?? context.l10n.libraryLabel(label))
                   : label;
               return _chip(tc, displayLabel, () {
                 final s = _byId(all, id);
@@ -324,6 +331,18 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
   // ── Refined surah row ──
   Widget _surahRow(IslamicThemeColors tc, Surah s, bool isLast) {
     final meccan = s.type == 'meccan';
+    final stackedNames = MediaQuery.textScalerOf(context).scale(17) > 22;
+    final arabicName = Text(
+      s.name,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: 'Amiri',
+        fontSize: 24,
+        color: tc.arabicText.withValues(alpha: 0.85),
+      ),
+      textDirection: TextDirection.rtl,
+    );
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => _navigateToSurah(s),
@@ -420,20 +439,14 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
                       ),
                     ],
                   ),
+                  if (stackedNames) ...[const SizedBox(height: 6), arabicName],
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            // Arabic name
-            Text(
-              s.name,
-              style: TextStyle(
-                fontFamily: 'Amiri',
-                fontSize: 24,
-                color: tc.arabicText.withValues(alpha: 0.85),
-              ),
-              textDirection: TextDirection.rtl,
-            ),
+            if (!stackedNames) ...[
+              const SizedBox(width: 12),
+              Flexible(child: arabicName),
+            ],
           ],
         ),
       ),

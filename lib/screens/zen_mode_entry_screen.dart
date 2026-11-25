@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,10 +23,10 @@ class ZenModeEntryScreen extends ConsumerStatefulWidget {
 
 class _ZenModeEntryScreenState extends ConsumerState<ZenModeEntryScreen> {
   int _selectedMinutes = 5;
-  static const _bg = Color(0xfff7faf6);
-  static const _text = Color(0xff203327);
-  static const _textSoft = Color(0xff4e6053);
-  static const _accent = Color(0xff345f42);
+  Color get _bg => context.sukoonColors.background;
+  Color get _text => context.sukoonColors.textPrimary;
+  Color get _textSoft => context.sukoonColors.textSecondary;
+  Color get _accent => context.sukoonColors.accent;
   static const _presets = [5, 15, 30, 60];
 
   Future<void> _customDuration() async {
@@ -102,81 +103,81 @@ class _ZenModeEntryScreenState extends ConsumerState<ZenModeEntryScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return SwipeBackWrapper(
-    child: Scaffold(
-      backgroundColor: _bg,
-      appBar: AppBar(
+      child: Scaffold(
         backgroundColor: _bg,
-        foregroundColor: _text,
-        title: Text(l10n.zenModeTitle),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
-          children: [
-            Text(
-              l10n.zenEntryHeadline,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: _text,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.zenEntryDesc(_selectedMinutes),
-              style: TextStyle(color: _text, fontSize: 17, height: 1.5),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.zenEntryNote,
-              style: const TextStyle(color: _textSoft, height: 1.5),
-            ),
-            const SizedBox(height: 32),
-            const Divider(),
-            const SizedBox(height: 16),
-            Text(
-              l10n.zenSessionLength,
-              style: const TextStyle(
-                color: _text,
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                for (final m in _presets)
-                  ChoiceChip(
-                    label: Text(l10n.commonMinutesSpaced(m)),
-                    selected: _selectedMinutes == m,
-                    onSelected: (_) => setState(() => _selectedMinutes = m),
-                  ),
-                ChoiceChip(
-                  selected: !_presets.contains(_selectedMinutes),
-                  label: Text(
-                    _presets.contains(_selectedMinutes)
-                        ? l10n.zenCustomChip
-                        : l10n.zenCustomMinEdit(_selectedMinutes),
-                  ),
-                  onSelected: (_) => _customDuration(),
+        appBar: AppBar(
+          backgroundColor: _bg,
+          foregroundColor: _text,
+          title: Text(l10n.zenModeTitle),
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+            children: [
+              Text(
+                l10n.zenEntryHeadline,
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: _text,
+                  fontWeight: FontWeight.w600,
                 ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: _accent,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(50),
               ),
-              onPressed: _proceed,
-              child: Text(l10n.zenReviewSessionBtn(_selectedMinutes)),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Text(
+                l10n.zenEntryDesc(_selectedMinutes),
+                style: TextStyle(color: _text, fontSize: 17, height: 1.5),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.zenEntryNote,
+                style: TextStyle(color: _textSoft, height: 1.5),
+              ),
+              const SizedBox(height: 32),
+              const Divider(),
+              const SizedBox(height: 16),
+              Text(
+                l10n.zenSessionLength,
+                style: TextStyle(
+                  color: _text,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final m in _presets)
+                    ChoiceChip(
+                      label: Text(l10n.commonMinutesSpaced(m)),
+                      selected: _selectedMinutes == m,
+                      onSelected: (_) => setState(() => _selectedMinutes = m),
+                    ),
+                  ChoiceChip(
+                    selected: !_presets.contains(_selectedMinutes),
+                    label: Text(
+                      _presets.contains(_selectedMinutes)
+                          ? l10n.zenCustomChip
+                          : l10n.zenCustomMinEdit(_selectedMinutes),
+                    ),
+                    onSelected: (_) => _customDuration(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: _accent,
+                  foregroundColor: context.sukoonColors.onAccent,
+                  minimumSize: const Size.fromHeight(50),
+                ),
+                onPressed: _proceed,
+                child: Text(l10n.zenReviewSessionBtn(_selectedMinutes)),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
   }
 }

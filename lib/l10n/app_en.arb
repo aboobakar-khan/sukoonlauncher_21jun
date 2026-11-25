@@ -1,4 +1,8 @@
 {
+  "appearanceTitle": "Appearance",
+  "appearanceLight": "Light",
+  "appearanceDark": "Dark",
+  "appearanceDescription": "Choose a look for every screen.",
   "seerahBeginReading": "Begin reading",
   "seerahYourPlace": "Your place",
   "seerahAvailable": "Available",
@@ -68,6 +72,7 @@
   "commonLater": "Later",
   "commonSetNow": "Set Now",
   "commonClose": "Close",
+  "commonBack": "Back",
   "commonSearch": "Search",
   "commonSearchApps": "Search apps…",
   "commonClearAll": "Clear all",
@@ -436,7 +441,7 @@
       }
     }
   },
-  "favoritesMaxReached": "Max 7 apps reached — remove one first",
+  "favoritesMaxReached": "All 7 favorites are filled — remove one first",
   "foldersEnableTitle": "Enable Folder Categorization",
   "foldersEnableDesc": "Group your apps into smart categories at the top of the app list.",
   "foldersAutoCategorizeNote": "Categories are automatically assigned, but you can create custom folders and manually move apps into them.",
@@ -511,7 +516,7 @@
   "homeChooseCameraApp": "Choose Camera App",
   "homeTapToInstallUpdate": "Tap to install update",
   "homeUpdateAvailable": "Update available",
-  "homeAddFavoriteApps": "Add your favorite apps",
+  "homeAddFavoriteApps": "Add favorite apps or folders",
   "appListRenameTitle": "Rename App",
   "appListOriginalName": "Original name: {name}",
   "@appListOriginalName": {
@@ -636,8 +641,8 @@
   "onboardingPersonaliseBody": "A launcher that adapts to your taste,\nnot the other way around.",
   "onboardingPersonaliseItem1Title": "6 Clock Styles",
   "onboardingPersonaliseItem1Sub": "From minimalist digits to elegant Arabic numerals",
-  "onboardingPersonaliseItem2Title": "Wallpapers & Themes",
-  "onboardingPersonaliseItem2Sub": "Curated Islamic wallpapers and themes",
+  "onboardingPersonaliseItem2Title": "Light & Dark Themes",
+  "onboardingPersonaliseItem2Sub": "Choose the appearance that suits you",
   "onboardingPersonaliseItem3Title": "Charity Log",
   "onboardingPersonaliseItem3Sub": "Track your Sadaqah. Set daily giving goals.",
   "onboardingPersonaliseItem4Title": "Favourite Apps",
@@ -649,6 +654,15 @@
   "onboardingActivateStep3": "Choose \"Always\"",
   "onboardingActivateButton": "Set as Default Launcher",
   "onboardingActivateFootnote": "You can change this anytime in Android Settings.",
+  "onboardingIntroTitle": "A quieter home for your day",
+  "onboardingIntroBody": "Prayer, reflection and mindful app use, gathered in one calm place.",
+  "onboardingFocusQuestion": "How long feels right for one focus session?",
+  "onboardingFocusHint": "This sets your starting Pomodoro length. You can adjust it anytime.",
+  "onboardingHomeTitle": "Make Sukoon your home",
+  "onboardingHomeBody": "Bring prayer times, favourite apps and quiet tools to one place. Setting Sukoon as your home app is optional.",
+  "onboardingHomeAction": "Choose Sukoon as home app",
+  "onboardingLanguageTitle": "Which language feels most natural?",
+  "onboardingLanguageBody": "Choose a language for Sukoon. You can change it later in Settings.",
   "permissionsSubtitle": "Transparency · You are in control",
   "permissionsEssentialHeader": "ESSENTIAL",
   "permissionsOptionalHeader": "OPTIONAL",
@@ -877,18 +891,56 @@
   "zenSoundError": "Couldn’t play the sound. Try again.",
   "zenAmbientSound": "Ambient sound",
   "zenAmbientSoundOff": "Ambient sound · Off",
-  "zenQuote1": "Don't give up",
-  "zenQuote2": "Be present",
-  "zenQuote3": "Breathe deeply",
-  "zenQuote4": "Find your calm",
-  "zenQuote5": "This moment matters",
-  "zenQuote6": "Let go of distractions",
-  "zenQuote7": "You are enough",
-  "zenQuote8": "Stay grounded",
-  "zenQuote9": "Embrace the silence",
-  "zenQuote10": "Peace begins within",
-  "zenQuote11": "Rest your mind",
-  "zenQuote12": "You chose this",
+  "zenQuote1": "The dunya can wait.",
+  "zenQuote2": "Less noise, more dhikr.",
+  "zenQuote3": "Renew your niyyah.",
+  "zenQuote4": "Seek barakah, not busyness.",
+  "zenQuote5": "Let your heart find sukoon.",
+  "zenQuote6": "Return to your Creator, not your feed.",
+  "zenQuote7": "Guard your precious time.",
+  "zenQuote8": "Let go, and trust Allah.",
+  "zenQuote9": "Make room for remembrance.",
+  "zenQuote10": "Make time for your akhirah.",
+  "zenQuote11": "May this moment bring you closer to Allah.",
+  "zenQuote12": "Begin again, with a sincere heart.",
+  "zenQuote13": "Take a breath. Remember Allah.",
+  "zenQuote14": "A quiet moment for your soul.",
+  "zenQuote15": "Let gratitude soften your heart.",
+  "zenQuote16": "Trust Allah with what lies ahead.",
+  "zenQuote17": "Choose what nourishes your soul.",
+  "zenQuote18": "A little sabr, a little stillness.",
+  "zenQuote19": "Your heart deserves a gentle pause.",
+  "zenQuote20": "Carry your intention with care.",
+  "zenQuote21": "Save a little space for dua.",
+  "zenQuote22": "Notice the blessings around you.",
+  "zenQuote23": "Choose presence over scrolling.",
+  "zenQuote24": "Give your heart a moment of dhikr.",
+  "zenQuote25": "Take the next step with tawakkul.",
+  "zenQuote26": "Let this pause renew your purpose.",
+  "zenQuote27": "Simple moments can hold sincere intentions.",
+  "zenQuote28": "Keep what brings you nearer to Allah.",
+  "zenQuote29": "Be gentle with your journey.",
+  "zenQuote30": "Remember what truly lasts.",
+  "zenQuote31": "Notice Allah’s blessings in the ordinary.",
+  "zenQuote32": "Begin with gratitude.",
+  "zenQuote33": "Care for the time entrusted to you.",
+  "zenQuote34": "Rest from the feed. Return to what matters.",
+  "zenQuote35": "A small pause can hold a sincere dua.",
+  "zenQuote36": "Set your worries down for a moment.",
+  "zenQuote37": "Meet this moment with sabr.",
+  "zenQuote38": "Choose a little less, with a little more intention.",
+  "zenQuote39": "Leave room for what is lasting.",
+  "zenQuote40": "Let your intention lead your time.",
+  "zenQuote41": "A moment of stillness, a heart turned to Allah.",
+  "zenQuote42": "Offer this moment a better intention.",
+  "zenQuote43": "Take a little time for your soul.",
+  "zenQuote44": "Let shukr shape your day.",
+  "zenQuote45": "Quiet the screen. Reconnect with your purpose.",
+  "zenQuote46": "Let the akhirah give today its meaning.",
+  "zenQuote47": "Keep your hope in Allah.",
+  "zenQuote48": "Breathe, and make a little dhikr.",
+  "zenQuote49": "May your time be filled with barakah.",
+  "zenQuote50": "Bismillah. Begin with purpose.",
   "sessionTimerHowLong": "How long on {appName}?",
   "@sessionTimerHowLong": {
     "placeholders": {
@@ -897,7 +949,21 @@
       }
     }
   },
-  "sessionTimerIntention": "Set an intention before you dive in.",
+  "sessionTimerCloseApp": "Close app",
+  "favoritesAppsTab": "Apps",
+  "favoritesFoldersTab": "Folders",
+  "favoritesSearchHint": "Search apps or folders…",
+  "favoritesEmptyFolder": "No apps in this folder yet",
+  "favoritesFolderAppCount": "{count, plural, =1{1 app} other{{count} apps}}",
+  "@favoritesFolderAppCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoritesNoFolders": "No folders found",
+  "sessionTimerIntention": "Your time is precious.\nTake only what you need.",
   "sessionTimerAlreadyToday": "Already {time} on this today",
   "@sessionTimerAlreadyToday": {
     "placeholders": {
@@ -906,7 +972,6 @@
       }
     }
   },
-  "sessionTimerNoLimit": "Open without a limit",
   "sessionTimerTimesUp": "Your time on {appName} is complete.",
   "@sessionTimerTimesUp": {
     "placeholders": {
@@ -1354,6 +1419,20 @@
   "hubBlockerAlwaysOn": "Always on",
   "hubBlockerPausedTomorrow": "Paused — turns back on tomorrow",
   "hubBlockerTurnOffPerm": "Turn off permanently",
+  "hubBlockerDhikrPauseTitle": "Pause the blocker?",
+  "hubBlockerDhikrDeleteTitle": "Delete this block rule?",
+  "hubBlockerDhikrPrompt": "Recite SubhanAllah 100 times to continue.",
+  "hubBlockerDhikrProgress": "{count} / 100",
+  "@hubBlockerDhikrProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubBlockerDhikrTap": "Tap once for each recitation",
+  "hubBlockerDhikrPauseAction": "Pause until tomorrow",
+  "hubBlockerDhikrDeleteAction": "Delete rule",
   "hubBlockerBlocksDistractions": "Blocks common distractions",
   "hubBlockerAppsBlockedEdit": "{count, plural, =1{1 app blocked  ·  tap to edit} other{{count} apps blocked  ·  tap to edit}}",
   "@hubBlockerAppsBlockedEdit": {

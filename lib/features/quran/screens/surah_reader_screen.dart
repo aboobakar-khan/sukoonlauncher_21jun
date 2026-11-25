@@ -10,7 +10,6 @@ import '../providers/quran_settings_provider.dart';
 import '../providers/quran_audio_provider.dart';
 import '../widgets/tafseer_bottom_sheet.dart';
 import '../services/word_by_word_service.dart';
-import '../widgets/quran_translation_source_link.dart';
 import '../providers/quran_search_provider.dart';
 import '../../../providers/arabic_font_provider.dart';
 import '../../../providers/islamic_theme_provider.dart';
@@ -100,8 +99,8 @@ class _SurahReaderScreenState extends ConsumerState<SurahReaderScreen> {
   Widget build(BuildContext context) {
     final versesAsync = ref.watch(versesProvider(widget.surah.id));
     final arabicFont = ref.watch(arabicFontProvider);
-    final tc = ref.watch(islamicThemeColorsProvider);
     final settings = ref.watch(quranSettingsProvider);
+    final tc = ref.watch(quranReaderColorsProvider);
     final audioState = ref.watch(quranAudioProvider);
     final mode = ref.watch(quranReaderModeProvider);
     final wbw = mode == 'classic'
@@ -451,7 +450,7 @@ class _SurahReaderScreenState extends ConsumerState<SurahReaderScreen> {
   }
 
   void _showVerseMenu(dynamic verse) {
-    final tc = ref.read(islamicThemeColorsProvider);
+    final tc = ref.read(quranReaderColorsProvider);
     showModalBottomSheet(
       context: context,
       backgroundColor: tc.surface,
@@ -771,7 +770,7 @@ class _SurahReaderScreenState extends ConsumerState<SurahReaderScreen> {
 
   // ── Verse jump sheet (tap the header pill) ──
   void _showVerseJump(String mode, int verseCount) {
-    final tc = ref.read(islamicThemeColorsProvider);
+    final tc = ref.read(quranReaderColorsProvider);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,

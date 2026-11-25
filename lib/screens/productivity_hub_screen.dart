@@ -1,3 +1,4 @@
+import '../utils/date_time_format.dart';
 import 'zen_mode_active_screen.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -16,6 +17,7 @@ import '../providers/ambient_sound_provider.dart';
 import '../services/native_app_blocker_service.dart';
 import '../widgets/swipe_back_wrapper.dart';
 import '../widgets/edge_to_edge.dart';
+import '../widgets/app_blocker_dhikr_gate.dart';
 import 'zen_mode_entry_screen.dart';
 import 'app_timer_screen.dart';
 import 'notification_feed_screen.dart';
@@ -27,32 +29,40 @@ import '../utils/smooth_page_route.dart';
 import 'pomodoro_screen.dart';
 import 'new_schedule_screen.dart';
 
-
 // ─── Sukoon Design Tokens ────────────────────────────────────────────────────
 const Color _warmBrown = Color(0xFFA67B5B);
 const Color _oasisGreen = Color(0xFF7BAE6E);
 const Color _desertWarm = Color(0xFFD4A96A);
 const Color _desertSunset = Color(0xFFE8915A);
 
-// ─── Dark Theme Tokens ──────────────────────────────────────────────────────
-const Color _ftBg = Color(0xFF000000);         // pure black background
-final Color _ftCard = Colors.white.withValues(alpha: 0.04);       // semi-transparent card surface
-final Color _ftCardLight = Colors.white.withValues(alpha: 0.06);  // slightly lighter card variant
-const Color _ftText = Color(0xFFE8E8E8);       // light text on dark
-const Color _ftTextSoft = Color(0xFF8A8A8A);   // muted text
-final Color _ftBorder = Colors.white.withValues(alpha: 0.12);     // subtle border
-const Color _ftGold = Color(0xFFBFA76A);       // gold accent for streaks
-
 // ─── Shadow Systems ─────────────────────────────────────────────────────────
 const Color _shadowDark = Color(0xFF000000);
 
 final List<BoxShadow> _darkCardShadowNormal = [
-  BoxShadow(color: _shadowDark.withValues(alpha: 0.25), offset: const Offset(0, 4), blurRadius: 16, spreadRadius: -2),
-  BoxShadow(color: _shadowDark.withValues(alpha: 0.15), offset: const Offset(0, 1), blurRadius: 4),
+  BoxShadow(
+    color: _shadowDark.withValues(alpha: 0.25),
+    offset: const Offset(0, 4),
+    blurRadius: 16,
+    spreadRadius: -2,
+  ),
+  BoxShadow(
+    color: _shadowDark.withValues(alpha: 0.15),
+    offset: const Offset(0, 1),
+    blurRadius: 4,
+  ),
 ];
 final List<BoxShadow> _darkCardShadowElevated = [
-  BoxShadow(color: _shadowDark.withValues(alpha: 0.35), offset: const Offset(0, 4), blurRadius: 16, spreadRadius: -2),
-  BoxShadow(color: _shadowDark.withValues(alpha: 0.15), offset: const Offset(0, 1), blurRadius: 4),
+  BoxShadow(
+    color: _shadowDark.withValues(alpha: 0.35),
+    offset: const Offset(0, 4),
+    blurRadius: 16,
+    spreadRadius: -2,
+  ),
+  BoxShadow(
+    color: _shadowDark.withValues(alpha: 0.15),
+    offset: const Offset(0, 1),
+    blurRadius: 4,
+  ),
 ];
 
 /// 🌙 Productivity Hub — Distraction-free tools
@@ -67,7 +77,6 @@ class ProductivityHubScreen extends ConsumerStatefulWidget {
 
 class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
     with WidgetsBindingObserver, AutomaticKeepAliveClientMixin {
-
   // Keep the page alive in the PageView so initState (and its expensive
   // refreshUsageStats MethodChannel calls) only runs once, not every time
   // the user swipes near this page.
@@ -113,7 +122,6 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
     }
   }
 
-
   /// Called by WidgetsBindingObserver when the app returns to the foreground.
   @override
   void didChangeAppLifecycleState(AppLifecycleState lifecycleState) {
@@ -126,29 +134,28 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
   final TextEditingController _todoCtrl = TextEditingController();
   final FocusNode _todoFocusNode = FocusNode();
 
-  // ── Hub always uses dark mode ──
-  Color get _card => ref.watch(themeColorProvider).isLight
-      ? Colors.black.withValues(alpha: 0.04)
-      : _ftCard;
-  Color get _cardLight => ref.watch(themeColorProvider).isLight
-      ? Colors.black.withValues(alpha: 0.06)
-      : _ftCardLight;
-  Color get _text => ref.watch(themeColorProvider).isLight
-      ? const Color(0xFF0D0D0D)
-      : _ftText;
-  Color get _textSoft => ref.watch(themeColorProvider).isLight
-      ? const Color(0xFF6B6B6B)
-      : _ftTextSoft;
-  Color get _border => ref.watch(themeColorProvider).isLight
-      ? Colors.black.withValues(alpha: 0.08)
-      : _ftBorder;
-  
-  // 🎨 Theme-aware primary color (replaces sage green with user's theme choice)
-  Color get _sage => ref.watch(themeColorProvider).color;
-  Color get _gold => _ftGold;
+  // Shared light/dark dashboard surfaces.
+  Color get _card => context.sukoonColors.surface;
+  Color get _text => context.sukoonColors.textPrimary;
+  Color get _textSoft => context.sukoonColors.textSecondary;
+  Color get _border => context.sukoonColors.border;
 
-  /// Paper shadow — always dark mode
+  // 🎨 Theme-aware primary color (replaces sage green with user's theme choice)
+  Color get _sage => context.sukoonColors.accent;
+
+  /// Paper shadows stay subtle on the warm light surfaces.
   List<BoxShadow> _paperShadow({bool elevated = false}) {
+    if (context.sukoonColors.isLight) {
+      return [
+        BoxShadow(
+          color: const Color(
+            0xFF232E27,
+          ).withValues(alpha: elevated ? 0.09 : 0.045),
+          blurRadius: elevated ? 20 : 12,
+          offset: const Offset(0, 4),
+        ),
+      ];
+    }
     return elevated ? _darkCardShadowElevated : _darkCardShadowNormal;
   }
 
@@ -163,9 +170,11 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
 
     // Timer started running → auto-play sound (even first time with default)
     if ((currentState == PomodoroState.focusing ||
-         currentState == PomodoroState.shortBreak ||
-         currentState == PomodoroState.longBreak) &&
-        (prev == PomodoroState.paused || prev == PomodoroState.idle || prev == null)) {
+            currentState == PomodoroState.shortBreak ||
+            currentState == PomodoroState.longBreak) &&
+        (prev == PomodoroState.paused ||
+            prev == PomodoroState.idle ||
+            prev == null)) {
       if (!ambient.isPlaying) {
         final soundId = ambient.currentSoundId ?? 'rain';
         ambientNotifier.selectAndPlay(soundId);
@@ -177,7 +186,9 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
     }
     // Timer stopped/reset → stop sound completely
     // Use a tiny delay so auto-start break/focus transitions don't cause audio glitch
-    else if (currentState == PomodoroState.idle && prev != null && prev != PomodoroState.idle) {
+    else if (currentState == PomodoroState.idle &&
+        prev != null &&
+        prev != PomodoroState.idle) {
       Future.delayed(const Duration(milliseconds: 120), () {
         // Re-read state after delay — if timer auto-started a new session, don't stop
         final currentPomo = ref.read(pomodoroProvider);
@@ -235,9 +246,9 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
     final blockRules = ref.watch(appBlockRuleProvider);
     final st = ref.watch(screenTimeProvider);
     final nf = ref.watch(notificationFilterProvider);
-    final pendingTodos = todos.where((t) => !t.isCompleted).toList();
     final completedToday = todos.where((t) => t.isCompleted).length;
-    final isFocusing = pomo.state == PomodoroState.focusing ||
+    final isFocusing =
+        pomo.state == PomodoroState.focusing ||
         pomo.state == PomodoroState.shortBreak ||
         pomo.state == PomodoroState.longBreak;
     final isPaused = pomo.state == PomodoroState.paused;
@@ -254,13 +265,17 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
     final screenW = MediaQuery.of(context).size.width;
     // Scale factor: 1.0 at 375px (iPhone SE), clamp 0.85–1.25
     final sf = (screenW / 375).clamp(0.85, 1.25);
-    final hPad = (screenW * 0.058).clamp(18.0, 32.0); // increased from ~20 to ~24 at 375
+    final hPad = (screenW * 0.058).clamp(
+      18.0,
+      32.0,
+    ); // increased from ~20 to ~24 at 375
 
     // Timer display
     final totalSec = pomo.remainingSeconds;
     final mins = totalSec ~/ 60;
     final secs = totalSec % 60;
-    final timeStr = '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+    final timeStr =
+        '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
 
     // Focus minutes today
     final totalFocusMin = pomo.totalFocusMinutesToday;
@@ -279,8 +294,12 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
         : l10n.commonMinutesShort(stMins);
 
     // Protection score (how many tools are active)
-    final protectionActive = [hasActiveBlocker, isScreenTimeActive, isNotifActive, zen.isActive]
-        .where((b) => b).length;
+    final protectionActive = [
+      hasActiveBlocker,
+      isScreenTimeActive,
+      isNotifActive,
+      zen.isActive,
+    ].where((b) => b).length;
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -291,360 +310,413 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
           child: RepaintBoundary(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: hPad),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 12),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: hPad),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 12),
 
-                  // ═══════════════════════════════════════════════════════
-                  // 1. CONTEXTUAL HEADER — greeting + streak + theme toggle
-                  //    Psychology: Emotional anchoring, personal connection
-                  // ═══════════════════════════════════════════════════════
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                               Icon(
-                                  _greetingIcon,
-                                  size: 20 * sf,
-                                  color: _sage.withValues(alpha: 0.7),
+                    // ═══════════════════════════════════════════════════════
+                    // 1. CONTEXTUAL HEADER — greeting + streak + theme toggle
+                    //    Psychology: Emotional anchoring, personal connection
+                    // ═══════════════════════════════════════════════════════
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    _greetingIcon,
+                                    size: 20 * sf,
+                                    color: _sage.withValues(alpha: 0.7),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Flexible(
+                                    child: Text(
+                                      _greeting(l10n),
+                                      style: TextStyle(
+                                        color: _text,
+                                        fontSize: (24 * sf).clamp(20.0, 30.0),
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing:
+                                            ArabicTextUtils.safeLetterSpacing(
+                                              context,
+                                              -0.6,
+                                            ),
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _greetingSubtext(l10n),
+                                style: TextStyle(
+                                  color: _textSoft,
+                                  fontSize: (14 * sf).clamp(12.0, 17.0),
+                                  fontWeight: FontWeight.w400,
                                 ),
-                                const SizedBox(width: 10),
-                                Flexible(
-                                  child: Text(
-                                    _greeting(l10n),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    // ── Inline stats ribbon (streak + focus today + tasks done) ──
+                    Wrap(
+                      spacing: (8 * sf).clamp(5.0, 12.0),
+                      runSpacing: (6 * sf).clamp(4.0, 10.0),
+                      children: [
+                        if (streak > 0)
+                          _miniChip(
+                            icon: Icons.local_fire_department_rounded,
+                            label: l10n.hubStreakDays(streak),
+                            color: const Color(0xFFE8915A),
+                            sf: sf,
+                          ),
+                        if (totalFocusMin > 0)
+                          _miniChip(
+                            icon: Icons.timer_outlined,
+                            label: l10n.hubFocusedStat(focusTimeLabel),
+                            color: _sage,
+                            sf: sf,
+                          ),
+                        if (completedToday > 0)
+                          _miniChip(
+                            icon: Icons.check_circle_outline_rounded,
+                            label: l10n.hubDoneStat(completedToday),
+                            color: _sage,
+                            sf: sf,
+                          ),
+                      ],
+                    ),
+
+                    SizedBox(height: (18 * sf).clamp(14.0, 26.0)),
+
+                    // ═══════════════════════════════════════════════════════
+                    // 2. HERO FOCUS CARD — tap to open full Focus screen
+                    // ═══════════════════════════════════════════════════════
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          SmoothForwardRoute(child: PomodoroScreen()),
+                        );
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: (20 * sf).clamp(16.0, 26.0),
+                          vertical: (18 * sf).clamp(14.0, 24.0),
+                        ),
+                        decoration: BoxDecoration(
+                          color: isTimerActive
+                              ? _sage.withValues(alpha: 0.06)
+                              : _card,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: isTimerActive
+                                ? _sage.withValues(alpha: 0.2)
+                                : _border,
+                            width: isTimerActive ? 1.2 : 0.6,
+                          ),
+                          boxShadow: _paperShadow(elevated: isTimerActive),
+                        ),
+                        child: Row(
+                          children: [
+                            // Timer ring (compact) — responsive
+                            SizedBox(
+                              width: (64 * sf).clamp(52.0, 78.0),
+                              height: (64 * sf).clamp(52.0, 78.0),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  SizedBox.expand(
+                                    child: CustomPaint(
+                                      painter: _FocusRingPainter(
+                                        progress: isTimerActive
+                                            ? pomo.progress
+                                            : 0.0,
+                                        trackColor: _border.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                        progressColor: isFocusing
+                                            ? _sage
+                                            : isPaused
+                                            ? _sage.withValues(alpha: 0.4)
+                                            : _border.withValues(alpha: 0.4),
+                                        strokeWidth: (3.0 * sf).clamp(2.5, 4.0),
+                                      ),
+                                    ),
+                                  ),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8),
+                                      child: Directionality(
+                                        textDirection: TextDirection.ltr,
+                                        child: Text(
+                                          timeStr,
+                                          style: TextStyle(
+                                            color: isTimerActive
+                                                ? _text
+                                                : _text.withValues(alpha: 0.45),
+                                            fontSize: (16 * sf).clamp(
+                                              13.0,
+                                              19.0,
+                                            ),
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: 0.5,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(width: (16 * sf).clamp(10.0, 20.0)),
+                            // Info
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    isFocusing
+                                        ? (pomo.state == PomodoroState.focusing
+                                              ? l10n.hubDeepFocus
+                                              : pomo.state ==
+                                                    PomodoroState.shortBreak
+                                              ? l10n.hubShortBreak
+                                              : l10n.hubLongBreak)
+                                        : isPaused
+                                        ? l10n.focusStatePaused
+                                        : l10n.focusTitle,
                                     style: TextStyle(
                                       color: _text,
-                                      fontSize: (24 * sf).clamp(20.0, 30.0),
+                                      fontSize: (19 * sf).clamp(16.0, 26.0),
                                       fontWeight: FontWeight.w700,
-                                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.6),
+                                      letterSpacing:
+                                          ArabicTextUtils.safeLetterSpacing(
+                                            context,
+                                            -0.4,
+                                          ),
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                ),
-                              ],
+                                  SizedBox(height: (3 * sf).clamp(2.0, 5.0)),
+                                  Text(
+                                    isTimerActive
+                                        ? l10n.hubSessionToday(
+                                            pomo.completedSessions + 1,
+                                            focusTimeLabel,
+                                          )
+                                        : l10n.hubTapToStartFocusing,
+                                    style: TextStyle(
+                                      color: isTimerActive
+                                          ? _sage.withValues(alpha: 0.7)
+                                          : _textSoft,
+                                      fontSize: (12 * sf).clamp(10.0, 15.0),
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _greetingSubtext(l10n),
-                              style: TextStyle(
-                                color: _textSoft,
-                                fontSize: (14 * sf).clamp(12.0, 17.0),
-                                fontWeight: FontWeight.w400,
+                            SizedBox(width: (8 * sf).clamp(6.0, 12.0)),
+                            // Play / Pause — responsive
+                            GestureDetector(
+                              onTap: () {
+                                if (isPaused) {
+                                  ref.read(pomodoroProvider.notifier).resume();
+                                } else if (isFocusing) {
+                                  ref.read(pomodoroProvider.notifier).pause();
+                                } else {
+                                  ref
+                                      .read(pomodoroProvider.notifier)
+                                      .startFocus();
+                                }
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                width: (46 * sf).clamp(38.0, 56.0),
+                                height: (46 * sf).clamp(38.0, 56.0),
+                                decoration: BoxDecoration(
+                                  color: isTimerActive
+                                      ? _sage.withValues(alpha: 0.12)
+                                      : Colors.transparent,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: isTimerActive
+                                        ? _sage.withValues(alpha: 0.3)
+                                        : _sage.withValues(alpha: 0.45),
+                                    width: 1.4,
+                                  ),
+                                ),
+                                child: Icon(
+                                  isPaused
+                                      ? Icons.play_arrow_rounded
+                                      : isFocusing
+                                      ? Icons.pause_rounded
+                                      : Icons.play_arrow_rounded,
+                                  color: _sage.withValues(
+                                    alpha: isTimerActive ? 0.9 : 0.6,
+                                  ),
+                                  size: (24 * sf).clamp(20.0, 30.0),
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
 
-                  const SizedBox(height: 6),
+                    const SizedBox(height: 12),
 
-                  // ── Inline stats ribbon (streak + focus today + tasks done) ──
-                  Wrap(
-                    spacing: (8 * sf).clamp(5.0, 12.0),
-                    runSpacing: (6 * sf).clamp(4.0, 10.0),
-                    children: [
-                      if (streak > 0)
-                        _miniChip(
-                          icon: Icons.local_fire_department_rounded,
-                          label: l10n.hubStreakDays(streak),
-                          color: const Color(0xFFE8915A),
-                          sf: sf,
-                        ),
-                      if (totalFocusMin > 0)
-                        _miniChip(
-                          icon: Icons.timer_outlined,
-                          label: l10n.hubFocusedStat(focusTimeLabel),
-                          color: _sage,
-                          sf: sf,
-                        ),
-                      if (completedToday > 0)
-                        _miniChip(
-                          icon: Icons.check_circle_outline_rounded,
-                          label: l10n.hubDoneStat(completedToday),
-                          color: _sage,
-                          sf: sf,
-                        ),
-                    ],
-                  ),
+                    // 3. TASKS — inline minimalist to-do list
+                    // ═══════════════════════════════════════════════════════
+                    _buildInlineTodoList(context, todos, sf),
 
-                  SizedBox(height: (18 * sf).clamp(14.0, 26.0)),
+                    const SizedBox(height: 12),
 
-                  // ═══════════════════════════════════════════════════════
-                  // 2. HERO FOCUS CARD — tap to open full Focus screen
-                  // ═══════════════════════════════════════════════════════
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        SmoothForwardRoute(
-                          child: PomodoroScreen(),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.symmetric(horizontal: (20 * sf).clamp(16.0, 26.0), vertical: (18 * sf).clamp(14.0, 24.0)),
-                      decoration: BoxDecoration(
-                        color: isTimerActive
-                            ? _sage.withValues(alpha: 0.06)
-                            : _card,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: isTimerActive
-                              ? _sage.withValues(alpha: 0.2)
-                              : _border,
-                          width: isTimerActive ? 1.2 : 0.6,
-                        ),
-                        boxShadow: _paperShadow(elevated: isTimerActive),
-                      ),
-                      child: Row(
-                        children: [
-                          // Timer ring (compact) — responsive
-                          SizedBox(
-                            width: (64 * sf).clamp(52.0, 78.0),
-                            height: (64 * sf).clamp(52.0, 78.0),
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                SizedBox.expand(
-                                  child: CustomPaint(
-                                    painter: _FocusRingPainter(
-                                      progress: isTimerActive ? pomo.progress : 0.0,
-                                      trackColor: _border.withValues(alpha: 0.5),
-                                      progressColor: isFocusing
-                                          ? _sage
-                                          : isPaused
-                                              ? _sage.withValues(alpha: 0.4)
-                                              : _border.withValues(alpha: 0.4),
-                                      strokeWidth: (3.0 * sf).clamp(2.5, 4.0),
-                                    ),
-                                  ),
-                                ),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(8),
-                                    child: Directionality(
-                                      textDirection: TextDirection.ltr,
-                                      child: Text(
-                                        timeStr,
-                                        style: TextStyle(
-                                          color: isTimerActive
-                                              ? _text
-                                              : _text.withValues(alpha: 0.45),
-                                          fontSize: (16 * sf).clamp(13.0, 19.0),
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: 0.5,
-                                          fontFeatures: const [FontFeature.tabularFigures()],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                    // ═══════════════════════════════════════════════════════
+                    // 4. DIGITAL WELLBEING — 2×2 grid of widget tiles
+                    // ═══════════════════════════════════════════════════════
+                    Row(
+                      children: [
+                        Text(
+                          l10n.settingsSectionDigitalWellbeing,
+                          style: TextStyle(
+                            color: _textSoft.withValues(alpha: 0.45),
+                            fontSize: 11.5 * sf,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                              context,
+                              1.8,
                             ),
                           ),
-                          SizedBox(width: (16 * sf).clamp(10.0, 20.0)),
-                          // Info
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  isFocusing
-                                      ? (pomo.state == PomodoroState.focusing
-                                          ? l10n.hubDeepFocus
-                                          : pomo.state == PomodoroState.shortBreak
-                                              ? l10n.hubShortBreak
-                                              : l10n.hubLongBreak)
-                                      : isPaused
-                                          ? l10n.focusStatePaused
-                                          : l10n.focusTitle,
-                                  style: TextStyle(
-                                    color: _text,
-                                    fontSize: (19 * sf).clamp(16.0, 26.0),
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.4),
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                SizedBox(height: (3 * sf).clamp(2.0, 5.0)),
-                                Text(
-                                  isTimerActive
-                                      ? l10n.hubSessionToday(pomo.completedSessions + 1, focusTimeLabel)
-                                      : l10n.hubTapToStartFocusing,
-                                  style: TextStyle(
-                                    color: isTimerActive
-                                        ? _sage.withValues(alpha: 0.7)
-                                        : _textSoft,
-                                    fontSize: (12 * sf).clamp(10.0, 15.0),
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(width: (8 * sf).clamp(6.0, 12.0)),
-                          // Play / Pause — responsive
-                          GestureDetector(
-                            onTap: () {
-                              if (isPaused) {
-                                ref.read(pomodoroProvider.notifier).resume();
-                              } else if (isFocusing) {
-                                ref.read(pomodoroProvider.notifier).pause();
-                              } else {
-                                ref.read(pomodoroProvider.notifier).startFocus();
-                              }
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              width: (46 * sf).clamp(38.0, 56.0),
-                              height: (46 * sf).clamp(38.0, 56.0),
-                              decoration: BoxDecoration(
-                                color: isTimerActive
-                                    ? _sage.withValues(alpha: 0.12)
-                                    : Colors.transparent,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isTimerActive
-                                      ? _sage.withValues(alpha: 0.3)
-                                      : _sage.withValues(alpha: 0.45),
-                                  width: 1.4,
-                                ),
-                              ),
-                              child: Icon(
-                                isPaused
-                                    ? Icons.play_arrow_rounded
-                                    : isFocusing
-                                        ? Icons.pause_rounded
-                                        : Icons.play_arrow_rounded,
-                                color: _sage.withValues(alpha: isTimerActive ? 0.9 : 0.6),
-                                size: (24 * sf).clamp(20.0, 30.0),
-                              ),
+                        ),
+                        if (protectionActive > 0) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 5,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: _sage.withValues(alpha: 0.7),
                             ),
                           ),
                         ],
-                      ),
+                      ],
                     ),
-                  ),
+                    const SizedBox(height: 8),
 
-                  const SizedBox(height: 12),
-
-                  // 3. TASKS — inline minimalist to-do list
-                  // ═══════════════════════════════════════════════════════
-                  _buildInlineTodoList(context, todos, sf),
-
-                  const SizedBox(height: 12),
-
-                  // ═══════════════════════════════════════════════════════
-                  // 4. DIGITAL WELLBEING — 2×2 grid of widget tiles
-                  // ═══════════════════════════════════════════════════════
-                  Row(
-                    children: [
-                      Text(
-                        l10n.settingsSectionDigitalWellbeing,
-                        style: TextStyle(
-                          color: _textSoft.withValues(alpha: 0.45),
-                          fontSize: 11.5 * sf,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.8),
+                    // ── Premium Wallet-Style List ──
+                    Column(
+                      children: [
+                        _wellbeingTile(
+                          icon: zen.isActive
+                              ? Icons.self_improvement_rounded
+                              : Icons.phone_android_rounded,
+                          label: l10n.zenModeTitle,
+                          value: zen.isActive
+                              ? l10n.commonActive
+                              : l10n.commonOff,
+                          isActive: zen.isActive,
+                          onTap: () {
+                            if (zen.isActive) {
+                              Navigator.push(
+                                context,
+                                SmoothForwardRoute(
+                                  child: const ZenModeActiveScreen(),
+                                ),
+                              );
+                            } else {
+                              Navigator.push(
+                                context,
+                                SmoothForwardRoute(
+                                  child: const ZenModeEntryScreen(),
+                                ),
+                              );
+                            }
+                          },
                         ),
-                      ),
-                      if (protectionActive > 0) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 5, height: 5,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: _sage.withValues(alpha: 0.7),
+                        const SizedBox(height: 10),
+                        _wellbeingTile(
+                          icon: Icons.notifications_outlined,
+                          label: l10n.notifFilterTitle,
+                          value: isNotifActive
+                              ? l10n.hubNotifQueued(nf.totalCount)
+                              : l10n.commonOff,
+                          isActive: isNotifActive,
+                          badge: isNotifActive && nf.totalCount > 0
+                              ? nf.totalCount
+                              : null,
+                          onTap: () => Navigator.push(
+                            context,
+                            SmoothForwardRoute(
+                              child: const NotificationFeedScreen(),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        _wellbeingTile(
+                          icon: Icons.shield_rounded,
+                          label: l10n.hubAppBlockerTitle,
+                          value: hasActiveBlocker
+                              ? l10n.hubBlockedCount(activeBlockedCount)
+                              : l10n.commonOff,
+                          isActive: hasActiveBlocker,
+                          onTap: () => Navigator.push(
+                            context,
+                            SmoothForwardRoute(
+                              child: _ProductivitySubScreen(
+                                title: l10n.hubAppBlockerTitle,
+                                child: _BlockerTab(),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        _wellbeingTile(
+                          icon: Icons.timer_outlined,
+                          label: l10n.appTimerTitle,
+                          value: isScreenTimeActive ? stLabel : l10n.commonOff,
+                          isActive: isScreenTimeActive,
+                          onTap: () => Navigator.push(
+                            context,
+                            SmoothForwardRoute(child: const AppTimerScreen()),
                           ),
                         ),
                       ],
-                    ],
-                  ),
-                  const SizedBox(height: 8),
+                    ),
 
-                  // ── Premium Wallet-Style List ──
-                  Column(
-                    children: [
-                      _wellbeingTile(
-                        icon: zen.isActive
-                            ? Icons.self_improvement_rounded
-                            : Icons.phone_android_rounded,
-                        label: l10n.zenModeTitle,
-                        value: zen.isActive ? l10n.commonActive : l10n.commonOff,
-                        isActive: zen.isActive,
-                        onTap: () {
-                          if (zen.isActive) {
-                            Navigator.push(context, SmoothForwardRoute(child: const ZenModeActiveScreen()));
-                          } else {
-                            Navigator.push(context, SmoothForwardRoute(
-                              child: const ZenModeEntryScreen()));
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 10),
-                      _wellbeingTile(
-                        icon: Icons.notifications_outlined,
-                        label: l10n.notifFilterTitle,
-                        value: isNotifActive
-                            ? l10n.hubNotifQueued(nf.totalCount)
-                            : l10n.commonOff,
-                        isActive: isNotifActive,
-                        badge: isNotifActive && nf.totalCount > 0
-                            ? nf.totalCount : null,
-                        onTap: () => Navigator.push(context, SmoothForwardRoute(
-                            child: const NotificationFeedScreen())),
-                      ),
-                      const SizedBox(height: 10),
-                      _wellbeingTile(
-                        icon: Icons.shield_rounded,
-                        label: l10n.hubAppBlockerTitle,
-                        value: hasActiveBlocker
-                            ? l10n.hubBlockedCount(activeBlockedCount)
-                            : l10n.commonOff,
-                        isActive: hasActiveBlocker,
-                        onTap: () => Navigator.push(context, SmoothForwardRoute(
-                            child: _ProductivitySubScreen(
-                              title: l10n.hubAppBlockerTitle,
-                              child: _BlockerTab()))),
-                      ),
-                      const SizedBox(height: 10),
-                      _wellbeingTile(
-                        icon: Icons.timer_outlined,
-                        label: l10n.appTimerTitle,
-                        value: isScreenTimeActive ? stLabel : l10n.commonOff,
-                        isActive: isScreenTimeActive,
-                        onTap: () => Navigator.push(context, SmoothForwardRoute(
-                            child: const AppTimerScreen())),
-                      ),
-                    ],
-                  ),
-
-                  // Bottom safe area padding — responsive
-                  SizedBox(height: (16 * sf).clamp(10.0, 32.0)),
-                ],              // Column children
-              ),                // Column
-            ),                  // Padding
-          ),                    // SingleChildScrollView
-        ),                      // RepaintBoundary
-        ),                      // SafeArea
-      ),                        // Container
-    );                          // GestureDetector
+                    // Bottom safe area padding — responsive
+                    SizedBox(height: (16 * sf).clamp(10.0, 32.0)),
+                  ], // Column children
+                ), // Column
+              ), // Padding
+            ), // SingleChildScrollView
+          ), // RepaintBoundary
+        ), // SafeArea
+      ), // Container
+    ); // GestureDetector
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -669,7 +741,11 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: (14 * sf).clamp(11.0, 18.0), color: color.withValues(alpha: 0.7)),
+          Icon(
+            icon,
+            size: (14 * sf).clamp(11.0, 18.0),
+            color: color.withValues(alpha: 0.7),
+          ),
           SizedBox(width: (6 * sf).clamp(4.0, 10.0)),
           Text(
             label,
@@ -683,8 +759,6 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
       ),
     );
   }
-
-
 
   // ─────────────────────────────────────────────────────────────────────────
   // WELLBEING TILE — compact 2×2 grid card (replaces stacked rows)
@@ -711,20 +785,23 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
             color: isActive ? color.withValues(alpha: 0.25) : _border,
             width: isActive ? 1.0 : 0.8,
           ),
-          boxShadow: isActive ? [
-            BoxShadow(
-              color: color.withValues(alpha: 0.05),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            )
-          ] : [],
+          boxShadow: isActive
+              ? [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.05),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : [],
         ),
         child: Row(
           children: [
             // Icon Container
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: 44, height: 44,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isActive
@@ -740,7 +817,7 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
               ),
             ),
             const SizedBox(width: 16),
-            
+
             // Text Content
             Expanded(
               child: Column(
@@ -748,41 +825,56 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
                 children: [
                   Row(
                     children: [
-                      Text(label, style: TextStyle(
-                        color: isActive
-                            ? _text.withValues(alpha: 0.95)
-                            : _text.withValues(alpha: 0.65),
-                        fontSize: 15.5,
-                        fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.3),
-                      )),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: isActive
+                              ? _text.withValues(alpha: 0.95)
+                              : _text.withValues(alpha: 0.65),
+                          fontSize: 15.5,
+                          fontWeight: isActive
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                            context,
+                            -0.3,
+                          ),
+                        ),
+                      ),
                       if (isActive) ...[
                         const SizedBox(width: 8),
                         Container(
-                          width: 6, height: 6,
+                          width: 6,
+                          height: 6,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: color.withValues(alpha: 0.85),
                             boxShadow: [
-                              BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 4),
-                            ]
+                              BoxShadow(
+                                color: color.withValues(alpha: 0.4),
+                                blurRadius: 4,
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(value, style: TextStyle(
-                    color: isActive
-                        ? color.withValues(alpha: 0.70)
-                        : _textSoft.withValues(alpha: 0.45),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                  )),
+                  Text(
+                    value,
+                    style: TextStyle(
+                      color: isActive
+                          ? color.withValues(alpha: 0.70)
+                          : _textSoft.withValues(alpha: 0.45),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
                 ],
               ),
             ),
-            
+
             // Badge & Chevron
             if (badge != null) ...[
               Container(
@@ -791,9 +883,14 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
                   color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text('$badge', style: TextStyle(
-                  color: color, fontSize: 11, fontWeight: FontWeight.w700,
-                )),
+                child: Text(
+                  '$badge',
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
             ],
@@ -814,12 +911,15 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
   // (Old status bar and focus engine removed — replaced by new hub design)
   // ─────────────────────────────────────────────────────────────────────────
 
-
   // ─────────────────────────────────────────────────────────────────────────
   // 3. INLINE TO-DO LIST
   // ─────────────────────────────────────────────────────────────────────────
 
-  Widget _buildInlineTodoList(BuildContext context, List<TodoItem> allTodos, double sf) {
+  Widget _buildInlineTodoList(
+    BuildContext context,
+    List<TodoItem> allTodos,
+    double sf,
+  ) {
     final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -837,7 +937,7 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
             ),
           ),
         ),
-        
+
         SizedBox(height: (8 * sf).clamp(6.0, 12.0)),
 
         // Input Field
@@ -875,7 +975,9 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
                   ),
                   onSubmitted: (val) {
                     if (val.trim().isNotEmpty) {
-                      ref.read(todoProvider.notifier).addTodo(title: val.trim());
+                      ref
+                          .read(todoProvider.notifier)
+                          .addTodo(title: val.trim());
                       _todoCtrl.clear();
                     }
                   },
@@ -934,15 +1036,23 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
                       width: (24 * sf).clamp(20.0, 28.0),
                       height: (24 * sf).clamp(20.0, 28.0),
                       decoration: BoxDecoration(
-                        color: isDone ? _textSoft.withValues(alpha: 0.7) : Colors.transparent,
+                        color: isDone
+                            ? _textSoft.withValues(alpha: 0.7)
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(7),
                         border: Border.all(
-                          color: isDone ? Colors.transparent : _border.withValues(alpha: 0.8),
+                          color: isDone
+                              ? Colors.transparent
+                              : _border.withValues(alpha: 0.8),
                           width: 1.6,
                         ),
                       ),
                       child: isDone
-                          ? Icon(Icons.check_rounded, size: 18 * sf, color: _card)
+                          ? Icon(
+                              Icons.check_rounded,
+                              size: 18 * sf,
+                              color: _card,
+                            )
                           : null,
                     ),
                   ),
@@ -956,7 +1066,7 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
                         color: isDone
                             ? _textSoft.withValues(alpha: 0.5)
                             : _text.withValues(alpha: 0.85),
-                          fontSize: (15.5 * sf).clamp(13.0, 20.0),
+                        fontSize: (15.5 * sf).clamp(13.0, 20.0),
                         fontWeight: isDone ? FontWeight.w500 : FontWeight.w600,
                         decoration: isDone ? TextDecoration.lineThrough : null,
                         decorationThickness: 1.5,
@@ -987,10 +1097,14 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
             ),
           );
         }),
-        
+
         if (allTodos.length > 3)
           Padding(
-            padding: const EdgeInsetsDirectional.only(top: 8.0, bottom: 8.0, start: 4.0),
+            padding: const EdgeInsetsDirectional.only(
+              top: 8.0,
+              bottom: 8.0,
+              start: 4.0,
+            ),
             child: GestureDetector(
               onTap: () {
                 FocusScope.of(context).unfocus();
@@ -1011,12 +1125,15 @@ class _ProductivityHubScreenState extends ConsumerState<ProductivityHubScreen>
                   color: _textSoft,
                   fontSize: (14 * sf).clamp(12.0, 17.0),
                   fontWeight: FontWeight.w600,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.2),
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    -0.2,
+                  ),
                 ),
               ),
             ),
           ),
-        
+
         if (allTodos.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
@@ -1105,56 +1222,52 @@ class _ProductivitySubScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Theme-aware colors for sub-screen header
     final isLight = ref.watch(themeColorProvider).isLight;
-    final themeBg = isLight ? const Color(0xFFF5F5F5) : Colors.black;
-    final themeText = isLight
-        ? const Color(0xFF0D0D0D).withValues(alpha: 0.85)
-        : Colors.white.withValues(alpha: 0.85);
-    final themeIcon = isLight
-        ? const Color(0xFF0D0D0D).withValues(alpha: 0.6)
-        : Colors.white.withValues(alpha: 0.6);
+    final themeBg = context.sukoonColors.background;
+    final themeText = context.sukoonColors.textPrimary;
+    final themeIcon = context.sukoonColors.textSecondary;
 
     final textColor = themeText;
     final iconColor = themeIcon;
 
     return SwipeBackWrapper(
       child: Scaffold(
-      // Scaffold fills edge-to-edge behind the system bars; EdgeToEdge insets
-      // the content. Icon brightness follows the light/dark theme.
-      backgroundColor: themeBg,
-      body: EdgeToEdge(
-        iconBrightness: isLight ? Brightness.dark : Brightness.light,
-        child: Column(
-          children: [
-            // Minimal back header
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 16, 0),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.arrow_back_rounded,
-                      color: iconColor,
-                      size: 22,
+        // Scaffold fills edge-to-edge behind the system bars; EdgeToEdge insets
+        // the content. Icon brightness follows the light/dark theme.
+        backgroundColor: themeBg,
+        body: EdgeToEdge(
+          iconBrightness: isLight ? Brightness.dark : Brightness.light,
+          child: Column(
+            children: [
+              // Minimal back header
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 16, 0),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: Icon(
+                        Icons.arrow_back_rounded,
+                        color: iconColor,
+                        size: 22,
+                      ),
                     ),
-                  ),
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            // Child screen
-            Expanded(child: child),
-          ],
+              // Child screen
+              Expanded(child: child),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 }
@@ -1169,15 +1282,13 @@ class _TodoTab extends ConsumerStatefulWidget {
 }
 
 class _TodoTabState extends ConsumerState<_TodoTab> {
-
   // ── Theme-aware colors ──
-  bool get _isLight => ref.watch(themeColorProvider).isLight;
-  Color get _bg => _isLight ? const Color(0xFFF5F5F5) : _ftBg;
-  Color get _card => _isLight ? Colors.black.withValues(alpha: 0.04) : _ftCard;
-  Color get _text => _isLight ? const Color(0xFF0D0D0D) : _ftText;
-  Color get _textSoft => _isLight ? const Color(0xFF6B6B6B) : _ftTextSoft;
-  Color get _border => _isLight ? Colors.black.withValues(alpha: 0.08) : _ftBorder;
-  Color get _sage => ref.watch(themeColorProvider).color;
+  Color get _bg => context.sukoonColors.background;
+  Color get _card => context.sukoonColors.surface;
+  Color get _text => context.sukoonColors.textPrimary;
+  Color get _textSoft => context.sukoonColors.textSecondary;
+  Color get _border => context.sukoonColors.border;
+  Color get _sage => context.sukoonColors.accent;
   Color get _sageDark {
     final themeColor = ref.watch(themeColorProvider).color;
     final hslColor = HSLColor.fromColor(themeColor);
@@ -1185,7 +1296,8 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
         .withLightness((hslColor.lightness * 0.85).clamp(0.0, 1.0))
         .toColor();
   }
-  Color get _gold => _ftGold;
+
+  Color get _gold => context.sukoonColors.accent;
   String _filter = 'all';
 
   @override
@@ -1196,8 +1308,8 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
     final filtered = _filter == 'all'
         ? todos
         : _filter == 'active'
-            ? todos.where((t) => !t.isCompleted).toList()
-            : todos.where((t) => t.isCompleted).toList();
+        ? todos.where((t) => !t.isCompleted).toList()
+        : todos.where((t) => t.isCompleted).toList();
     final pending = todos.where((t) => !t.isCompleted).length;
 
     // Events: show today's + upcoming (only in 'all' or 'active' filter)
@@ -1205,17 +1317,22 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
     final todayEvents = (_filter != 'done')
         ? events.where((e) {
             final d = e.startTime;
-            return d.year == now.year && d.month == now.month && d.day == now.day;
+            return d.year == now.year &&
+                d.month == now.month &&
+                d.day == now.day;
           }).toList()
         : <ProductivityEvent>[];
     final upcomingEvents = (_filter != 'done')
         ? events
-            .where((e) => e.startTime.isAfter(now) &&
-                !(e.startTime.year == now.year &&
-                    e.startTime.month == now.month &&
-                    e.startTime.day == now.day))
-            .take(3)
-            .toList()
+              .where(
+                (e) =>
+                    e.startTime.isAfter(now) &&
+                    !(e.startTime.year == now.year &&
+                        e.startTime.month == now.month &&
+                        e.startTime.day == now.day),
+              )
+              .take(3)
+              .toList()
         : <ProductivityEvent>[];
 
     // Build a unified list: today events → todos → upcoming events
@@ -1231,10 +1348,7 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
             children: [
               Text(
                 l10n.hubPendingTasks(pending),
-                style: TextStyle(
-                  color: _textSoft,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: _textSoft, fontSize: 13),
               ),
               const Spacer(),
               _filterChip('all', l10n.commonAll),
@@ -1252,25 +1366,27 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.check_circle_outline,
-                          size: 48,
-                          color: _border),
+                      Icon(
+                        Icons.check_circle_outline,
+                        size: 48,
+                        color: _border,
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         _filter == 'done'
                             ? l10n.hubNoCompletedTasks
                             : l10n.hubEmptyTasksBismillah,
-                        style: TextStyle(
-                            color: _textSoft,
-                            height: 1.5),
+                        style: TextStyle(color: _textSoft, height: 1.5),
                         textAlign: TextAlign.center,
                       ),
                     ],
                   ),
                 )
               : ListView(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   children: [
                     // Today's events
                     if (todayEvents.isNotEmpty) ...[
@@ -1305,7 +1421,10 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
               GestureDetector(
                 onTap: () => _showAddEvent(context),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     color: _gold.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
@@ -1314,15 +1433,20 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.event_outlined,
-                          size: 16, color: _gold.withValues(alpha: 0.7)),
+                      Icon(
+                        Icons.event_outlined,
+                        size: 16,
+                        color: _gold.withValues(alpha: 0.7),
+                      ),
                       const SizedBox(width: 6),
-                      Text(l10n.hubEventLabel,
-                          style: TextStyle(
-                            color: _gold.withValues(alpha: 0.8),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          )),
+                      Text(
+                        l10n.hubEventLabel,
+                        style: TextStyle(
+                          color: _gold.withValues(alpha: 0.8),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1358,11 +1482,14 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
       timeText = l10n.hubAllDay;
     } else if (event.endTime != null) {
       timeText =
-          '${DateFormat('h:mm a', localeTag).format(event.startTime)} — ${DateFormat('h:mm a', localeTag).format(event.endTime!)}';
+          '${DateFormat('h:mm a', localeTag).formatWithEnglishDayPeriod(event.startTime)} — ${DateFormat('h:mm a', localeTag).formatWithEnglishDayPeriod(event.endTime!)}';
     } else if (event.startTime.hour == 9 && event.startTime.minute == 0) {
       timeText = DateFormat('MMM d', localeTag).format(event.startTime);
     } else {
-      timeText = DateFormat('h:mm a', localeTag).format(event.startTime);
+      timeText = DateFormat(
+        'h:mm a',
+        localeTag,
+      ).formatWithEnglishDayPeriod(event.startTime);
     }
 
     return GestureDetector(
@@ -1378,7 +1505,8 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
         child: Row(
           children: [
             Container(
-              width: 3, height: 28,
+              width: 3,
+              height: 28,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.7),
                 borderRadius: BorderRadius.circular(2),
@@ -1389,20 +1517,27 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(event.title,
-                      style: TextStyle(
-                          color: _text,
-                          fontSize: 14, fontWeight: FontWeight.w500)),
+                  Text(
+                    event.title,
+                    style: TextStyle(
+                      color: _text,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(timeText,
-                      style: TextStyle(
-                          color: _textSoft,
-                          fontSize: 12)),
+                  Text(
+                    timeText,
+                    style: TextStyle(color: _textSoft, fontSize: 12),
+                  ),
                 ],
               ),
             ),
-            Icon(Icons.event_outlined, size: 14,
-                color: color.withValues(alpha: 0.4)),
+            Icon(
+              Icons.event_outlined,
+              size: 14,
+              color: color.withValues(alpha: 0.4),
+            ),
           ],
         ),
       ),
@@ -1414,53 +1549,62 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
       context: context,
       backgroundColor: _card,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (ctx) {
         final l10n = ctx.l10n;
         return Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: Icon(Icons.add_task, color: _sage),
-              title: Text(l10n.hubCreateTodoFromEvent,
-                  style: TextStyle(color: _text)),
-              onTap: () {
-                ref.read(todoProvider.notifier).addTodo(
-                      title: event.title,
-                      dueDate: event.startTime,
-                      linkedEventId: event.id,
-                    );
-                Navigator.pop(ctx);
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.shield_outlined,
-                  color: _gold),
-              title: Text(l10n.hubBlockAppsDuringEvent,
-                  style: TextStyle(color: _text)),
-              onTap: () {
-                Navigator.pop(ctx);
-                _createBlockRuleForEvent(event);
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.delete_outline,
-                  color: Colors.red.withValues(alpha: 0.6)),
-              title: Text(l10n.commonDelete,
-                  style: TextStyle(
-                      color: Colors.red.withValues(alpha: 0.7))),
-              onTap: () {
-                ref
-                    .read(productivityEventProvider.notifier)
-                    .deleteEvent(event.id);
-                Navigator.pop(ctx);
-              },
-            ),
-          ],
-        ),
-      );
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: Icon(Icons.add_task, color: _sage),
+                title: Text(
+                  l10n.hubCreateTodoFromEvent,
+                  style: TextStyle(color: _text),
+                ),
+                onTap: () {
+                  ref
+                      .read(todoProvider.notifier)
+                      .addTodo(
+                        title: event.title,
+                        dueDate: event.startTime,
+                        linkedEventId: event.id,
+                      );
+                  Navigator.pop(ctx);
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.shield_outlined, color: _gold),
+                title: Text(
+                  l10n.hubBlockAppsDuringEvent,
+                  style: TextStyle(color: _text),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _createBlockRuleForEvent(event);
+                },
+              ),
+              ListTile(
+                leading: Icon(
+                  Icons.delete_outline,
+                  color: Colors.red.withValues(alpha: 0.6),
+                ),
+                title: Text(
+                  l10n.commonDelete,
+                  style: TextStyle(color: Colors.red.withValues(alpha: 0.7)),
+                ),
+                onTap: () {
+                  ref
+                      .read(productivityEventProvider.notifier)
+                      .deleteEvent(event.id);
+                  Navigator.pop(ctx);
+                },
+              ),
+            ],
+          ),
+        );
       },
     );
   }
@@ -1469,7 +1613,9 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
     final l10n = context.l10n;
     final endHour = event.endTime?.hour ?? (event.startTime.hour + 1);
     final endMinute = event.endTime?.minute ?? event.startTime.minute;
-    ref.read(appBlockRuleProvider.notifier).addRule(
+    ref
+        .read(appBlockRuleProvider.notifier)
+        .addRule(
           name: l10n.hubEventBlockRuleName(event.title),
           isTimeBased: true,
           startHour: event.startTime.hour,
@@ -1488,14 +1634,10 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: selected
-              ? _sage.withValues(alpha: 0.12)
-              : Colors.transparent,
+          color: selected ? _sage.withValues(alpha: 0.12) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: selected
-                ? _sage.withValues(alpha: 0.3)
-                : _border,
+            color: selected ? _sage.withValues(alpha: 0.3) : _border,
           ),
         ),
         child: Text(
@@ -1511,12 +1653,7 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
 
   Widget _todoTile(TodoItem todo) {
     final localeTag = Localizations.localeOf(context).toLanguageTag();
-    final priorityColors = [
-      _textSoft,
-      _sage,
-      _gold,
-      const Color(0xFFD97B4A),
-    ];
+    final priorityColors = [_textSoft, _sage, _gold, const Color(0xFFD97B4A)];
     final color = priorityColors[todo.priority.clamp(0, 3)];
 
     return Dismissible(
@@ -1529,8 +1666,10 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
           color: Colors.red.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(Icons.delete_outline,
-            color: Colors.red.withValues(alpha: 0.5)),
+        child: Icon(
+          Icons.delete_outline,
+          color: Colors.red.withValues(alpha: 0.5),
+        ),
       ),
       onDismissed: (_) => ref.read(todoProvider.notifier).deleteTodo(todo.id),
       child: Container(
@@ -1574,13 +1713,15 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
                   ? _textSoft.withValues(alpha: 0.5)
                   : _text,
               fontSize: 15,
-              decoration:
-                  todo.isCompleted ? TextDecoration.lineThrough : null,
+              decoration: todo.isCompleted ? TextDecoration.lineThrough : null,
             ),
           ),
           subtitle: todo.dueDate != null
               ? Text(
-                  DateFormat('MMM d, h:mm a', localeTag).format(todo.dueDate!),
+                  DateFormat(
+                    'MMM d, h:mm a',
+                    localeTag,
+                  ).formatWithEnglishDayPeriod(todo.dueDate!),
                   style: TextStyle(
                     fontSize: 12,
                     color: _isDueToday(todo.dueDate!)
@@ -1592,10 +1733,7 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
           trailing: Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color,
-            ),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color),
           ),
         ),
       ),
@@ -1624,228 +1762,263 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
           final l10n = ctx.l10n;
           final localeTag = Localizations.localeOf(ctx).toLanguageTag();
           return Container(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            20,
-            20,
-            MediaQuery.of(ctx).viewInsets.bottom + 20,
-          ),
-          decoration: BoxDecoration(
-            color: const Color(0xFF111111),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Title
-              Text(l10n.hubNewTask,
+            padding: EdgeInsets.fromLTRB(
+              20,
+              20,
+              20,
+              MediaQuery.of(ctx).viewInsets.bottom + 20,
+            ),
+            decoration: BoxDecoration(
+              color: context.sukoonColors.surface,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title
+                Text(
+                  l10n.hubNewTask,
                   style: TextStyle(
-                      color: _text,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600)),
-              const SizedBox(height: 16),
-              // Text field
-              TextField(
-                controller: controller,
-                autofocus: true,
-                style: TextStyle(color: _text),
-                decoration: InputDecoration(
-                  hintText: l10n.hubTaskHint,
-                  hintStyle:
-                      TextStyle(color: _textSoft),
-                  filled: true,
-                  fillColor: _bg,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _sage.withValues(alpha: 0.4)),
+                    color: _text,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              // Priority row
-              Row(
-                children: [
-                  Text(l10n.hubPriority,
-                      style: TextStyle(
-                          color: _textSoft,
-                          fontSize: 12)),
-                  const SizedBox(width: 8),
-                  for (int p = 1; p <= 3; p++)
+                const SizedBox(height: 16),
+                // Text field
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  style: TextStyle(color: _text),
+                  decoration: InputDecoration(
+                    hintText: l10n.hubTaskHint,
+                    hintStyle: TextStyle(color: _textSoft),
+                    filled: true,
+                    fillColor: _bg,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: _border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: _border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: _sage.withValues(alpha: 0.4),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // Priority row
+                Row(
+                  children: [
+                    Text(
+                      l10n.hubPriority,
+                      style: TextStyle(color: _textSoft, fontSize: 12),
+                    ),
+                    const SizedBox(width: 8),
+                    for (int p = 1; p <= 3; p++)
+                      GestureDetector(
+                        onTap: () => setBS(() => priority = p),
+                        child: Container(
+                          margin: const EdgeInsetsDirectional.only(end: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: priority == p
+                                ? [
+                                    Colors.transparent,
+                                    _sage,
+                                    _gold,
+                                    const Color(0xFFD97B4A),
+                                  ][p].withValues(alpha: 0.12)
+                                : _bg,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: priority == p
+                                  ? [
+                                      Colors.transparent,
+                                      _sage,
+                                      _gold,
+                                      const Color(0xFFD97B4A),
+                                    ][p].withValues(alpha: 0.3)
+                                  : _border,
+                            ),
+                          ),
+                          child: Text(
+                            [
+                              '',
+                              l10n.hubPriorityLow,
+                              l10n.hubPriorityMed,
+                              l10n.hubPriorityHigh,
+                            ][p],
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: priority == p
+                                  ? [
+                                      Colors.transparent,
+                                      _sageDark,
+                                      _gold,
+                                      const Color(0xFFD97B4A),
+                                    ][p]
+                                  : _textSoft,
+                            ),
+                          ),
+                        ),
+                      ),
+                    const Spacer(),
+                    // Due date
                     GestureDetector(
-                      onTap: () => setBS(() => priority = p),
+                      onTap: () async {
+                        final date = await showDatePicker(
+                          context: ctx,
+                          initialDate: DateTime.now(),
+                          firstDate: DateTime.now(),
+                          lastDate: DateTime.now().add(
+                            const Duration(days: 365),
+                          ),
+                        );
+                        if (date != null && ctx.mounted) {
+                          final time = await showTimePicker(
+                            context: ctx,
+                            initialTime: TimeOfDay.now(),
+                          );
+                          setBS(() {
+                            dueDate = DateTime(
+                              date.year,
+                              date.month,
+                              date.day,
+                              time?.hour ?? 23,
+                              time?.minute ?? 59,
+                            );
+                          });
+                        }
+                      },
                       child: Container(
-                        margin: const EdgeInsetsDirectional.only(end: 6),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
-                          color: priority == p
-                              ? [
-                                  Colors.transparent,
-                                  _sage,
-                                  _gold,
-                                  const Color(0xFFD97B4A)
-                                ][p]
-                                  .withValues(alpha: 0.12)
+                          color: dueDate != null
+                              ? _gold.withValues(alpha: 0.1)
                               : _bg,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: priority == p
-                                ? [Colors.transparent, _sage, _gold, const Color(0xFFD97B4A)][p].withValues(alpha: 0.3)
+                            color: dueDate != null
+                                ? _gold.withValues(alpha: 0.25)
                                 : _border,
                           ),
                         ),
-                        child: Text(
-                          ['', l10n.hubPriorityLow, l10n.hubPriorityMed, l10n.hubPriorityHigh][p],
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: priority == p
-                                ? [Colors.transparent, _sageDark, _gold, const Color(0xFFD97B4A)][p]
-                                : _textSoft,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.calendar_today,
+                              size: 12,
+                              color: dueDate != null ? _gold : _textSoft,
+                            ),
+                            if (dueDate != null) ...[
+                              const SizedBox(width: 4),
+                              Text(
+                                DateFormat('MMM d', localeTag).format(dueDate!),
+                                style: TextStyle(fontSize: 11, color: _gold),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
-                  const Spacer(),
-                  // Due date
-                  GestureDetector(
-                    onTap: () async {
-                      final date = await showDatePicker(
-                        context: ctx,
-                        initialDate: DateTime.now(),
-                        firstDate: DateTime.now(),
-                        lastDate:
-                            DateTime.now().add(const Duration(days: 365)),
-                      );
-                      if (date != null && ctx.mounted) {
-                        final time = await showTimePicker(
-                          context: ctx,
-                          initialTime: TimeOfDay.now(),
-                        );
-                        setBS(() {
-                          dueDate = DateTime(
-                            date.year,
-                            date.month,
-                            date.day,
-                            time?.hour ?? 23,
-                            time?.minute ?? 59,
-                          );
-                        });
-                      }
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: dueDate != null
-                            ? _gold.withValues(alpha: 0.1)
-                            : _bg,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: dueDate != null ? _gold.withValues(alpha: 0.25) : _border),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.calendar_today,
-                              size: 12,
-                              color: dueDate != null
-                                  ? _gold
-                                  : _textSoft),
-                          if (dueDate != null) ...[
-                            const SizedBox(width: 4),
+                  ],
+                ),
+                // Link to doubt
+                Consumer(
+                  builder: (ctx, cRef, _) {
+                    final doubts = cRef
+                        .watch(academicDoubtProvider)
+                        .where((d) => !d.isResolved)
+                        .toList();
+                    if (doubts.isEmpty) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: GestureDetector(
+                        onTap: () {
+                          _showLinkDoubtPicker(ctx, doubts, (id) {
+                            setBS(() => linkedDoubtId = id);
+                          });
+                        },
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.link,
+                              size: 14,
+                              color: linkedDoubtId != null ? _sage : _textSoft,
+                            ),
+                            const SizedBox(width: 6),
                             Text(
-                              DateFormat('MMM d', localeTag).format(dueDate!),
+                              linkedDoubtId != null
+                                  ? l10n.hubLinkedToDoubt
+                                  : l10n.hubLinkToDoubt,
                               style: TextStyle(
-                                  fontSize: 11, color: _gold),
+                                fontSize: 12,
+                                color: linkedDoubtId != null
+                                    ? _sage
+                                    : _textSoft,
+                              ),
                             ),
                           ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              // Link to doubt
-              Consumer(builder: (ctx, cRef, _) {
-                final doubts = cRef.watch(academicDoubtProvider)
-                    .where((d) => !d.isResolved)
-                    .toList();
-                if (doubts.isEmpty) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: GestureDetector(
-                    onTap: () {
-                      _showLinkDoubtPicker(ctx, doubts, (id) {
-                        setBS(() => linkedDoubtId = id);
-                      });
-                    },
-                    child: Row(
-                      children: [
-                        Icon(Icons.link,
-                            size: 14,
-                            color: linkedDoubtId != null
-                                ? _sage
-                                : _textSoft),
-                        const SizedBox(width: 6),
-                        Text(
-                          linkedDoubtId != null
-                              ? l10n.hubLinkedToDoubt
-                              : l10n.hubLinkToDoubt,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: linkedDoubtId != null
-                                ? _sage
-                                : _textSoft,
-                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
-              const SizedBox(height: 16),
-              // Submit
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (controller.text.trim().isEmpty) return;
-                    ref.read(todoProvider.notifier).addTodo(
-                          title: controller.text.trim(),
-                          priority: priority,
-                          dueDate: dueDate,
-                          linkedDoubtId: linkedDoubtId,
-                        );
-                    Navigator.pop(ctx);
+                      ),
+                    );
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _sage.withValues(alpha: 0.15),
-                    foregroundColor: _sageDark,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: Text(l10n.hubAddTask),
                 ),
-              ),
-            ],
-          ),
-        );
+                const SizedBox(height: 16),
+                // Submit
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      if (controller.text.trim().isEmpty) return;
+                      ref
+                          .read(todoProvider.notifier)
+                          .addTodo(
+                            title: controller.text.trim(),
+                            priority: priority,
+                            dueDate: dueDate,
+                            linkedDoubtId: linkedDoubtId,
+                          );
+                      Navigator.pop(ctx);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _sage.withValues(alpha: 0.15),
+                      foregroundColor: _sageDark,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: Text(l10n.hubAddTask),
+                  ),
+                ),
+              ],
+            ),
+          );
         },
       ),
     );
   }
 
-  void _showLinkDoubtPicker(BuildContext context, List<AcademicDoubt> doubts,
-      void Function(String) onSelect) {
+  void _showLinkDoubtPicker(
+    BuildContext context,
+    List<AcademicDoubt> doubts,
+    void Function(String) onSelect,
+  ) {
     showModalBottomSheet(
       context: context,
       backgroundColor: _card,
@@ -1859,13 +2032,16 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
           itemCount: doubts.length,
           itemBuilder: (ctx, i) => ListTile(
             dense: true,
-            title: Text(doubts[i].question,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: _text, fontSize: 13)),
-            subtitle: Text(doubts[i].subject,
-                style: TextStyle(
-                    color: _gold, fontSize: 11)),
+            title: Text(
+              doubts[i].question,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: _text, fontSize: 13),
+            ),
+            subtitle: Text(
+              doubts[i].subject,
+              style: TextStyle(color: _gold, fontSize: 11),
+            ),
             onTap: () {
               onSelect(doubts[i].id);
               Navigator.pop(ctx);
@@ -1901,185 +2077,319 @@ class _TodoTabState extends ConsumerState<_TodoTab> {
           final l10n = ctx.l10n;
           final localeTag = Localizations.localeOf(ctx).toLanguageTag();
           return Container(
-          padding: EdgeInsets.fromLTRB(
-              20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
-          decoration: BoxDecoration(
-            color: const Color(0xFF111111),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.hubNewEvent,
+            padding: EdgeInsets.fromLTRB(
+              20,
+              20,
+              20,
+              MediaQuery.of(ctx).viewInsets.bottom + 20,
+            ),
+            decoration: BoxDecoration(
+              color: context.sukoonColors.surface,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.hubNewEvent,
                     style: TextStyle(
-                        color: _text,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600)),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: titleCtrl,
-                  autofocus: true,
-                  style: TextStyle(color: _text),
-                  decoration: InputDecoration(
-                    hintText: l10n.hubEventTitleHint,
-                    hintStyle:
-                        TextStyle(color: _textSoft),
-                    filled: true,
-                    fillColor: _bg,
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: _border)),
-                    enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: _border)),
-                    focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: _sage.withValues(alpha: 0.4))),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                // Date picker
-                GestureDetector(
-                  onTap: () async {
-                    final date = await showDatePicker(
-                      context: ctx,
-                      initialDate: selectedDate,
-                      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-                      lastDate: DateTime.now().add(const Duration(days: 365)),
-                    );
-                    if (date != null) setBS(() => selectedDate = date);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: _bg,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: _border),
+                      color: _text,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
                     ),
-                    child: Row(
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: titleCtrl,
+                    autofocus: true,
+                    style: TextStyle(color: _text),
+                    decoration: InputDecoration(
+                      hintText: l10n.hubEventTitleHint,
+                      hintStyle: TextStyle(color: _textSoft),
+                      filled: true,
+                      fillColor: _bg,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: _border),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: _border),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: _sage.withValues(alpha: 0.4),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // Date picker
+                  GestureDetector(
+                    onTap: () async {
+                      final date = await showDatePicker(
+                        context: ctx,
+                        initialDate: selectedDate,
+                        firstDate: DateTime.now().subtract(
+                          const Duration(days: 1),
+                        ),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
+                      );
+                      if (date != null) setBS(() => selectedDate = date);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: _bg,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: _border),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.calendar_today, size: 16, color: _gold),
+                          const SizedBox(width: 10),
+                          Text(
+                            DateFormat(
+                              'EEE, MMM d',
+                              localeTag,
+                            ).format(selectedDate),
+                            style: TextStyle(color: _text, fontSize: 13),
+                          ),
+                          const Spacer(),
+                          Icon(
+                            ArabicTextUtils.isRtl(ctx)
+                                ? Icons.chevron_left
+                                : Icons.chevron_right,
+                            size: 16,
+                            color: _textSoft,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // All day
+                  Row(
+                    children: [
+                      Text(
+                        l10n.hubAllDay,
+                        style: TextStyle(color: _textSoft, fontSize: 13),
+                      ),
+                      const Spacer(),
+                      Switch(
+                        value: isAllDay,
+                        onChanged: (v) => setBS(() {
+                          isAllDay = v;
+                          if (v) hasSpecificTime = false;
+                        }),
+                        activeThumbColor: _sage,
+                      ),
+                    ],
+                  ),
+                  if (!isAllDay) ...[
+                    Row(
                       children: [
-                        Icon(Icons.calendar_today, size: 16, color: _gold),
-                        const SizedBox(width: 10),
-                        Text(DateFormat('EEE, MMM d', localeTag).format(selectedDate),
-                            style: TextStyle(color: _text, fontSize: 13)),
+                        Text(
+                          l10n.hubSetTime,
+                          style: TextStyle(color: _textSoft, fontSize: 13),
+                        ),
                         const Spacer(),
-                        Icon(
-                          ArabicTextUtils.isRtl(ctx) ? Icons.chevron_left : Icons.chevron_right,
-                          size: 16,
-                          color: _textSoft,
+                        Switch(
+                          value: hasSpecificTime,
+                          onChanged: (v) => setBS(() {
+                            hasSpecificTime = v;
+                            if (v && selectedStartTime == null)
+                              selectedStartTime = TimeOfDay.fromDateTime(
+                                DateTime.now().add(const Duration(hours: 1)),
+                              );
+                          }),
+                          activeThumbColor: _sage,
                         ),
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                // All day
-                Row(
-                  children: [
-                    Text(l10n.hubAllDay, style: TextStyle(color: _textSoft, fontSize: 13)),
-                    const Spacer(),
-                    Switch(value: isAllDay, onChanged: (v) => setBS(() { isAllDay = v; if (v) hasSpecificTime = false; }), activeThumbColor: _sage),
+                    if (hasSpecificTime) ...[
+                      GestureDetector(
+                        onTap: () async {
+                          final time = await showTimePicker(
+                            context: ctx,
+                            initialTime: selectedStartTime ?? TimeOfDay.now(),
+                          );
+                          if (time != null)
+                            setBS(() => selectedStartTime = time);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          margin: const EdgeInsets.only(bottom: 8),
+                          decoration: BoxDecoration(
+                            color: _bg,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: _border),
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                l10n.hubStart,
+                                style: TextStyle(
+                                  color: _textSoft,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                selectedStartTime?.format(ctx) ?? l10n.hubSet,
+                                style: TextStyle(color: _text, fontSize: 13),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () async {
+                          final time = await showTimePicker(
+                            context: ctx,
+                            initialTime:
+                                selectedEndTime ??
+                                TimeOfDay(
+                                  hour:
+                                      (selectedStartTime?.hour ??
+                                          TimeOfDay.now().hour) +
+                                      1,
+                                  minute: selectedStartTime?.minute ?? 0,
+                                ),
+                          );
+                          if (time != null) setBS(() => selectedEndTime = time);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          margin: const EdgeInsets.only(bottom: 8),
+                          decoration: BoxDecoration(
+                            color: _bg,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: _border),
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                l10n.hubEndOptional,
+                                style: TextStyle(
+                                  color: _textSoft,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                selectedEndTime?.format(ctx) ?? '—',
+                                style: TextStyle(
+                                  color: selectedEndTime != null
+                                      ? _text
+                                      : _textSoft,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ),
-                if (!isAllDay) ...[
+                  const SizedBox(height: 8),
+                  // Color
                   Row(
                     children: [
-                      Text(l10n.hubSetTime, style: TextStyle(color: _textSoft, fontSize: 13)),
-                      const Spacer(),
-                      Switch(value: hasSpecificTime, onChanged: (v) => setBS(() { hasSpecificTime = v; if (v && selectedStartTime == null) selectedStartTime = TimeOfDay.fromDateTime(DateTime.now().add(const Duration(hours: 1))); }), activeThumbColor: _sage),
-                    ],
-                  ),
-                  if (hasSpecificTime) ...[
-                    GestureDetector(
-                      onTap: () async {
-                        final time = await showTimePicker(context: ctx, initialTime: selectedStartTime ?? TimeOfDay.now());
-                        if (time != null) setBS(() => selectedStartTime = time);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(12), margin: const EdgeInsets.only(bottom: 8),
-                        decoration: BoxDecoration(color: _bg, borderRadius: BorderRadius.circular(10), border: Border.all(color: _border)),
-                        child: Row(children: [
-                          Text(l10n.hubStart, style: TextStyle(color: _textSoft, fontSize: 12)),
-                          const Spacer(),
-                          Text(selectedStartTime?.format(ctx) ?? l10n.hubSet, style: TextStyle(color: _text, fontSize: 13)),
-                        ]),
+                      Text(
+                        l10n.hubColor,
+                        style: TextStyle(color: _textSoft, fontSize: 12),
                       ),
-                    ),
-                    GestureDetector(
-                      onTap: () async {
-                        final time = await showTimePicker(context: ctx, initialTime: selectedEndTime ?? TimeOfDay(hour: (selectedStartTime?.hour ?? TimeOfDay.now().hour) + 1, minute: selectedStartTime?.minute ?? 0));
-                        if (time != null) setBS(() => selectedEndTime = time);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(12), margin: const EdgeInsets.only(bottom: 8),
-                        decoration: BoxDecoration(color: _bg, borderRadius: BorderRadius.circular(10), border: Border.all(color: _border)),
-                        child: Row(children: [
-                          Text(l10n.hubEndOptional, style: TextStyle(color: _textSoft, fontSize: 12)),
-                          const Spacer(),
-                          Text(selectedEndTime?.format(ctx) ?? '—', style: TextStyle(color: selectedEndTime != null ? _text : _textSoft, fontSize: 13)),
-                        ]),
-                      ),
-                    ),
-                  ],
-                ],
-                const SizedBox(height: 8),
-                // Color
-                Row(
-                  children: [
-                    Text(l10n.hubColor, style: TextStyle(color: _textSoft, fontSize: 12)),
-                    const SizedBox(width: 12),
-                    ...colorOptions.entries.map((e) => GestureDetector(
+                      const SizedBox(width: 12),
+                      ...colorOptions.entries.map(
+                        (e) => GestureDetector(
                           onTap: () => setBS(() => selectedColor = e.key),
                           child: Container(
-                            margin: const EdgeInsetsDirectional.only(end: 8), width: 24, height: 24,
-                            decoration: BoxDecoration(color: e.value, shape: BoxShape.circle,
-                              border: selectedColor == e.key ? Border.all(color: _text, width: 2) : null),
+                            margin: const EdgeInsetsDirectional.only(end: 8),
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: e.value,
+                              shape: BoxShape.circle,
+                              border: selectedColor == e.key
+                                  ? Border.all(color: _text, width: 2)
+                                  : null,
+                            ),
                           ),
-                        )),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (titleCtrl.text.trim().isEmpty) return;
-                      DateTime finalStart;
-                      DateTime? finalEnd;
-                      if (isAllDay) {
-                        finalStart = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                      } else if (hasSpecificTime && selectedStartTime != null) {
-                        finalStart = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, selectedStartTime!.hour, selectedStartTime!.minute);
-                        if (selectedEndTime != null) {
-                          finalEnd = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, selectedEndTime!.hour, selectedEndTime!.minute);
-                        }
-                      } else {
-                        finalStart = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 9, 0);
-                      }
-                      ref.read(productivityEventProvider.notifier).addEvent(
-                            title: titleCtrl.text.trim(),
-                            startTime: finalStart,
-                            endTime: finalEnd,
-                            color: selectedColor,
-                            isAllDay: isAllDay,
-                          );
-                      Navigator.pop(ctx);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _sage.withValues(alpha: 0.15),
-                      foregroundColor: _sageDark,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    child: Text(l10n.hubCreateEvent),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        if (titleCtrl.text.trim().isEmpty) return;
+                        DateTime finalStart;
+                        DateTime? finalEnd;
+                        if (isAllDay) {
+                          finalStart = DateTime(
+                            selectedDate.year,
+                            selectedDate.month,
+                            selectedDate.day,
+                          );
+                        } else if (hasSpecificTime &&
+                            selectedStartTime != null) {
+                          finalStart = DateTime(
+                            selectedDate.year,
+                            selectedDate.month,
+                            selectedDate.day,
+                            selectedStartTime!.hour,
+                            selectedStartTime!.minute,
+                          );
+                          if (selectedEndTime != null) {
+                            finalEnd = DateTime(
+                              selectedDate.year,
+                              selectedDate.month,
+                              selectedDate.day,
+                              selectedEndTime!.hour,
+                              selectedEndTime!.minute,
+                            );
+                          }
+                        } else {
+                          finalStart = DateTime(
+                            selectedDate.year,
+                            selectedDate.month,
+                            selectedDate.day,
+                            9,
+                            0,
+                          );
+                        }
+                        ref
+                            .read(productivityEventProvider.notifier)
+                            .addEvent(
+                              title: titleCtrl.text.trim(),
+                              startTime: finalStart,
+                              endTime: finalEnd,
+                              color: selectedColor,
+                              isAllDay: isAllDay,
+                            );
+                        Navigator.pop(ctx);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _sage.withValues(alpha: 0.15),
+                        foregroundColor: _sageDark,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: Text(l10n.hubCreateEvent),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
+          );
         },
       ),
     );
@@ -2096,15 +2406,13 @@ class _DoubtsTab extends ConsumerStatefulWidget {
 }
 
 class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
-
   // ── Theme-aware colors ──
-  bool get _isLight => ref.watch(themeColorProvider).isLight;
-  Color get _bg => _isLight ? const Color(0xFFF5F5F5) : _ftBg;
-  Color get _card => _isLight ? Colors.black.withValues(alpha: 0.04) : _ftCard;
-  Color get _text => _isLight ? const Color(0xFF0D0D0D) : _ftText;
-  Color get _textSoft => _isLight ? const Color(0xFF6B6B6B) : _ftTextSoft;
-  Color get _border => _isLight ? Colors.black.withValues(alpha: 0.08) : _ftBorder;
-  Color get _sage => ref.watch(themeColorProvider).color;
+  Color get _bg => context.sukoonColors.background;
+  Color get _card => context.sukoonColors.surface;
+  Color get _text => context.sukoonColors.textPrimary;
+  Color get _textSoft => context.sukoonColors.textSecondary;
+  Color get _border => context.sukoonColors.border;
+  Color get _sage => context.sukoonColors.accent;
   Color get _sageDark {
     final themeColor = ref.watch(themeColorProvider).color;
     final hslColor = HSLColor.fromColor(themeColor);
@@ -2112,14 +2420,18 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
         .withLightness((hslColor.lightness * 0.85).clamp(0.0, 1.0))
         .toColor();
   }
-  Color get _gold => _ftGold;
+
+  Color get _gold => context.sukoonColors.accent;
   String _subjectFilter = 'All';
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final doubts = ref.watch(academicDoubtProvider);
-    final subjects = ['All', ...ref.read(academicDoubtProvider.notifier).allSubjects];
+    final subjects = [
+      'All',
+      ...ref.read(academicDoubtProvider.notifier).allSubjects,
+    ];
     final filtered = _subjectFilter == 'All'
         ? doubts
         : doubts.where((d) => d.subject == _subjectFilter).toList();
@@ -2142,11 +2454,11 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
                     onTap: () => setState(() => _subjectFilter = s),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
-                        color: selected
-                            ? _sage.withValues(alpha: 0.12)
-                            : _card,
+                        color: selected ? _sage.withValues(alpha: 0.12) : _card,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: selected
@@ -2158,9 +2470,7 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
                         s == 'All' ? l10n.commonAll : s,
                         style: TextStyle(
                           fontSize: 11,
-                          color: selected
-                              ? _sageDark
-                              : _textSoft,
+                          color: selected ? _sageDark : _textSoft,
                         ),
                       ),
                     ),
@@ -2177,15 +2487,12 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
             children: [
               Text(
                 l10n.hubUnresolvedCount(unresolved),
-                style: TextStyle(
-                    color: const Color(0xFFD97B4A),
-                    fontSize: 11),
+                style: TextStyle(color: const Color(0xFFD97B4A), fontSize: 11),
               ),
               const Spacer(),
               Text(
                 l10n.hubTotalCount(doubts.length),
-                style: TextStyle(
-                    color: _textSoft, fontSize: 11),
+                style: TextStyle(color: _textSoft, fontSize: 11),
               ),
             ],
           ),
@@ -2197,24 +2504,28 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.lightbulb_outline,
-                          size: 48,
-                          color: _border),
+                      Icon(Icons.lightbulb_outline, size: 48, color: _border),
                       const SizedBox(height: 12),
-                      Text(l10n.hubNoDoubtsYet,
-                          style: TextStyle(
-                              color: _textSoft)),
+                      Text(
+                        l10n.hubNoDoubtsYet,
+                        style: TextStyle(color: _textSoft),
+                      ),
                       const SizedBox(height: 4),
-                      Text(l10n.hubNoteDoubts,
-                          style: TextStyle(
-                              color: _textSoft.withValues(alpha: 0.5),
-                              fontSize: 12)),
+                      Text(
+                        l10n.hubNoteDoubts,
+                        style: TextStyle(
+                          color: _textSoft.withValues(alpha: 0.5),
+                          fontSize: 12,
+                        ),
+                      ),
                     ],
                   ),
                 )
               : ListView.builder(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   itemCount: filtered.length,
                   itemBuilder: (ctx, i) => _doubtCard(filtered[i]),
                 ),
@@ -2242,9 +2553,7 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
           color: _card,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: doubt.isResolved
-                ? _sage.withValues(alpha: 0.25)
-                : _border,
+            color: doubt.isResolved ? _sage.withValues(alpha: 0.25) : _border,
           ),
         ),
         child: Column(
@@ -2253,29 +2562,32 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
             Row(
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: _gold.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(doubt.subject,
-                      style:
-                          TextStyle(fontSize: 10, color: _gold)),
+                  child: Text(
+                    doubt.subject,
+                    style: TextStyle(fontSize: 10, color: _gold),
+                  ),
                 ),
                 const Spacer(),
                 if (doubt.isResolved)
-                  Icon(Icons.check_circle,
-                      size: 16,
-                      color: _sage),
+                  Icon(Icons.check_circle, size: 16, color: _sage),
                 if (!doubt.isResolved)
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: List.generate(
                       doubt.urgency.clamp(1, 3),
-                      (_) => Icon(Icons.priority_high,
-                          size: 10,
-                          color: const Color(0xFFD97B4A).withValues(alpha: 0.6)),
+                      (_) => Icon(
+                        Icons.priority_high,
+                        size: 10,
+                        color: const Color(0xFFD97B4A).withValues(alpha: 0.6),
+                      ),
                     ),
                   ),
               ],
@@ -2285,11 +2597,7 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
               doubt.question,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: _text,
-                fontSize: 13,
-                height: 1.4,
-              ),
+              style: TextStyle(color: _text, fontSize: 13, height: 1.4),
             ),
             if (doubt.answer != null && doubt.answer!.isNotEmpty) ...[
               const SizedBox(height: 6),
@@ -2297,10 +2605,7 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
                 doubt.answer!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: _sage,
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: _sage, fontSize: 11),
               ),
             ],
             if (doubt.tags.isNotEmpty) ...[
@@ -2308,19 +2613,23 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
               Wrap(
                 spacing: 4,
                 children: doubt.tags
-                    .map((t) => Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: _bg,
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: _border),
-                          ),
-                          child: Text(t,
-                              style: TextStyle(
-                                  fontSize: 9,
-                                  color: _textSoft)),
-                        ))
+                    .map(
+                      (t) => Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _bg,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: _border),
+                        ),
+                        child: Text(
+                          t,
+                          style: TextStyle(fontSize: 9, color: _textSoft),
+                        ),
+                      ),
+                    )
                     .toList(),
               ),
             ],
@@ -2338,10 +2647,15 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
       isScrollControlled: true,
       backgroundColor: _card,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(
-            20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+          20,
+          20,
+          20,
+          MediaQuery.of(ctx).viewInsets.bottom + 20,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2349,22 +2663,27 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
             Row(
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: _gold.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(doubt.subject,
-                      style:
-                          TextStyle(fontSize: 11, color: _gold)),
+                  child: Text(
+                    doubt.subject,
+                    style: TextStyle(fontSize: 11, color: _gold),
+                  ),
                 ),
                 const Spacer(),
                 // Delete
                 IconButton(
-                  icon: Icon(Icons.delete_outline,
-                      size: 18,
-                      color: Colors.red.withValues(alpha: 0.5)),
+                  icon: Icon(
+                    Icons.delete_outline,
+                    size: 18,
+                    color: Colors.red.withValues(alpha: 0.5),
+                  ),
                   onPressed: () {
                     ref
                         .read(academicDoubtProvider.notifier)
@@ -2377,17 +2696,13 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
             const SizedBox(height: 12),
             Text(
               doubt.question,
-              style: TextStyle(
-                color: _text,
-                fontSize: 15,
-                height: 1.5,
-              ),
+              style: TextStyle(color: _text, fontSize: 15, height: 1.5),
             ),
             const SizedBox(height: 16),
-            Text(context.l10n.hubAnswerResolution,
-                style: TextStyle(
-                    color: _textSoft,
-                    fontSize: 12)),
+            Text(
+              context.l10n.hubAnswerResolution,
+              style: TextStyle(color: _textSoft, fontSize: 12),
+            ),
             const SizedBox(height: 8),
             TextField(
               controller: answerController,
@@ -2395,19 +2710,21 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
               style: TextStyle(color: _text, fontSize: 13),
               decoration: InputDecoration(
                 hintText: context.l10n.hubAnswerHint,
-                hintStyle:
-                    TextStyle(color: _textSoft),
+                hintStyle: TextStyle(color: _textSoft),
                 filled: true,
                 fillColor: _bg,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _border)),
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: _border),
+                ),
                 enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _border)),
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: _border),
+                ),
                 focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _sage.withValues(alpha: 0.4))),
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: _sage.withValues(alpha: 0.4)),
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -2420,7 +2737,9 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
                         ref
                             .read(academicDoubtProvider.notifier)
                             .resolveDoubt(
-                                doubt.id, answerController.text.trim());
+                              doubt.id,
+                              answerController.text.trim(),
+                            );
                       }
                       Navigator.pop(ctx);
                     },
@@ -2428,18 +2747,23 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
                       backgroundColor: _sage.withValues(alpha: 0.15),
                       foregroundColor: _sageDark,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    child: Text(doubt.isResolved
-                        ? ctx.l10n.hubUpdate
-                        : ctx.l10n.hubMarkResolved),
+                    child: Text(
+                      doubt.isResolved
+                          ? ctx.l10n.hubUpdate
+                          : ctx.l10n.hubMarkResolved,
+                    ),
                   ),
                 ),
                 // Create todo from doubt
                 const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () {
-                    ref.read(todoProvider.notifier).addTodo(
+                    ref
+                        .read(todoProvider.notifier)
+                        .addTodo(
                           title: ctx.l10n.hubResolvePrefix(doubt.question),
                           priority: doubt.urgency,
                           linkedDoubtId: doubt.id,
@@ -2466,14 +2790,20 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
                                 ),
                               ),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
                                 decoration: BoxDecoration(
                                   color: _card,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: _sage.withValues(alpha: 0.2)),
+                                  border: Border.all(
+                                    color: _sage.withValues(alpha: 0.2),
+                                  ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.08),
+                                      color: context.sukoonColors.background
+                                          .withValues(alpha: 0.08),
                                       blurRadius: 12,
                                       offset: const Offset(0, 4),
                                     ),
@@ -2483,12 +2813,20 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
                                   mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.check_circle_outline,
-                                        color: _sage, size: 18),
+                                    Icon(
+                                      Icons.check_circle_outline,
+                                      color: _sage,
+                                      size: 18,
+                                    ),
                                     const SizedBox(width: 8),
-                                    Text(context.l10n.hubTodoCreatedToast,
-                                        style: TextStyle(color: _text,
-                                            fontSize: 13, fontWeight: FontWeight.w500)),
+                                    Text(
+                                      context.l10n.hubTodoCreatedToast,
+                                      style: TextStyle(
+                                        color: _text,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -2508,8 +2846,7 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
                       color: _gold.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(Icons.add_task,
-                        size: 20, color: _gold),
+                    child: Icon(Icons.add_task, size: 20, color: _gold),
                   ),
                 ),
               ],
@@ -2534,169 +2871,207 @@ class _DoubtsTabState extends ConsumerState<_DoubtsTab> {
         builder: (ctx, setBS) {
           final l10n = ctx.l10n;
           return Container(
-          padding: EdgeInsets.fromLTRB(
-              20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
-          decoration: BoxDecoration(
-            color: _card,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.hubNewDoubt,
+            padding: EdgeInsets.fromLTRB(
+              20,
+              20,
+              20,
+              MediaQuery.of(ctx).viewInsets.bottom + 20,
+            ),
+            decoration: BoxDecoration(
+              color: _card,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.hubNewDoubt,
                   style: TextStyle(
-                      color: _text,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600)),
-              const SizedBox(height: 16),
-              // Subject
-              TextField(
-                controller: subjectCtrl,
-                style: TextStyle(color: _text, fontSize: 13),
-                decoration: InputDecoration(
-                  hintText: l10n.hubSubjectHint,
-                  hintStyle:
-                      TextStyle(color: _textSoft),
-                  filled: true,
-                  fillColor: _bg,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _border)),
-                  enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _border)),
-                  focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _sage.withValues(alpha: 0.4))),
+                    color: _text,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              // Question
-              TextField(
-                controller: questionCtrl,
-                autofocus: true,
-                maxLines: 3,
-                style: TextStyle(color: _text, fontSize: 13),
-                decoration: InputDecoration(
-                  hintText: l10n.hubDescribeDoubtHint,
-                  hintStyle:
-                      TextStyle(color: _textSoft),
-                  filled: true,
-                  fillColor: _bg,
-                  border: OutlineInputBorder(
+                const SizedBox(height: 16),
+                // Subject
+                TextField(
+                  controller: subjectCtrl,
+                  style: TextStyle(color: _text, fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: l10n.hubSubjectHint,
+                    hintStyle: TextStyle(color: _textSoft),
+                    filled: true,
+                    fillColor: _bg,
+                    border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _border)),
-                  enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: _border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _border)),
-                  focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: _border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _sage.withValues(alpha: 0.4))),
+                      borderSide: BorderSide(
+                        color: _sage.withValues(alpha: 0.4),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              // Tags
-              TextField(
-                controller: tagsCtrl,
-                style: TextStyle(color: _text, fontSize: 12),
-                decoration: InputDecoration(
-                  hintText: l10n.hubTagsHint,
-                  hintStyle:
-                      TextStyle(color: _textSoft),
-                  filled: true,
-                  fillColor: _bg,
-                  border: OutlineInputBorder(
+                const SizedBox(height: 10),
+                // Question
+                TextField(
+                  controller: questionCtrl,
+                  autofocus: true,
+                  maxLines: 3,
+                  style: TextStyle(color: _text, fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: l10n.hubDescribeDoubtHint,
+                    hintStyle: TextStyle(color: _textSoft),
+                    filled: true,
+                    fillColor: _bg,
+                    border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _border)),
-                  enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: _border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _border)),
-                  focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: _border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _sage.withValues(alpha: 0.4))),
+                      borderSide: BorderSide(
+                        color: _sage.withValues(alpha: 0.4),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              // Urgency
-              Row(
-                children: [
-                  Text(l10n.hubUrgency,
-                      style: TextStyle(
-                          color: _textSoft,
-                          fontSize: 12)),
-                  const SizedBox(width: 8),
-                  for (int u = 1; u <= 3; u++)
-                    GestureDetector(
-                      onTap: () => setBS(() => urgency = u),
-                      child: Container(
-                        margin: const EdgeInsetsDirectional.only(end: 6),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: urgency == u
-                              ? [
-                                  Colors.transparent,
-                                  _sage,
-                                  _gold,
-                                  const Color(0xFFD97B4A)
-                                ][u]
-                                  .withValues(alpha: 0.12)
-                              : _bg,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: urgency == u
-                                ? [Colors.transparent, _sage, _gold, const Color(0xFFD97B4A)][u].withValues(alpha: 0.3)
-                                : _border,
+                const SizedBox(height: 10),
+                // Tags
+                TextField(
+                  controller: tagsCtrl,
+                  style: TextStyle(color: _text, fontSize: 12),
+                  decoration: InputDecoration(
+                    hintText: l10n.hubTagsHint,
+                    hintStyle: TextStyle(color: _textSoft),
+                    filled: true,
+                    fillColor: _bg,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: _border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: _border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: _sage.withValues(alpha: 0.4),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                // Urgency
+                Row(
+                  children: [
+                    Text(
+                      l10n.hubUrgency,
+                      style: TextStyle(color: _textSoft, fontSize: 12),
+                    ),
+                    const SizedBox(width: 8),
+                    for (int u = 1; u <= 3; u++)
+                      GestureDetector(
+                        onTap: () => setBS(() => urgency = u),
+                        child: Container(
+                          margin: const EdgeInsetsDirectional.only(end: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
                           ),
-                        ),
-                        child: Text(
-                          ['', l10n.hubPriorityLow, l10n.hubUrgencyMedium, l10n.hubUrgencyUrgent][u],
-                          style: TextStyle(
-                            fontSize: 11,
+                          decoration: BoxDecoration(
                             color: urgency == u
-                                ? [Colors.transparent, _sageDark, _gold, const Color(0xFFD97B4A)][u]
-                                : _textSoft,
+                                ? [
+                                    Colors.transparent,
+                                    _sage,
+                                    _gold,
+                                    const Color(0xFFD97B4A),
+                                  ][u].withValues(alpha: 0.12)
+                                : _bg,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: urgency == u
+                                  ? [
+                                      Colors.transparent,
+                                      _sage,
+                                      _gold,
+                                      const Color(0xFFD97B4A),
+                                    ][u].withValues(alpha: 0.3)
+                                  : _border,
+                            ),
+                          ),
+                          child: Text(
+                            [
+                              '',
+                              l10n.hubPriorityLow,
+                              l10n.hubUrgencyMedium,
+                              l10n.hubUrgencyUrgent,
+                            ][u],
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: urgency == u
+                                  ? [
+                                      Colors.transparent,
+                                      _sageDark,
+                                      _gold,
+                                      const Color(0xFFD97B4A),
+                                    ][u]
+                                  : _textSoft,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (questionCtrl.text.trim().isEmpty) return;
-                    final tags = tagsCtrl.text
-                        .split(',')
-                        .map((t) => t.trim())
-                        .where((t) => t.isNotEmpty)
-                        .toList();
-                    ref.read(academicDoubtProvider.notifier).addDoubt(
-                          subject: subjectCtrl.text.trim().isEmpty
-                              ? l10n.hubSubjectGeneral
-                              : subjectCtrl.text.trim(),
-                          question: questionCtrl.text.trim(),
-                          urgency: urgency,
-                          tags: tags.isEmpty ? null : tags,
-                        );
-                    Navigator.pop(ctx);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _sage.withValues(alpha: 0.15),
-                    foregroundColor: _sageDark,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: Text(l10n.hubAddDoubt),
+                  ],
                 ),
-              ),
-            ],
-          ),
-        );
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      if (questionCtrl.text.trim().isEmpty) return;
+                      final tags = tagsCtrl.text
+                          .split(',')
+                          .map((t) => t.trim())
+                          .where((t) => t.isNotEmpty)
+                          .toList();
+                      ref
+                          .read(academicDoubtProvider.notifier)
+                          .addDoubt(
+                            subject: subjectCtrl.text.trim().isEmpty
+                                ? l10n.hubSubjectGeneral
+                                : subjectCtrl.text.trim(),
+                            question: questionCtrl.text.trim(),
+                            urgency: urgency,
+                            tags: tags.isEmpty ? null : tags,
+                          );
+                      Navigator.pop(ctx);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _sage.withValues(alpha: 0.15),
+                      foregroundColor: _sageDark,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: Text(l10n.hubAddDoubt),
+                  ),
+                ),
+              ],
+            ),
+          );
         },
       ),
     );
@@ -2713,15 +3088,13 @@ class _EventsTab extends ConsumerStatefulWidget {
 }
 
 class _EventsTabState extends ConsumerState<_EventsTab> {
-
   // ── Theme-aware colors ──
-  bool get _isLight => ref.watch(themeColorProvider).isLight;
-  Color get _bg => _isLight ? const Color(0xFFF5F5F5) : _ftBg;
-  Color get _card => _isLight ? Colors.black.withValues(alpha: 0.04) : _ftCard;
-  Color get _text => _isLight ? const Color(0xFF0D0D0D) : _ftText;
-  Color get _textSoft => _isLight ? const Color(0xFF6B6B6B) : _ftTextSoft;
-  Color get _border => _isLight ? Colors.black.withValues(alpha: 0.08) : _ftBorder;
-  Color get _sage => ref.watch(themeColorProvider).color;
+  Color get _bg => context.sukoonColors.background;
+  Color get _card => context.sukoonColors.surface;
+  Color get _text => context.sukoonColors.textPrimary;
+  Color get _textSoft => context.sukoonColors.textSecondary;
+  Color get _border => context.sukoonColors.border;
+  Color get _sage => context.sukoonColors.accent;
   Color get _sageDark {
     final themeColor = ref.watch(themeColorProvider).color;
     final hslColor = HSLColor.fromColor(themeColor);
@@ -2759,37 +3132,45 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.event_outlined,
-                          size: 48,
-                          color: _border),
+                      Icon(Icons.event_outlined, size: 48, color: _border),
                       const SizedBox(height: 12),
-                      Text(context.l10n.hubNoEvents,
-                          style: TextStyle(
-                              color: _textSoft)),
+                      Text(
+                        context.l10n.hubNoEvents,
+                        style: TextStyle(color: _textSoft),
+                      ),
                     ],
                   ),
                 )
               : ListView(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   children: [
                     if (dateEvents.isNotEmpty) ...[
                       Text(
-                        DateFormat('EEEE, MMMM d', Localizations.localeOf(context).toLanguageTag()).format(_selectedDate),
+                        DateFormat(
+                          'EEEE, MMMM d',
+                          Localizations.localeOf(context).toLanguageTag(),
+                        ).format(_selectedDate),
                         style: TextStyle(
-                            color: _textSoft,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500),
+                          color: _textSoft,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       ...dateEvents.map(_eventCard),
                     ],
                     if (dateEvents.isEmpty && upcoming.isNotEmpty) ...[
-                      Text(context.l10n.hubUpcoming,
-                          style: TextStyle(
-                              color: _textSoft,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500)),
+                      Text(
+                        context.l10n.hubUpcoming,
+                        style: TextStyle(
+                          color: _textSoft,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       ...upcoming.map(_eventCard),
                     ],
@@ -2813,19 +3194,24 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
     final localeTag = Localizations.localeOf(context).toLanguageTag();
     final color = Color(int.parse('FF${event.color}', radix: 16));
     final now = DateTime.now();
-    final isActive = event.startTime.isBefore(now) && 
+    final isActive =
+        event.startTime.isBefore(now) &&
         (event.endTime?.isAfter(now) ?? event.startTime.day == now.day);
 
     String timeText;
     if (event.isAllDay) {
       timeText = l10n.hubAllDay;
     } else if (event.endTime != null) {
-      timeText = '${DateFormat('h:mm a', localeTag).format(event.startTime)} — ${DateFormat('h:mm a', localeTag).format(event.endTime!)}';
+      timeText =
+          '${DateFormat('h:mm a', localeTag).formatWithEnglishDayPeriod(event.startTime)} — ${DateFormat('h:mm a', localeTag).formatWithEnglishDayPeriod(event.endTime!)}';
     } else if (event.startTime.hour == 9 && event.startTime.minute == 0) {
       // Date-only event (no specific time set)
       timeText = DateFormat('MMM d', localeTag).format(event.startTime);
     } else {
-      timeText = DateFormat('h:mm a', localeTag).format(event.startTime);
+      timeText = DateFormat(
+        'h:mm a',
+        localeTag,
+      ).formatWithEnglishDayPeriod(event.startTime);
     }
 
     return GestureDetector(
@@ -2834,14 +3220,10 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isActive
-              ? color.withValues(alpha: 0.1)
-              : _card,
+          color: isActive ? color.withValues(alpha: 0.1) : _card,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isActive
-                ? color.withValues(alpha: 0.3)
-                : _border,
+            color: isActive ? color.withValues(alpha: 0.3) : _border,
           ),
         ),
         child: Row(
@@ -2870,18 +3252,17 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                   const SizedBox(height: 4),
                   Text(
                     timeText,
-                    style: TextStyle(
-                      color: _textSoft,
-                      fontSize: 11,
-                    ),
+                    style: TextStyle(color: _textSoft, fontSize: 11),
                   ),
                 ],
               ),
             ),
             if (event.linkedBlockRuleId != null)
-              Icon(Icons.shield_outlined,
-                  size: 16,
-                  color: _desertSunset.withValues(alpha: 0.5)),
+              Icon(
+                Icons.shield_outlined,
+                size: 16,
+                color: _desertSunset.withValues(alpha: 0.5),
+              ),
           ],
         ),
       ),
@@ -2893,53 +3274,62 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
       context: context,
       backgroundColor: _card,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (ctx) {
         final l10n = ctx.l10n;
         return Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: Icon(Icons.add_task, color: _sage),
-              title: Text(l10n.hubCreateTodoFromEvent,
-                  style: TextStyle(color: _text)),
-              onTap: () {
-                ref.read(todoProvider.notifier).addTodo(
-                      title: event.title,
-                      dueDate: event.startTime,
-                      linkedEventId: event.id,
-                    );
-                Navigator.pop(ctx);
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.shield_outlined,
-                  color: _desertSunset),
-              title: Text(l10n.hubBlockAppsDuringEvent,
-                  style: TextStyle(color: _text)),
-              onTap: () {
-                Navigator.pop(ctx);
-                _createBlockRuleForEvent(event);
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.delete_outline,
-                  color: Colors.red.withValues(alpha: 0.6)),
-              title: Text(l10n.commonDelete,
-                  style: TextStyle(
-                      color: Colors.red.withValues(alpha: 0.7))),
-              onTap: () {
-                ref
-                    .read(productivityEventProvider.notifier)
-                    .deleteEvent(event.id);
-                Navigator.pop(ctx);
-              },
-            ),
-          ],
-        ),
-      );
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: Icon(Icons.add_task, color: _sage),
+                title: Text(
+                  l10n.hubCreateTodoFromEvent,
+                  style: TextStyle(color: _text),
+                ),
+                onTap: () {
+                  ref
+                      .read(todoProvider.notifier)
+                      .addTodo(
+                        title: event.title,
+                        dueDate: event.startTime,
+                        linkedEventId: event.id,
+                      );
+                  Navigator.pop(ctx);
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.shield_outlined, color: _desertSunset),
+                title: Text(
+                  l10n.hubBlockAppsDuringEvent,
+                  style: TextStyle(color: _text),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _createBlockRuleForEvent(event);
+                },
+              ),
+              ListTile(
+                leading: Icon(
+                  Icons.delete_outline,
+                  color: Colors.red.withValues(alpha: 0.6),
+                ),
+                title: Text(
+                  l10n.commonDelete,
+                  style: TextStyle(color: Colors.red.withValues(alpha: 0.7)),
+                ),
+                onTap: () {
+                  ref
+                      .read(productivityEventProvider.notifier)
+                      .deleteEvent(event.id);
+                  Navigator.pop(ctx);
+                },
+              ),
+            ],
+          ),
+        );
       },
     );
   }
@@ -2948,7 +3338,9 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
     // Auto-create a time-based block rule matching event time
     final endHour = event.endTime?.hour ?? (event.startTime.hour + 1);
     final endMinute = event.endTime?.minute ?? event.startTime.minute;
-    ref.read(appBlockRuleProvider.notifier).addRule(
+    ref
+        .read(appBlockRuleProvider.notifier)
+        .addRule(
           name: context.l10n.hubEventBlockRuleName(event.title),
           isTimeBased: true,
           startHour: event.startTime.hour,
@@ -2957,15 +3349,20 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
           endMinute: endMinute,
           activeDays: [event.startTime.weekday],
           linkedEventId: event.id,
-        ).then((rule) {
-      // Auto-open app selector for the new rule
-      if (mounted) {
-        _showEditAppsForRule(context, ref, rule);
-      }
-    });
+        )
+        .then((rule) {
+          // Auto-open app selector for the new rule
+          if (mounted) {
+            _showEditAppsForRule(context, ref, rule);
+          }
+        });
   }
 
-  void _showEditAppsForRule(BuildContext context, WidgetRef ref, AppBlockRule rule) {
+  void _showEditAppsForRule(
+    BuildContext context,
+    WidgetRef ref,
+    AppBlockRule rule,
+  ) {
     final allApps = ref.read(installedAppsProvider);
     final selected = Set<String>.from(rule.blockedPackages);
 
@@ -2974,105 +3371,117 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
       isScrollControlled: true,
       backgroundColor: _card,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setBS) {
           final l10n = ctx.l10n;
           return SizedBox(
-          height: MediaQuery.of(context).size.height * 0.7,
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l10n.hubSelectAppsToBlock,
+            height: MediaQuery.of(context).size.height * 0.7,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.hubSelectAppsToBlock,
                               style: TextStyle(
-                                  color: _text,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 4),
-                          Text(l10n.hubBlockRulePrefix(rule.name),
+                                color: _text,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.hubBlockRulePrefix(rule.name),
                               style: TextStyle(
-                                  color: _sage.withValues(alpha: 0.5),
-                                  fontSize: 12)),
-                        ],
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        ref
-                            .read(appBlockRuleProvider.notifier)
-                            .updateRule(rule.id,
-                                blockedPackages: selected.toList());
-                        Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(l10n.hubAppsWillBlockEvent(selected.length)),
-                            backgroundColor: _sage,
-                          ),
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: _sage.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(8),
+                                color: _sage.withValues(alpha: 0.5),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
                         ),
-                        child: Text(l10n.commonDone,
-                            style: TextStyle(
-                                color: _sageDark, fontSize: 13)),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: allApps.length,
-                  itemBuilder: (ctx, i) {
-                    final app = allApps[i];
-                    final isSelected =
-                        selected.contains(app.packageName);
-                    return ListTile(
-                      dense: true,
-                      title: Text(app.appName,
-                          style: TextStyle(
-                              color: _text, fontSize: 13)),
-                      subtitle: Text(app.packageName,
-                          style: TextStyle(
-                              color: _textSoft,
-                              fontSize: 10)),
-                      trailing: Icon(
-                        isSelected
-                            ? Icons.check_circle
-                            : Icons.circle_outlined,
-                        color: isSelected
-                            ? _desertSunset
-                            : _border,
-                        size: 20,
+                      GestureDetector(
+                        onTap: () {
+                          ref
+                              .read(appBlockRuleProvider.notifier)
+                              .updateRule(
+                                rule.id,
+                                blockedPackages: selected.toList(),
+                              );
+                          Navigator.pop(ctx);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                l10n.hubAppsWillBlockEvent(selected.length),
+                              ),
+                              backgroundColor: _sage,
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _sage.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            l10n.commonDone,
+                            style: TextStyle(color: _sageDark, fontSize: 13),
+                          ),
+                        ),
                       ),
-                      onTap: () {
-                        setBS(() {
-                          if (isSelected) {
-                            selected.remove(app.packageName);
-                          } else {
-                            selected.add(app.packageName);
-                          }
-                        });
-                      },
-                    );
-                  },
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        );
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: allApps.length,
+                    itemBuilder: (ctx, i) {
+                      final app = allApps[i];
+                      final isSelected = selected.contains(app.packageName);
+                      return ListTile(
+                        dense: true,
+                        title: Text(
+                          app.appName,
+                          style: TextStyle(color: _text, fontSize: 13),
+                        ),
+                        subtitle: Text(
+                          app.packageName,
+                          style: TextStyle(color: _textSoft, fontSize: 10),
+                        ),
+                        trailing: Icon(
+                          isSelected
+                              ? Icons.check_circle
+                              : Icons.circle_outlined,
+                          color: isSelected ? _desertSunset : _border,
+                          size: 20,
+                        ),
+                        onTap: () {
+                          setBS(() {
+                            if (isSelected) {
+                              selected.remove(app.packageName);
+                            } else {
+                              selected.add(app.packageName);
+                            }
+                          });
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
         },
       ),
     );
@@ -3104,7 +3513,11 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setBS) => Container(
           padding: EdgeInsets.fromLTRB(
-              20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+            20,
+            20,
+            20,
+            MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
           decoration: BoxDecoration(
             color: _card,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -3114,11 +3527,14 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.l10n.eventNew,
-                    style: TextStyle(
-                        color: _text,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600)),
+                Text(
+                  context.l10n.eventNew,
+                  style: TextStyle(
+                    color: _text,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: titleCtrl,
@@ -3126,19 +3542,23 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                   style: TextStyle(color: _text),
                   decoration: InputDecoration(
                     hintText: context.l10n.eventTitleHint,
-                    hintStyle:
-                        TextStyle(color: _textSoft),
+                    hintStyle: TextStyle(color: _textSoft),
                     filled: true,
                     fillColor: _bg,
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: _border)),
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: _border),
+                    ),
                     enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: _border)),
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: _border),
+                    ),
                     focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: accent.withValues(alpha: 0.4))),
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: accent.withValues(alpha: 0.4),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -3151,14 +3571,19 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                     filled: true,
                     fillColor: _bg,
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: _border)),
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: _border),
+                    ),
                     enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: _border)),
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: _border),
+                    ),
                     focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: accent.withValues(alpha: 0.4))),
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: accent.withValues(alpha: 0.4),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -3168,7 +3593,9 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                     final date = await showDatePicker(
                       context: ctx,
                       initialDate: selectedDate,
-                      firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                      firstDate: DateTime.now().subtract(
+                        const Duration(days: 1),
+                      ),
                       lastDate: DateTime.now().add(const Duration(days: 365)),
                     );
                     if (date != null) {
@@ -3184,21 +3611,23 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.calendar_today, size: 16, color: accent.withValues(alpha: 0.7)),
+                        Icon(
+                          Icons.calendar_today,
+                          size: 16,
+                          color: accent.withValues(alpha: 0.7),
+                        ),
                         const SizedBox(width: 10),
-                        Text(context.l10n.eventDate,
-                            style: TextStyle(
-                                color: _textSoft,
-                                fontSize: 12)),
+                        Text(
+                          context.l10n.eventDate,
+                          style: TextStyle(color: _textSoft, fontSize: 12),
+                        ),
                         const Spacer(),
                         Text(
                           DateFormat('EEE, MMM d, yyyy').format(selectedDate),
                           style: TextStyle(color: _text, fontSize: 13),
                         ),
                         const SizedBox(width: 4),
-                        Icon(Icons.chevron_right,
-                            size: 16,
-                            color: _textSoft),
+                        Icon(Icons.chevron_right, size: 16, color: _textSoft),
                       ],
                     ),
                   ),
@@ -3207,10 +3636,10 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                 // All day toggle
                 Row(
                   children: [
-                    Text(context.l10n.eventAllDay,
-                        style: TextStyle(
-                            color: _textSoft,
-                            fontSize: 13)),
+                    Text(
+                      context.l10n.eventAllDay,
+                      style: TextStyle(color: _textSoft, fontSize: 13),
+                    ),
                     const Spacer(),
                     Switch(
                       value: isAllDay,
@@ -3226,10 +3655,10 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                   // Add specific time toggle
                   Row(
                     children: [
-                      Text(context.l10n.eventAddTime,
-                          style: TextStyle(
-                              color: _textSoft,
-                              fontSize: 13)),
+                      Text(
+                        context.l10n.eventAddTime,
+                        style: TextStyle(color: _textSoft, fontSize: 13),
+                      ),
                       const Spacer(),
                       Switch(
                         value: hasSpecificTime,
@@ -3237,7 +3666,8 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                           hasSpecificTime = v;
                           if (v && selectedStartTime == null) {
                             selectedStartTime = TimeOfDay.fromDateTime(
-                                DateTime.now().add(const Duration(hours: 1)));
+                              DateTime.now().add(const Duration(hours: 1)),
+                            );
                           }
                         }),
                         activeThumbColor: accent,
@@ -3266,19 +3696,21 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                         ),
                         child: Row(
                           children: [
-                            Text(context.l10n.eventStart,
-                                style: TextStyle(
-                                    color: _textSoft,
-                                    fontSize: 12)),
+                            Text(
+                              context.l10n.eventStart,
+                              style: TextStyle(color: _textSoft, fontSize: 12),
+                            ),
                             const Spacer(),
                             Text(
                               selectedStartTime?.format(ctx) ?? 'Set time',
                               style: TextStyle(color: _text, fontSize: 13),
                             ),
                             const SizedBox(width: 4),
-                            Icon(Icons.chevron_right,
-                                size: 16,
-                                color: _textSoft),
+                            Icon(
+                              Icons.chevron_right,
+                              size: 16,
+                              color: _textSoft,
+                            ),
                           ],
                         ),
                       ),
@@ -3288,10 +3720,15 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                       onTap: () async {
                         final time = await showTimePicker(
                           context: ctx,
-                          initialTime: selectedEndTime ??
+                          initialTime:
+                              selectedEndTime ??
                               TimeOfDay(
-                                  hour: (selectedStartTime?.hour ?? TimeOfDay.now().hour) + 1,
-                                  minute: selectedStartTime?.minute ?? 0),
+                                hour:
+                                    (selectedStartTime?.hour ??
+                                        TimeOfDay.now().hour) +
+                                    1,
+                                minute: selectedStartTime?.minute ?? 0,
+                              ),
                         );
                         if (time != null) {
                           setBS(() => selectedEndTime = time);
@@ -3307,29 +3744,35 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                         ),
                         child: Row(
                           children: [
-                            Text(context.l10n.eventEnd,
-                                style: TextStyle(
-                                    color: _textSoft,
-                                    fontSize: 12)),
+                            Text(
+                              context.l10n.eventEnd,
+                              style: TextStyle(color: _textSoft, fontSize: 12),
+                            ),
                             const SizedBox(width: 4),
-                            Text(context.l10n.eventOptional,
-                                style: TextStyle(
-                                    color: _textSoft.withValues(alpha: 0.5),
-                                    fontSize: 10,
-                                    fontStyle: FontStyle.italic)),
+                            Text(
+                              context.l10n.eventOptional,
+                              style: TextStyle(
+                                color: _textSoft.withValues(alpha: 0.5),
+                                fontSize: 10,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
                             const Spacer(),
                             Text(
                               selectedEndTime?.format(ctx) ?? '—',
                               style: TextStyle(
-                                  color: selectedEndTime != null
-                                      ? _text
-                                      : _textSoft,
-                                  fontSize: 13),
+                                color: selectedEndTime != null
+                                    ? _text
+                                    : _textSoft,
+                                fontSize: 13,
+                              ),
                             ),
                             const SizedBox(width: 4),
-                            Icon(Icons.chevron_right,
-                                size: 16,
-                                color: _textSoft),
+                            Icon(
+                              Icons.chevron_right,
+                              size: 16,
+                              color: _textSoft,
+                            ),
                           ],
                         ),
                       ),
@@ -3340,26 +3783,28 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                 // Color picker
                 Row(
                   children: [
-                    Text(context.l10n.eventColor,
-                        style: TextStyle(
-                            color: _textSoft,
-                            fontSize: 12)),
+                    Text(
+                      context.l10n.eventColor,
+                      style: TextStyle(color: _textSoft, fontSize: 12),
+                    ),
                     const SizedBox(width: 12),
-                    ...colorOptions.entries.map((e) => GestureDetector(
-                          onTap: () => setBS(() => selectedColor = e.key),
-                          child: Container(
-                            margin: const EdgeInsets.only(right: 8),
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: e.value,
-                              shape: BoxShape.circle,
-                              border: selectedColor == e.key
-                                  ? Border.all(color: _text, width: 2)
-                                  : null,
-                            ),
+                    ...colorOptions.entries.map(
+                      (e) => GestureDetector(
+                        onTap: () => setBS(() => selectedColor = e.key),
+                        child: Container(
+                          margin: const EdgeInsets.only(right: 8),
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: e.value,
+                            shape: BoxShape.circle,
+                            border: selectedColor == e.key
+                                ? Border.all(color: _text, width: 2)
+                                : null,
                           ),
-                        )),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -3372,18 +3817,38 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                       DateTime finalStart;
                       DateTime? finalEnd;
                       if (isAllDay) {
-                        finalStart = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                        finalStart = DateTime(
+                          selectedDate.year,
+                          selectedDate.month,
+                          selectedDate.day,
+                        );
                         finalEnd = null;
                       } else if (hasSpecificTime && selectedStartTime != null) {
-                        finalStart = DateTime(selectedDate.year, selectedDate.month,
-                            selectedDate.day, selectedStartTime!.hour, selectedStartTime!.minute);
+                        finalStart = DateTime(
+                          selectedDate.year,
+                          selectedDate.month,
+                          selectedDate.day,
+                          selectedStartTime!.hour,
+                          selectedStartTime!.minute,
+                        );
                         if (selectedEndTime != null) {
-                          finalEnd = DateTime(selectedDate.year, selectedDate.month,
-                              selectedDate.day, selectedEndTime!.hour, selectedEndTime!.minute);
+                          finalEnd = DateTime(
+                            selectedDate.year,
+                            selectedDate.month,
+                            selectedDate.day,
+                            selectedEndTime!.hour,
+                            selectedEndTime!.minute,
+                          );
                         }
                       } else {
                         // Date only, no specific time
-                        finalStart = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 9, 0);
+                        finalStart = DateTime(
+                          selectedDate.year,
+                          selectedDate.month,
+                          selectedDate.day,
+                          9,
+                          0,
+                        );
                         finalEnd = null;
                       }
                       ref
@@ -3404,10 +3869,11 @@ class _EventsTabState extends ConsumerState<_EventsTab> {
                       backgroundColor: accent.withValues(alpha: 0.2),
                       foregroundColor: accent,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child:  Text(context.l10n.eventCreate),
+                    child: Text(context.l10n.eventCreate),
                   ),
                 ),
               ],
@@ -3447,19 +3913,28 @@ const _kBlockPresets = <_BlockPreset>[
   _BlockPreset(
     name: 'Fajr Focus',
     icon: Icons.wb_twilight_rounded,
-    startHour: 4, startMinute: 30, endHour: 6, endMinute: 30,
+    startHour: 4,
+    startMinute: 30,
+    endHour: 6,
+    endMinute: 30,
     days: _kAllDays,
   ),
   _BlockPreset(
     name: 'Work Focus',
     icon: Icons.work_outline_rounded,
-    startHour: 9, startMinute: 0, endHour: 17, endMinute: 0,
+    startHour: 9,
+    startMinute: 0,
+    endHour: 17,
+    endMinute: 0,
     days: _kWeekdays,
   ),
   _BlockPreset(
     name: 'Evening Wind-down',
     icon: Icons.nights_stay_rounded,
-    startHour: 21, startMinute: 0, endHour: 23, endMinute: 30,
+    startHour: 21,
+    startMinute: 0,
+    endHour: 23,
+    endMinute: 30,
     days: _kAllDays,
   ),
 ];
@@ -3491,18 +3966,14 @@ class _BlockerTab extends ConsumerStatefulWidget {
 
 class _BlockerTabState extends ConsumerState<_BlockerTab> {
   // ── Theme-aware colors ──
-  bool get _isLight => ref.watch(themeColorProvider).isLight;
-  Color get _card => _isLight ? Colors.black.withValues(alpha: 0.04) : _ftCard;
-  Color get _text => _isLight ? const Color(0xFF0D0D0D) : _ftText;
-  Color get _textSoft => _isLight ? const Color(0xFF6B6B6B) : _ftTextSoft;
-  Color get _border => _isLight ? Colors.black.withValues(alpha: 0.08) : _ftBorder;
-  Color get _sage => ref.watch(themeColorProvider).color;
+  Color get _card => context.sukoonColors.surface;
+  Color get _text => context.sukoonColors.textPrimary;
+  Color get _textSoft => context.sukoonColors.textSecondary;
+  Color get _border => context.sukoonColors.border;
+  Color get _sage => context.sukoonColors.accent;
   // Readable ink for text/icons sitting on a solid [_sage] fill — flips to
   // dark on light theme colors, white on dark ones.
-  Color get _onSage =>
-      ref.watch(themeColorProvider).color.computeLuminance() > 0.55
-          ? const Color(0xFF0D0D0D)
-          : Colors.white;
+  Color get _onSage => context.sukoonColors.onAccent;
 
   @override
   Widget build(BuildContext context) {
@@ -3511,8 +3982,7 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
     // Preset-backed rules are surfaced as their own toggle cards below, so
     // keep them out of the custom-rules list to avoid a duplicate entry.
     final presetNames = _kBlockPresets.map((p) => p.name).toSet();
-    final rules =
-        allRules.where((r) => !presetNames.contains(r.name)).toList();
+    final rules = allRules.where((r) => !presetNames.contains(r.name)).toList();
 
     return Column(
       children: [
@@ -3521,17 +3991,19 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: Row(
             children: [
-              Icon(Icons.shield,
-                  size: 14,
-                  color: allRules.any((r) => r.isEnabled && !r.isSnoozed)
-                      ? _sage
-                      : _textSoft),
+              Icon(
+                Icons.shield,
+                size: 14,
+                color: allRules.any((r) => r.isEnabled && !r.isSnoozed)
+                    ? _sage
+                    : _textSoft,
+              ),
               const SizedBox(width: 6),
               Text(
-                l10n.hubBlockerActiveNow(allRules.where((r) => r.isEnabled && !r.isSnoozed).length),
-                style: TextStyle(
-                    color: _textSoft,
-                    fontSize: 12),
+                l10n.hubBlockerActiveNow(
+                  allRules.where((r) => r.isEnabled && !r.isSnoozed).length,
+                ),
+                style: TextStyle(color: _textSoft, fontSize: 12),
               ),
             ],
           ),
@@ -3606,7 +4078,9 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
 
   String _fmt12(BuildContext context, int h, int m) {
     final localeTag = Localizations.localeOf(context).toLanguageTag();
-    return DateFormat.jm(localeTag).format(DateTime(2000, 1, 1, h, m));
+    return DateFormat.jm(
+      localeTag,
+    ).formatWithEnglishDayPeriod(DateTime(2000, 1, 1, h, m));
   }
 
   /// One schedule card. [rule] is null for a preset that hasn't been turned on
@@ -3631,12 +4105,13 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
     final timeLabel = timeBased
         ? '${_fmt12(context, sh, sm)} – ${_fmt12(context, eh, em)}'
         : (rule?.expiresAt != null
-            ? l10n.hubBlockerUntilTimerEnds
-            : l10n.hubBlockerAlwaysOn);
+              ? l10n.hubBlockerUntilTimerEnds
+              : l10n.hubBlockerAlwaysOn);
     // Secondary line carries the full "when": time window + a readable day
     // summary ("Every day" / "Weekdays") instead of raw letter glyphs.
-    final whenLine =
-        timeBased ? '$timeLabel  ·  ${_daysSummary(l10n, days)}' : timeLabel;
+    final whenLine = timeBased
+        ? '$timeLabel  ·  ${_daysSummary(l10n, days)}'
+        : timeLabel;
 
     return GestureDetector(
       // Tapping a real schedule opens it for editing (rename, times, apps).
@@ -3668,9 +4143,7 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
                     shape: BoxShape.circle,
                     color: on
                         ? accent.withValues(alpha: 0.18)
-                        : (_isLight
-                            ? Colors.black.withValues(alpha: 0.05)
-                            : Colors.white.withValues(alpha: 0.05)),
+                        : context.sukoonColors.surfaceRaised,
                   ),
                   child: Icon(icon, size: 20, color: on ? accent : _textSoft),
                 ),
@@ -3679,25 +4152,33 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color:
-                                  on ? _text : _text.withValues(alpha: 0.78),
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.3))),
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: on ? _text : _text.withValues(alpha: 0.78),
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                            context,
+                            -0.3,
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 3),
-                      Text(whenLine,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: on
-                                  ? accent.withValues(alpha: 0.85)
-                                  : _textSoft,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500)),
+                      Text(
+                        whenLine,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: on
+                              ? accent.withValues(alpha: 0.85)
+                              : _textSoft,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -3705,63 +4186,33 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
                 Switch.adaptive(
                   value: on,
                   activeTrackColor: accent,
-                  onChanged: (v) => _onCardSwitch(preset, rule, v),
+                  onChanged: rule?.isHardBlock == true
+                      ? null
+                      : (v) => _onCardSwitch(preset, rule, v),
                 ),
               ],
             ),
-            // ── Tertiary: app count / snooze controls + overflow menu ──
+            // ── Tertiary: app count / pause state + overflow menu ──
             Padding(
               padding: const EdgeInsetsDirectional.only(top: 10, start: 55),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: snoozed
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(l10n.hubBlockerPausedTomorrow,
-                                  style: TextStyle(
-                                      color: _textSoft, fontSize: 12)),
-                              const SizedBox(height: 8),
-                              GestureDetector(
-                                onTap: () => ref
-                                    .read(appBlockRuleProvider.notifier)
-                                    .forceDisableRule(rule.id),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 14, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: _border),
-                                  ),
-                                  child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(Icons.block_rounded,
-                                            size: 15, color: _textSoft),
-                                        const SizedBox(width: 8),
-                                        Text(l10n.hubBlockerTurnOffPerm,
-                                            style: TextStyle(
-                                                color: _text,
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w500)),
-                                      ]),
-                                ),
-                              ),
-                            ],
-                          )
-                        : Padding(
-                            padding: const EdgeInsets.only(top: 3),
-                            child: Text(
-                              rule == null
-                                  ? l10n.hubBlockerBlocksDistractions
-                                  : l10n.hubBlockerAppsBlockedEdit(appCount),
-                              style: TextStyle(
-                                  color: _textSoft.withValues(alpha: 0.75),
-                                  fontSize: 11.5),
-                            ),
-                          ),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(
+                        snoozed
+                            ? l10n.hubBlockerPausedTomorrow
+                            : rule == null
+                            ? l10n.hubBlockerBlocksDistractions
+                            : l10n.hubBlockerAppsBlockedEdit(appCount),
+                        style: TextStyle(
+                          color: _textSoft.withValues(alpha: 0.75),
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
                   ),
                   if (rule != null) _cardMenuButton(rule),
                 ],
@@ -3780,7 +4231,8 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
     if (s.length == 5 && s.containsAll(const {1, 2, 3, 4, 5})) {
       return l10n.commonWeekdays;
     }
-    if (s.length == 2 && s.containsAll(const {6, 7})) return l10n.commonWeekends;
+    if (s.length == 2 && s.containsAll(const {6, 7}))
+      return l10n.commonWeekends;
     final names = {
       1: l10n.weekdayMonShort,
       2: l10n.weekdayTueShort,
@@ -3805,7 +4257,7 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
     final l10n = context.l10n;
     return PopupMenuButton<String>(
       icon: Icon(Icons.more_vert_rounded, size: 18, color: _textSoft),
-      color: _isLight ? Colors.white : const Color(0xFF1A1A1A),
+      color: context.sukoonColors.surfaceRaised,
       padding: EdgeInsets.zero,
       splashRadius: 18,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -3819,58 +4271,50 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
       itemBuilder: (_) => [
         PopupMenuItem<String>(
           value: 'edit',
-          child: Row(children: [
-            Icon(Icons.edit_outlined, size: 18, color: _textSoft),
-            const SizedBox(width: 10),
-            Text(l10n.commonEdit, style: TextStyle(color: _text, fontSize: 14)),
-          ]),
+          child: Row(
+            children: [
+              Icon(Icons.edit_outlined, size: 18, color: _textSoft),
+              const SizedBox(width: 10),
+              Text(
+                l10n.commonEdit,
+                style: TextStyle(color: _text, fontSize: 14),
+              ),
+            ],
+          ),
         ),
-        PopupMenuItem<String>(
-          value: 'delete',
-          child: Row(children: [
-            const Icon(Icons.delete_outline_rounded,
-                size: 18, color: Color(0xFFD97B4A)),
-            const SizedBox(width: 10),
-            Text(l10n.commonDelete, style: TextStyle(color: _text, fontSize: 14)),
-          ]),
-        ),
+        if (!rule.isHardBlock)
+          PopupMenuItem<String>(
+            value: 'delete',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.delete_outline_rounded,
+                  size: 18,
+                  color: context.sukoonColors.danger,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  l10n.commonDelete,
+                  style: TextStyle(color: _text, fontSize: 14),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
 
   Future<void> _confirmDelete(AppBlockRule rule) async {
-    final l10n = context.l10n;
-    final displayName = _localizedRuleName(l10n, rule.name);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF161616),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(l10n.hubDeleteScheduleTitle,
-            style: TextStyle(
-                color: _text, fontSize: 16, fontWeight: FontWeight.w700)),
-        content: Text(l10n.hubDeleteScheduleBody(displayName),
-            style: TextStyle(color: _textSoft, fontSize: 13)),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel, style: TextStyle(color: _textSoft))),
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFFD97B4A)),
-              child: Text(l10n.commonDelete,
-                  style: const TextStyle(fontWeight: FontWeight.w700))),
-        ],
-      ),
-    );
-    if (ok == true) {
-      ref.read(appBlockRuleProvider.notifier).deleteRule(rule.id);
-    }
+    if (rule.isHardBlock || !context.mounted) return;
+    if (!await _showBlockerDhikrGate(AppBlockerDhikrAction.delete)) return;
+    await ref.read(appBlockRuleProvider.notifier).deleteRule(rule.id);
   }
 
   Future<void> _onCardSwitch(
-      _BlockPreset? preset, AppBlockRule? rule, bool v) async {
+    _BlockPreset? preset,
+    AppBlockRule? rule,
+    bool v,
+  ) async {
     final notifier = ref.read(appBlockRuleProvider.notifier);
     if (v) {
       if (!await _ensureBlockerPermissions(context)) return;
@@ -3880,19 +4324,31 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
         await notifier.enableRule(rule.id);
       }
     } else if (rule != null && rule.isEnabled) {
-      // Switch off = pause for today; auto-resumes tomorrow.
+      if (!await _showBlockerDhikrGate(AppBlockerDhikrAction.pause)) return;
+      // Switch off pauses until local midnight and resumes on the next day.
       await notifier.snoozeRuleUntilTomorrow(rule.id);
     }
   }
 
+  Future<bool> _showBlockerDhikrGate(AppBlockerDhikrAction action) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (_) => AppBlockerDhikrGate(action: action),
+      ) ==
+      true;
+
   /// Materialise a preset into a real rule that blocks whichever common
   /// distracting apps are actually installed.
   Future<void> _createPresetRule(_BlockPreset p) async {
-    final installed =
-        ref.read(installedAppsProvider).map((a) => a.packageName).toSet();
+    final installed = ref
+        .read(installedAppsProvider)
+        .map((a) => a.packageName)
+        .toSet();
     var pkgs = _kDistractingPackages.where(installed.contains).toList();
     if (pkgs.isEmpty) pkgs = List<String>.from(_kDistractingPackages);
-    await ref.read(appBlockRuleProvider.notifier).addRule(
+    await ref
+        .read(appBlockRuleProvider.notifier)
+        .addRule(
           name: p.name,
           blockedPackages: pkgs,
           isTimeBased: true,
@@ -3935,19 +4391,17 @@ class _BlockerTabState extends ConsumerState<_BlockerTab> {
       SmoothForwardRoute(child: const NewScheduleScreen()),
     );
     if (created == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(context.l10n.hubScheduleCreated),
-        behavior: SnackBarBehavior.floating,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.hubScheduleCreated),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
-
-
 }
 
-
 // ─── Full-Screen App Selection ──────────────────────────────────────────────
-
 
 class _AppSelectionScreen extends ConsumerStatefulWidget {
   final List<InstalledApp> allApps;
@@ -3955,18 +4409,18 @@ class _AppSelectionScreen extends ConsumerStatefulWidget {
   const _AppSelectionScreen({required this.allApps, required this.preSelected});
 
   @override
-  ConsumerState<_AppSelectionScreen> createState() => _AppSelectionScreenState();
+  ConsumerState<_AppSelectionScreen> createState() =>
+      _AppSelectionScreenState();
 }
 
 class _AppSelectionScreenState extends ConsumerState<_AppSelectionScreen> {
   // ── Theme-aware colors ──
-  bool get _isLight => ref.watch(themeColorProvider).isLight;
-  Color get _bg => _isLight ? const Color(0xFFF5F5F5) : _ftBg;
-  Color get _card => _isLight ? Colors.black.withValues(alpha: 0.04) : _ftCard;
-  Color get _text => _isLight ? const Color(0xFF0D0D0D) : _ftText;
-  Color get _textSoft => _isLight ? const Color(0xFF6B6B6B) : _ftTextSoft;
-  Color get _border => _isLight ? Colors.black.withValues(alpha: 0.08) : _ftBorder;
-  Color get _sage => ref.watch(themeColorProvider).color;
+  Color get _bg => context.sukoonColors.background;
+  Color get _card => context.sukoonColors.surface;
+  Color get _text => context.sukoonColors.textPrimary;
+  Color get _textSoft => context.sukoonColors.textSecondary;
+  Color get _border => context.sukoonColors.border;
+  Color get _sage => context.sukoonColors.accent;
   Color get _sageDark {
     final themeColor = ref.watch(themeColorProvider).color;
     final hslColor = HSLColor.fromColor(themeColor);
@@ -3974,6 +4428,7 @@ class _AppSelectionScreenState extends ConsumerState<_AppSelectionScreen> {
         .withLightness((hslColor.lightness * 0.85).clamp(0.0, 1.0))
         .toColor();
   }
+
   late Set<String> _selected;
   String _searchQuery = '';
 
@@ -3987,10 +4442,12 @@ class _AppSelectionScreenState extends ConsumerState<_AppSelectionScreen> {
     if (_searchQuery.isEmpty) return widget.allApps;
     final q = ArabicTextUtils.normalizeForSearch(_searchQuery);
     return widget.allApps
-        .where((a) =>
-            ArabicTextUtils.normalizeForSearch(a.appName).contains(q) ||
-            ArabicTextUtils.normalizeForSearch(a.displayName).contains(q) ||
-            a.packageName.toLowerCase().contains(q))
+        .where(
+          (a) =>
+              ArabicTextUtils.normalizeForSearch(a.appName).contains(q) ||
+              ArabicTextUtils.normalizeForSearch(a.displayName).contains(q) ||
+              a.packageName.toLowerCase().contains(q),
+        )
         .toList();
   }
 
@@ -4005,56 +4462,69 @@ class _AppSelectionScreenState extends ConsumerState<_AppSelectionScreen> {
             // Header
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Row(children: [
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: _card,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: _border),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: _card,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: _border),
+                      ),
+                      child: Icon(
+                        Icons.arrow_back_ios_new,
+                        color: _textSoft,
+                        size: 16,
+                      ),
                     ),
-                    child: Icon(Icons.arrow_back_ios_new,
-                        color: _textSoft, size: 16),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.hubSelectAppsTitle,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.hubSelectAppsTitle,
                           style: TextStyle(
-                              color: _text,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600)),
-                      Text(l10n.hubAppsSelectedCount(_selected.length),
-                          style: TextStyle(
-                              color: _sage,
-                              fontSize: 12)),
-                    ],
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context, _selected);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: _sage.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
+                            color: _text,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          l10n.hubAppsSelectedCount(_selected.length),
+                          style: TextStyle(color: _sage, fontSize: 12),
+                        ),
+                      ],
                     ),
-                    child: Text(l10n.commonDone,
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(context, _selected);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _sage.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        l10n.commonDone,
                         style: TextStyle(
-                            color: _sageDark,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600)),
+                          color: _sageDark,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ]),
+                ],
+              ),
             ),
             // Search
             Padding(
@@ -4070,41 +4540,46 @@ class _AppSelectionScreenState extends ConsumerState<_AppSelectionScreen> {
                   fillColor: _card,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _border)),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: _border),
+                  ),
                   enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _border)),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: _border),
+                  ),
                   focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: _sage)),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: _sage),
+                  ),
                 ),
               ),
             ),
             // Quick actions
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(children: [
-                GestureDetector(
-                  onTap: () => setState(() {
-                    _selected = widget.allApps
-                        .map((a) => a.packageName)
-                        .toSet();
-                  }),
-                  child: Text(l10n.hubSelectAll,
-                      style: TextStyle(
-                          color: _sage,
-                          fontSize: 12)),
-                ),
-                const SizedBox(width: 16),
-                GestureDetector(
-                  onTap: () => setState(() => _selected.clear()),
-                  child: Text(l10n.hubClear,
-                      style: TextStyle(
-                          color: _textSoft,
-                          fontSize: 12)),
-                ),
-              ]),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => setState(() {
+                      _selected = widget.allApps
+                          .map((a) => a.packageName)
+                          .toSet();
+                    }),
+                    child: Text(
+                      l10n.hubSelectAll,
+                      style: TextStyle(color: _sage, fontSize: 12),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  GestureDetector(
+                    onTap: () => setState(() => _selected.clear()),
+                    child: Text(
+                      l10n.hubClear,
+                      style: TextStyle(color: _textSoft, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 8),
             // App list
@@ -4126,33 +4601,32 @@ class _AppSelectionScreenState extends ConsumerState<_AppSelectionScreen> {
                         }
                       });
                     },
-                    title: Text(app.appName,
-                        style: TextStyle(
-                            color: isSelected
-                                ? _text
-                                : _textSoft,
-                            fontSize: 14)),
-                    subtitle: Text(app.packageName,
-                        style: TextStyle(
-                            color: _textSoft,
-                            fontSize: 10)),
+                    title: Text(
+                      app.appName,
+                      style: TextStyle(
+                        color: isSelected ? _text : _textSoft,
+                        fontSize: 14,
+                      ),
+                    ),
+                    subtitle: Text(
+                      app.packageName,
+                      style: TextStyle(color: _textSoft, fontSize: 10),
+                    ),
                     trailing: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       width: 24,
                       height: 24,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(7),
-                        color: isSelected
-                            ? _sage.withValues(alpha: 0.15)
-                            : _bg,
+                        color: isSelected ? _sage.withValues(alpha: 0.15) : _bg,
                         border: Border.all(
-                            color: isSelected
-                                ? _sage.withValues(alpha: 0.5)
-                                : _border),
+                          color: isSelected
+                              ? _sage.withValues(alpha: 0.5)
+                              : _border,
+                        ),
                       ),
                       child: isSelected
-                          ? Icon(Icons.check_rounded,
-                              color: _sage, size: 16)
+                          ? Icon(Icons.check_rounded, color: _sage, size: 16)
                           : null,
                     ),
                   );
@@ -4175,7 +4649,11 @@ class _AddButton extends ConsumerWidget {
   final IconData icon;
   final VoidCallback onTap;
 
-  const _AddButton({required this.label, required this.icon, required this.onTap});
+  const _AddButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -4253,10 +4731,17 @@ class _WeekStripState extends ConsumerState<_WeekStrip> {
   void _scrollToSelected() {
     final today = DateTime.now();
     final todayNorm = DateTime(today.year, today.month, today.day);
-    final selectedNorm = DateTime(widget.selected.year, widget.selected.month, widget.selected.day);
+    final selectedNorm = DateTime(
+      widget.selected.year,
+      widget.selected.month,
+      widget.selected.day,
+    );
     final diffDays = selectedNorm.difference(todayNorm).inDays;
     final index = _pastDays + diffDays;
-    final offset = (index * _itemWidth) - (MediaQuery.of(context).size.width / 2) + (_itemWidth / 2);
+    final offset =
+        (index * _itemWidth) -
+        (MediaQuery.of(context).size.width / 2) +
+        (_itemWidth / 2);
     _scrollController.animateTo(
       offset.clamp(0.0, _scrollController.position.maxScrollExtent),
       duration: const Duration(milliseconds: 300),
@@ -4274,8 +4759,11 @@ class _WeekStripState extends ConsumerState<_WeekStrip> {
   Widget build(BuildContext context) {
     final accent = ref.watch(themeColorProvider).color;
     final today = DateTime.now();
-    final startDate = DateTime(today.year, today.month, today.day)
-        .subtract(Duration(days: _pastDays));
+    final startDate = DateTime(
+      today.year,
+      today.month,
+      today.day,
+    ).subtract(Duration(days: _pastDays));
     final l10n = context.l10n;
     final dayLabels = [
       l10n.weekdayMonNarrow,
@@ -4296,14 +4784,17 @@ class _WeekStripState extends ConsumerState<_WeekStrip> {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         itemBuilder: (context, i) {
           final day = startDate.add(Duration(days: i));
-          final isSelected = day.year == widget.selected.year &&
+          final isSelected =
+              day.year == widget.selected.year &&
               day.month == widget.selected.month &&
               day.day == widget.selected.day;
-          final isToday = day.year == today.year &&
+          final isToday =
+              day.year == today.year &&
               day.month == today.month &&
               day.day == today.day;
           final hasEvent = widget.eventDates.contains(
-              DateTime(day.year, day.month, day.day));
+            DateTime(day.year, day.month, day.day),
+          );
 
           return GestureDetector(
             onTap: () => widget.onSelect(day),
@@ -4318,8 +4809,7 @@ class _WeekStripState extends ConsumerState<_WeekStrip> {
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(10),
                 border: isToday && !isSelected
-                    ? Border.all(
-                        color: accent.withValues(alpha: 0.2))
+                    ? Border.all(color: accent.withValues(alpha: 0.2))
                     : null,
               ),
               child: Column(
@@ -4331,7 +4821,7 @@ class _WeekStripState extends ConsumerState<_WeekStrip> {
                       fontSize: 10,
                       color: isSelected
                           ? accent
-                          : Colors.white.withValues(alpha: 0.3),
+                          : context.sukoonColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -4343,8 +4833,8 @@ class _WeekStripState extends ConsumerState<_WeekStrip> {
                           ? FontWeight.w600
                           : FontWeight.w400,
                       color: isSelected
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.5),
+                          ? context.sukoonColors.textPrimary
+                          : context.sukoonColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -4383,7 +4873,8 @@ class _BlockerPermissionScreen extends StatefulWidget {
   });
 
   @override
-  State<_BlockerPermissionScreen> createState() => _BlockerPermissionScreenState();
+  State<_BlockerPermissionScreen> createState() =>
+      _BlockerPermissionScreenState();
 }
 
 class _BlockerPermissionScreenState extends State<_BlockerPermissionScreen>
@@ -4441,7 +4932,7 @@ class _BlockerPermissionScreenState extends State<_BlockerPermissionScreen>
     final grantedCount = (_usageGranted ? 1 : 0) + (_notifGranted ? 1 : 0);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0A),
+      backgroundColor: context.sukoonColors.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -4455,11 +4946,14 @@ class _BlockerPermissionScreenState extends State<_BlockerPermissionScreen>
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: _ftCard,
+                    color: context.sukoonColors.surface,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(Icons.arrow_back_rounded,
-                      color: _ftTextSoft, size: 20),
+                  child: Icon(
+                    Icons.arrow_back_rounded,
+                    color: context.sukoonColors.textSecondary,
+                    size: 20,
+                  ),
                 ),
               ),
 
@@ -4474,8 +4968,11 @@ class _BlockerPermissionScreenState extends State<_BlockerPermissionScreen>
                     color: _desertSunset.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.shield_rounded,
-                      color: _desertSunset.withValues(alpha: 0.8), size: 40),
+                  child: Icon(
+                    Icons.shield_rounded,
+                    color: _desertSunset.withValues(alpha: 0.8),
+                    size: 40,
+                  ),
                 ),
               ),
 
@@ -4486,7 +4983,7 @@ class _BlockerPermissionScreenState extends State<_BlockerPermissionScreen>
                 child: Text(
                   context.l10n.hubSetupBlockerTitle,
                   style: TextStyle(
-                    color: _ftText,
+                    color: context.sukoonColors.textPrimary,
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
                   ),
@@ -4500,7 +4997,7 @@ class _BlockerPermissionScreenState extends State<_BlockerPermissionScreen>
                   context.l10n.hubSetupBlockerSub,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: _ftTextSoft,
+                    color: context.sukoonColors.textSecondary,
                     fontSize: 14,
                     height: 1.5,
                   ),
@@ -4512,7 +5009,10 @@ class _BlockerPermissionScreenState extends State<_BlockerPermissionScreen>
               // ── Progress ──
               Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: _oasisGreen.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
@@ -4575,7 +5075,8 @@ class _BlockerPermissionScreenState extends State<_BlockerPermissionScreen>
                           backgroundColor: _desertSunset.withValues(alpha: 0.9),
                           behavior: SnackBarBehavior.floating,
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       );
                     }
@@ -4586,12 +5087,16 @@ class _BlockerPermissionScreenState extends State<_BlockerPermissionScreen>
                     decoration: BoxDecoration(
                       color: _allGranted
                           ? _oasisGreen.withValues(alpha: 0.2)
-                          : Colors.white.withValues(alpha: 0.04),
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.04,
+                            ),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: _allGranted
                             ? _oasisGreen.withValues(alpha: 0.4)
-                            : Colors.white.withValues(alpha: 0.08),
+                            : context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.08,
+                              ),
                       ),
                     ),
                     child: Row(
@@ -4603,7 +5108,7 @@ class _BlockerPermissionScreenState extends State<_BlockerPermissionScreen>
                               : Icons.lock_rounded,
                           color: _allGranted
                               ? _oasisGreen
-                              : Colors.white.withValues(alpha: 0.3),
+                              : context.sukoonColors.textSecondary,
                           size: 20,
                         ),
                         const SizedBox(width: 10),
@@ -4614,7 +5119,7 @@ class _BlockerPermissionScreenState extends State<_BlockerPermissionScreen>
                           style: TextStyle(
                             color: _allGranted
                                 ? _oasisGreen
-                                : Colors.white.withValues(alpha: 0.3),
+                                : context.sukoonColors.textSecondary,
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
@@ -4686,8 +5191,7 @@ class _PermissionCard extends StatelessWidget {
               ),
               child: Center(
                 child: isGranted
-                    ? Icon(Icons.check_rounded,
-                        color: _oasisGreen, size: 20)
+                    ? Icon(Icons.check_rounded, color: _oasisGreen, size: 20)
                     : Text(
                         '$step',
                         style: TextStyle(
@@ -4706,16 +5210,18 @@ class _PermissionCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(icon,
-                          size: 16,
-                          color: isGranted
-                              ? _oasisGreen.withValues(alpha: 0.7)
-                              : _desertSunset.withValues(alpha: 0.7)),
+                      Icon(
+                        icon,
+                        size: 16,
+                        color: isGranted
+                            ? _oasisGreen.withValues(alpha: 0.7)
+                            : _desertSunset.withValues(alpha: 0.7),
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         title,
                         style: TextStyle(
-                          color: _ftText,
+                          color: context.sukoonColors.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
@@ -4724,32 +5230,48 @@ class _PermissionCard extends StatelessWidget {
                       if (isGranted)
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: _oasisGreen.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: Text(context.l10n.hubPermGrantedBadge,
-                              style: TextStyle(
-                                  color: _oasisGreen,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5))),
+                          child: Text(
+                            context.l10n.hubPermGrantedBadge,
+                            style: TextStyle(
+                              color: _oasisGreen,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                                context,
+                                0.5,
+                              ),
+                            ),
+                          ),
                         )
                       else
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 5),
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: _desertSunset.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(context.l10n.hubPermGrantBadge,
-                              style: TextStyle(
-                                  color: _desertSunset,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5))),
+                          child: Text(
+                            context.l10n.hubPermGrantBadge,
+                            style: TextStyle(
+                              color: _desertSunset,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                                context,
+                                0.5,
+                              ),
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -4757,7 +5279,7 @@ class _PermissionCard extends StatelessWidget {
                   Text(
                     description,
                     style: TextStyle(
-                      color: _ftTextSoft,
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 12,
                       height: 1.5,
                     ),

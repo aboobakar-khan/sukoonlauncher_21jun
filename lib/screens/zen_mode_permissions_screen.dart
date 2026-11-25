@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,9 +53,9 @@ class ZenModePermissionsScreen extends ConsumerStatefulWidget {
 
 class _PermissionsState extends ConsumerState<ZenModePermissionsScreen>
     with WidgetsBindingObserver {
-  static const _ink = Color(0xff203327);
-  static const _secondary = Color(0xff4e6053);
-  static const _accent = Color(0xff345f42);
+  Color get _ink => context.sukoonColors.textPrimary;
+  Color get _secondary => context.sukoonColors.textSecondary;
+  Color get _accent => context.sukoonColors.accent;
   List<bool?> _grants = List.filled(_permissions.length, null);
   bool _checking = true;
   bool _acting = false;
@@ -124,9 +125,7 @@ class _PermissionsState extends ConsumerState<ZenModePermissionsScreen>
       }
     } on Exception {
       if (!mounted) return;
-      setState(
-        () => _error = context.l10n.zenPermContinueError,
-      );
+      setState(() => _error = context.l10n.zenPermContinueError);
       await _refresh();
     } finally {
       if (mounted) setState(() => _acting = false);
@@ -145,7 +144,7 @@ class _PermissionsState extends ConsumerState<ZenModePermissionsScreen>
         ? l10n.zenPermOpenSettings(_permissions[missing].name(l10n))
         : l10n.zenPermStartSession(widget.durationMinutes);
     return Scaffold(
-      backgroundColor: const Color(0xfff7faf6),
+      backgroundColor: context.sukoonColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: _ink,
@@ -163,10 +162,7 @@ class _PermissionsState extends ConsumerState<ZenModePermissionsScreen>
               ),
             ),
             const SizedBox(height: 10),
-            Text(
-              l10n.zenPermSubtitle,
-              style: const TextStyle(color: _secondary),
-            ),
+            Text(l10n.zenPermSubtitle, style: TextStyle(color: _secondary)),
             const SizedBox(height: 24),
             for (final (i, p) in _permissions.indexed) ...[
               Padding(
@@ -182,7 +178,7 @@ class _PermissionsState extends ConsumerState<ZenModePermissionsScreen>
                         children: [
                           Text(
                             p.name(l10n),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w600,
                               color: _ink,
@@ -191,7 +187,7 @@ class _PermissionsState extends ConsumerState<ZenModePermissionsScreen>
                           const SizedBox(height: 4),
                           Text(
                             p.why(l10n),
-                            style: const TextStyle(color: _secondary),
+                            style: TextStyle(color: _secondary),
                           ),
                           const SizedBox(height: 6),
                           Text(
@@ -202,7 +198,7 @@ class _PermissionsState extends ConsumerState<ZenModePermissionsScreen>
                                     false => l10n.zenPermStatusNeeded,
                                     null => l10n.zenPermStatusFailed,
                                   },
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: _accent,
                               fontWeight: FontWeight.w600,
                             ),
@@ -219,12 +215,12 @@ class _PermissionsState extends ConsumerState<ZenModePermissionsScreen>
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.lock_outline, size: 18, color: _secondary),
+                Icon(Icons.lock_outline, size: 18, color: _secondary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     l10n.zenPermPrivacyNote,
-                    style: const TextStyle(color: _secondary),
+                    style: TextStyle(color: _secondary),
                   ),
                 ),
               ],
@@ -234,14 +230,14 @@ class _PermissionsState extends ConsumerState<ZenModePermissionsScreen>
                 padding: const EdgeInsets.only(top: 14),
                 child: Text(
                   _error!,
-                  style: const TextStyle(color: Color(0xff873727)),
+                  style: TextStyle(color: context.sukoonColors.danger),
                 ),
               ),
             const SizedBox(height: 22),
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: _accent,
-                foregroundColor: Colors.white,
+                foregroundColor: context.sukoonColors.onAccent,
                 minimumSize: const Size.fromHeight(48),
               ),
               onPressed: _checking || _acting ? null : _act,

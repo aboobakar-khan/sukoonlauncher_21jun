@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,11 +38,14 @@ class _AnimatedBackgroundState extends ConsumerState<AnimatedBackground>
   @override
   Widget build(BuildContext context) {
     final wallpaper = ref.watch(wallpaperProvider);
+    final colors = context.sukoonColors;
     final assetPath = wallpaperAssetPath(wallpaper);
 
     // Only run animation for gradient wallpapers — static/image wallpapers
     // don't need GPU frames every 16ms (saves significant battery)
-    final needsAnimation = assetPath == null &&
+    final needsAnimation =
+        !colors.isLight &&
+        assetPath == null &&
         wallpaper != WallpaperType.black &&
         wallpaper != WallpaperType.customImage;
     if (needsAnimation && !_animRunning) {
@@ -55,11 +59,13 @@ class _AnimatedBackgroundState extends ConsumerState<AnimatedBackground>
     return Stack(
       children: [
         Positioned.fill(
-          child: assetPath != null
+          child: colors.isLight
+              ? ColoredBox(color: colors.background)
+              : assetPath != null
               ? _buildAssetImageBackground(assetPath)
               : wallpaper == WallpaperType.customImage
-                  ? _buildCustomImageBackground()
-                  : _buildGradientBackground(),
+              ? _buildCustomImageBackground()
+              : _buildGradientBackground(),
         ),
         widget.child,
       ],

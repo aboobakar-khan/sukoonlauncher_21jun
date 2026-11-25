@@ -69,7 +69,9 @@ Map<String, List<_HijriEvent>>? _loadedEvents;
 Future<Map<String, List<_HijriEvent>>> _loadHijriEvents() async {
   if (_loadedEvents != null) return _loadedEvents!;
   try {
-    final data = await rootBundle.loadString('assets/islamic_hijri_events.json');
+    final data = await rootBundle.loadString(
+      'assets/islamic_hijri_events.json',
+    );
     final list = (jsonDecode(data) as List)
         .map((e) => _HijriEvent.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -155,6 +157,16 @@ class CalendarWidget extends ConsumerStatefulWidget {
 }
 
 class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
+  Color get _gold => context.sukoonColors.isLight
+      ? const Color(0xFF80601B)
+      : const Color(0xFFC9A84C);
+  Color get _eventBlue => context.sukoonColors.isLight
+      ? const Color(0xFF3267A8)
+      : const Color(0xFF5B9BFF);
+  Color get _eventAmber => context.sukoonColors.isLight
+      ? const Color(0xFF8B5A11)
+      : const Color(0xFFF59E0B);
+
   DateTime _selectedDate = DateTime.now();
   late ScrollController _scrollCtrl;
   bool _isAutoScrolling = false;
@@ -258,16 +270,23 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
     final isJummah = _selectedDate.weekday == DateTime.friday;
     final isSunFast = _isSunnahFast(hijriSel, _selectedDate);
     final events = _hijriEvents[occasionKey];
-    
+
     final allTodos = ref.watch(todoProvider);
-    final dayTodos = allTodos.where((t) => t.dueDate != null && _isSameDay(t.dueDate!, _selectedDate)).toList();
+    final dayTodos = allTodos
+        .where(
+          (t) => t.dueDate != null && _isSameDay(t.dueDate!, _selectedDate),
+        )
+        .toList();
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.12),
+          width: 1,
+        ),
       ),
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Column(
@@ -286,10 +305,13 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                     child: Text(
                       '${DateFormat.MMMM(context.l10n.localeName).format(_selectedDate)} · ${context.l10n.calendarHijriDate('${(context.l10n.localeName == 'id' ? context.l10n.hijriMonth(hijriSel.hMonth) : hijriSel.longMonthName)} ${NumberFormat.decimalPattern(context.l10n.localeName).format(hijriSel.hYear)}')}',
                       style: TextStyle(
-                        color: const Color(0xFF5A5A5A),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 15,
                         fontWeight: FontWeight.w400,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.3),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          0.3,
+                        ),
                       ),
                     ),
                   ),
@@ -297,12 +319,22 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                 GestureDetector(
                   onTap: _goToday,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E1E),
+                      color: context.sukoonColors.surface,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(context.l10n.calTaskToday, style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 10, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      context.l10n.calTaskToday,
+                      style: TextStyle(
+                        color: context.sukoonColors.textPrimary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -310,17 +342,21 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                   onTap: _showAddTaskDialog,
                   child: Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0xFF1E1E1E),
+                      color: context.sukoonColors.surface,
                     ),
-                    child: Icon(Icons.add, size: 16, color: Colors.white.withValues(alpha: 0.7)),
+                    child: Icon(
+                      Icons.add,
+                      size: 16,
+                      color: context.sukoonColors.textPrimary,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 32),
 
           // Date strip
@@ -330,13 +366,13 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
               onNotification: _handleScroll,
               child: ShaderMask(
                 shaderCallback: (Rect bounds) {
-                  return const LinearGradient(
+                  return LinearGradient(
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: [
                       Colors.transparent,
-                      Colors.white,
-                      Colors.white,
+                      context.sukoonColors.textPrimary,
+                      context.sukoonColors.textPrimary,
                       Colors.transparent,
                     ],
                     stops: [0.0, 0.15, 0.85, 1.0],
@@ -353,13 +389,21 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                     final date = DateTime.now().subtract(
                       Duration(days: _pastDays - index),
                     );
-                    
+
                     // Check for events/tasks for this specific date in the list
                     final h = HijriCalendar.fromDate(date);
-                    final hasEvent = _hijriEvents.containsKey('${h.hMonth}-${h.hDay}');
-                    final hasTask = allTodos.any((t) => t.dueDate != null && _isSameDay(t.dueDate!, date));
-                    
-                    return _buildDateCell(date, hasEvent: hasEvent, hasTask: hasTask);
+                    final hasEvent = _hijriEvents.containsKey(
+                      '${h.hMonth}-${h.hDay}',
+                    );
+                    final hasTask = allTodos.any(
+                      (t) => t.dueDate != null && _isSameDay(t.dueDate!, date),
+                    );
+
+                    return _buildDateCell(
+                      date,
+                      hasEvent: hasEvent,
+                      hasTask: hasTask,
+                    );
                   },
                 ),
               ),
@@ -375,7 +419,11 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
     );
   }
 
-  Widget _buildDateCell(DateTime date, {bool hasEvent = false, bool hasTask = false}) {
+  Widget _buildDateCell(
+    DateTime date, {
+    bool hasEvent = false,
+    bool hasTask = false,
+  }) {
     final isSelected = _isSameDay(date, _selectedDate);
     final isFriday = date.weekday == DateTime.friday;
     final shortDayParts = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -384,11 +432,11 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
     // Priority: Jumu'ah (gold) > Event (green) > Task (blue)
     Color? topDotColor;
     if (isFriday) {
-      topDotColor = const Color(0xFFC9A84C);
+      topDotColor = _gold;
     } else if (hasEvent) {
-      topDotColor = const Color(0xFF4CAF50); // Fresh leaf green
+      topDotColor = context.sukoonColors.success; // Fresh leaf green
     } else if (hasTask) {
-      topDotColor = const Color(0xFF5B9BFF); // Blue
+      topDotColor = _eventBlue; // Blue
     }
 
     // Show a second dot below the first when BOTH event AND task exist
@@ -422,14 +470,21 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
               width: 44,
               height: 44,
               alignment: Alignment.center,
-              decoration: isToday ? BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFC9A84C).withValues(alpha: 0.35), width: 1.5),
-              ) : null,
+              decoration: isToday
+                  ? BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: _gold.withValues(alpha: 0.35),
+                        width: 1.5,
+                      ),
+                    )
+                  : null,
               child: Text(
                 date.day.toString(),
                 style: TextStyle(
-                  color: isSelected ? Colors.white : (isToday ? const Color(0xFFC9A84C) : const Color(0xFF383838)),
+                  color: isSelected
+                      ? context.sukoonColors.textPrimary
+                      : (isToday ? _gold : context.sukoonColors.textSecondary),
                   fontSize: isSelected ? 26 : 20,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 ),
@@ -439,11 +494,13 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
             Text(
               shortDayParts[date.weekday - 1].toUpperCase(),
               style: TextStyle(
-                color: isSelected 
-                    ? const Color(0xFFC9A84C) 
-                    : (isToday ? const Color(0xFFC9A84C).withValues(alpha: 0.7) : const Color(0xFF383838).withValues(alpha: 0.5)),
+                color: isSelected
+                    ? _gold
+                    : (isToday ? _gold : context.sukoonColors.textMuted),
                 fontSize: 9,
-                fontWeight: isSelected ? FontWeight.w700 : (isToday ? FontWeight.w700 : FontWeight.w600),
+                fontWeight: isSelected
+                    ? FontWeight.w700
+                    : (isToday ? FontWeight.w700 : FontWeight.w600),
                 letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
               ),
             ),
@@ -453,7 +510,7 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
               height: 3,
               margin: const EdgeInsets.only(top: 4),
               decoration: BoxDecoration(
-                color: showSecondDot ? const Color(0xFF5B9BFF) : Colors.transparent,
+                color: showSecondDot ? _eventBlue : Colors.transparent,
                 shape: BoxShape.circle,
               ),
             ),
@@ -463,7 +520,13 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
     );
   }
 
-  Widget _buildHeroAndEvents(HijriCalendar hijri, bool isJummah, bool isSunFast, List<_HijriEvent>? events, List<TodoItem> dayTodos) {
+  Widget _buildHeroAndEvents(
+    HijriCalendar hijri,
+    bool isJummah,
+    bool isSunFast,
+    List<_HijriEvent>? events,
+    List<TodoItem> dayTodos,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
@@ -471,9 +534,11 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
         children: [
           // Hero section
           Text(
-            NumberFormat.decimalPattern(context.l10n.localeName).format(_selectedDate.day),
+            NumberFormat.decimalPattern(
+              context.l10n.localeName,
+            ).format(_selectedDate.day),
             style: TextStyle(
-              color: const Color(0xFFF5F5F5),
+              color: context.sukoonColors.textPrimary,
               fontSize: 72,
               fontWeight: FontWeight.w300,
               height: 1.0,
@@ -483,30 +548,41 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
           Text(
             '${DateFormat.yMMMM(context.l10n.localeName).format(_selectedDate)} · ${context.l10n.calendarHijriDate('${NumberFormat.decimalPattern(context.l10n.localeName).format(hijri.hDay)} ${(context.l10n.localeName == 'id' ? context.l10n.hijriMonth(hijri.hMonth) : hijri.longMonthName)} ${NumberFormat.decimalPattern(context.l10n.localeName).format(hijri.hYear)}')}',
             style: TextStyle(
-              color: const Color(0xFF5A5A5A),
+              color: context.sukoonColors.textSecondary,
               fontSize: 13,
               fontWeight: FontWeight.w400,
             ),
           ),
-          
+
           const SizedBox(height: 48),
 
           // Events
           if (events != null && events.isNotEmpty) ...[
-            ...events.map((e) => _buildMinimalEvent(e.eventName, e.category, e.category == 'Worship' || e.category == 'Calendar', fullEvent: e)),
+            ...events.map(
+              (e) => _buildMinimalEvent(
+                e.eventName,
+                e.category,
+                e.category == 'Worship' || e.category == 'Calendar',
+                fullEvent: e,
+              ),
+            ),
             const SizedBox(height: 24),
           ],
-          
+
           if (dayTodos.isNotEmpty) ...[
             ...dayTodos.map((t) => _buildTodoEvent(t)),
             const SizedBox(height: 24),
           ],
 
-          if (isJummah) _buildMinimalEvent('Jumu\'ah', 'Weekly Sacred Day', true),
+          if (isJummah)
+            _buildMinimalEvent('Jumu\'ah', 'Weekly Sacred Day', true),
           if (isSunFast) _buildMinimalEvent('Sunnah Fast', 'Recommended', true),
 
           // Empty state: no events, tasks or special day
-          if ((events == null || events.isEmpty) && dayTodos.isEmpty && !isJummah && !isSunFast)
+          if ((events == null || events.isEmpty) &&
+              dayTodos.isEmpty &&
+              !isJummah &&
+              !isSunFast)
             GestureDetector(
               onTap: _showAddTaskDialog,
               behavior: HitTestBehavior.opaque,
@@ -518,17 +594,27 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.04),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.04,
+                        ),
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                        border: Border.all(
+                          color: context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.08,
+                          ),
+                        ),
                       ),
-                      child: Icon(Icons.add, size: 14, color: Colors.white.withValues(alpha: 0.3)),
+                      child: Icon(
+                        Icons.add,
+                        size: 14,
+                        color: context.sukoonColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Text(
                       context.l10n.calendarAddDayTask,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.25),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
                       ),
@@ -537,13 +623,13 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                 ),
               ),
             ),
-          
+
           if (isJummah) ...[
             const SizedBox(height: 24),
             Text(
               context.l10n.calendarFridaySunnahs,
               style: TextStyle(
-                color: const Color(0xFFC9A84C).withOpacity(0.8),
+                color: _gold,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
@@ -551,7 +637,7 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
             ),
             const SizedBox(height: 12),
             _buildFridaySunnahsListMinimal(),
-          ]
+          ],
         ],
       ),
     );
@@ -580,9 +666,11 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
   void _showEventDetails(_HijriEvent event) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: context.sukoonColors.surface,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
@@ -591,51 +679,98 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
           children: [
             Center(
               child: Container(
-                width: 40, height: 4, 
+                width: 40,
+                height: 4,
                 margin: const EdgeInsets.only(bottom: 24),
-                decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(
+                  color: context.sukoonColors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
             Row(
               children: [
-                _buildCategoryPill(switch (event.category) { 'Worship' => context.l10n.calendarCategoryWorship, 'Battle' => context.l10n.calendarCategoryBattle, 'Historical' => context.l10n.calendarCategoryHistorical, "Prophet's Life" => context.l10n.calendarCategoryProphet, 'Calendar' => context.l10n.calendarCategoryCalendar, _ => event.category }, const Color(0xFFF59E0B)),
+                _buildCategoryPill(switch (event.category) {
+                  'Worship' => context.l10n.calendarCategoryWorship,
+                  'Battle' => context.l10n.calendarCategoryBattle,
+                  'Historical' => context.l10n.calendarCategoryHistorical,
+                  "Prophet's Life" => context.l10n.calendarCategoryProphet,
+                  'Calendar' => context.l10n.calendarCategoryCalendar,
+                  _ => event.category,
+                }, _eventAmber),
               ],
             ),
             const SizedBox(height: 20),
             Text(
               event.eventName,
-              style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.5)),
+              style: TextStyle(
+                color: context.sukoonColors.textPrimary,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.5),
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               '${event.hijriDateDisplay}  ·  ${event.importance}',
-              style: TextStyle(color: const Color(0xFFC9A84C), fontSize: 14, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                color: _gold,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             const SizedBox(height: 24),
             if (context.l10n.localeName.startsWith('ar')) ...[
-              Text(context.l10n.calendarSourceLanguageNotice, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+              Text(
+                context.l10n.calendarSourceLanguageNotice,
+                style: TextStyle(
+                  color: context.sukoonColors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
               const SizedBox(height: 12),
             ],
             Text(
               event.shortDescription,
               textDirection: TextDirection.ltr,
-              style: TextStyle(color: const Color(0xFFD0D0D0), fontSize: 16, height: 1.6),
+              style: TextStyle(
+                color: context.sukoonColors.textPrimary,
+                fontSize: 16,
+                height: 1.6,
+              ),
             ),
             if (event.authenticityNote.isNotEmpty) ...[
               const SizedBox(height: 24),
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E1E), 
+                  color: context.sukoonColors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+                  border: Border.all(
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.05,
+                    ),
+                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.info_outline_rounded, color: Colors.white54, size: 18),
+                    Icon(
+                      Icons.info_outline_rounded,
+                      color: context.sukoonColors.textSecondary,
+                      size: 18,
+                    ),
                     const SizedBox(width: 12),
-                    Expanded(child: Text(event.authenticityNote, style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.5))),
+                    Expanded(
+                      child: Text(
+                        event.authenticityNote,
+                        style: TextStyle(
+                          color: context.sukoonColors.textSecondary,
+                          fontSize: 13,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -647,7 +782,12 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
     );
   }
 
-  Widget _buildMinimalEvent(String name, String category, bool isSacred, { _HijriEvent? fullEvent }) {
+  Widget _buildMinimalEvent(
+    String name,
+    String category,
+    bool isSacred, {
+    _HijriEvent? fullEvent,
+  }) {
     return GestureDetector(
       onTap: fullEvent != null ? () => _showEventDetails(fullEvent) : null,
       behavior: HitTestBehavior.opaque,
@@ -660,10 +800,12 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                 width: 2,
                 // Hijri events from JSON always get fresh leaf green; Jumu'ah/sacred keep gold
                 color: fullEvent != null
-                    ? const Color(0xFF4CAF50)   // fresh leaf green for JSON events
+                    ? context
+                          .sukoonColors
+                          .success // fresh leaf green for JSON events
                     : isSacred
-                        ? const Color(0xFFC9A84C) // gold for Jumu'ah
-                        : const Color(0xFF1E1E1E),
+                    ? _gold // gold for Jumu'ah
+                    : context.sukoonColors.surface,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -674,7 +816,7 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                     Text(
                       name,
                       style: TextStyle(
-                        color: const Color(0xFFD0D0D0),
+                        color: context.sukoonColors.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -683,14 +825,20 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                     _buildCategoryPill(
                       category.toUpperCase(),
                       fullEvent != null
-                          ? const Color(0xFF4CAF50)   // fresh leaf green for JSON events
-                          : const Color(0xFFF59E0B),  // amber for inline events
+                          ? context
+                                .sukoonColors
+                                .success // fresh leaf green for JSON events
+                          : _eventAmber, // amber for inline events
                     ),
                   ],
                 ),
               ),
               if (fullEvent != null)
-                const Icon(Icons.chevron_right_rounded, color: Colors.white24, size: 20),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: context.sukoonColors.textSecondary,
+                  size: 20,
+                ),
             ],
           ),
         ),
@@ -706,8 +854,10 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
       onLongPress: () {
         showModalBottomSheet(
           context: context,
-          backgroundColor: const Color(0xFF1E1E1E),
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+          backgroundColor: context.sukoonColors.surface,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
           builder: (ctx) => SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(16.0),
@@ -716,22 +866,38 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                 children: [
                   Center(
                     child: Container(
-                      width: 40, height: 4, 
+                      width: 40,
+                      height: 4,
                       margin: const EdgeInsets.only(bottom: 24),
-                      decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                      decoration: BoxDecoration(
+                        color: context.sukoonColors.border,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.edit_rounded, color: Colors.white70),
-                    title: Text(context.l10n.calTaskEdit, style: TextStyle(color: Colors.white)),
+                    leading: Icon(
+                      Icons.edit_rounded,
+                      color: context.sukoonColors.textSecondary,
+                    ),
+                    title: Text(
+                      context.l10n.calTaskEdit,
+                      style: TextStyle(color: context.sukoonColors.textPrimary),
+                    ),
                     onTap: () {
                       Navigator.pop(ctx);
                       _showEditTaskDialog(todo);
                     },
                   ),
                   ListTile(
-                    leading: const Icon(Icons.delete_rounded, color: Colors.redAccent),
-                    title: Text(context.l10n.calTaskDelete, style: TextStyle(color: Colors.redAccent)),
+                    leading: const Icon(
+                      Icons.delete_rounded,
+                      color: Colors.redAccent,
+                    ),
+                    title: Text(
+                      context.l10n.calTaskDelete,
+                      style: TextStyle(color: Colors.redAccent),
+                    ),
                     onTap: () {
                       ref.read(todoProvider.notifier).deleteTodo(todo.id);
                       Navigator.pop(ctx);
@@ -751,7 +917,9 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
             children: [
               Container(
                 width: 2,
-                color: todo.isCompleted ? const Color(0xFF404040) : const Color(0xFF5B9BFF),
+                color: todo.isCompleted
+                    ? context.sukoonColors.border
+                    : _eventBlue,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -762,17 +930,21 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                     Text(
                       todo.title,
                       style: TextStyle(
-                        color: todo.isCompleted ? const Color(0xFF606060) : const Color(0xFFD0D0D0),
+                        color: todo.isCompleted
+                            ? context.sukoonColors.textMuted
+                            : context.sukoonColors.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        decoration: todo.isCompleted ? TextDecoration.lineThrough : null,
+                        decoration: todo.isCompleted
+                            ? TextDecoration.lineThrough
+                            : null,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       context.l10n.calendarTask,
                       style: TextStyle(
-                        color: const Color(0xFF404040),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 11,
                         fontWeight: FontWeight.w400,
                       ),
@@ -781,16 +953,28 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
                 ),
               ),
               Container(
-                width: 16, height: 16,
+                width: 16,
+                height: 16,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: todo.isCompleted ? const Color(0xFF5B9BFF) : const Color(0xFF2A2A2A),
+                    color: todo.isCompleted
+                        ? _eventBlue
+                        : context.sukoonColors.textMuted,
                     width: 1.5,
                   ),
                 ),
                 child: todo.isCompleted
-                    ? Center(child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF5B9BFF), shape: BoxShape.circle)))
+                    ? Center(
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: _eventBlue,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      )
                     : null,
               ),
             ],
@@ -805,39 +989,58 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(context.l10n.calTaskAdd, style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
+        title: Text(
+          context.l10n.calTaskAdd,
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         content: TextField(
           controller: textController,
           autofocus: true,
-          style: TextStyle(color: Colors.white),
-          cursorColor: const Color(0xFFC9A84C),
+          style: TextStyle(color: context.sukoonColors.textPrimary),
+          cursorColor: _gold,
           decoration: InputDecoration(
             hintText: context.l10n.calendarTaskHint,
-            hintStyle: TextStyle(color: Colors.white30),
-            enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
-            focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFC9A84C))),
+            hintStyle: TextStyle(color: context.sukoonColors.textSecondary),
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: context.sukoonColors.border),
+            ),
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: _gold),
+            ),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(context.l10n.commonCancel, style: TextStyle(color: Colors.white54)),
+            child: Text(
+              context.l10n.commonCancel,
+              style: TextStyle(color: context.sukoonColors.textSecondary),
+            ),
           ),
           TextButton(
             onPressed: () {
               final txt = textController.text.trim();
               if (txt.isNotEmpty) {
-                ref.read(todoProvider.notifier).addTodo(
-                  title: txt,
-                  dueDate: _selectedDate,
-                  category: 'calendar',
-                );
+                ref
+                    .read(todoProvider.notifier)
+                    .addTodo(
+                      title: txt,
+                      dueDate: _selectedDate,
+                      category: 'calendar',
+                    );
               }
               Navigator.pop(ctx);
             },
-            child: Text(context.l10n.calTaskAdd, style: TextStyle(color: const Color(0xFFC9A84C), fontWeight: FontWeight.bold)),
+            child: Text(
+              context.l10n.calTaskAdd,
+              style: TextStyle(color: _gold, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -849,23 +1052,37 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(context.l10n.calTaskEdit, style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
+        title: Text(
+          context.l10n.calTaskEdit,
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         content: TextField(
           controller: textController,
           autofocus: true,
-          style: TextStyle(color: Colors.white),
-          cursorColor: const Color(0xFFC9A84C),
-          decoration: const InputDecoration(
-            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFC9A84C))),
+          style: TextStyle(color: context.sukoonColors.textPrimary),
+          cursorColor: _gold,
+          decoration: InputDecoration(
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: context.sukoonColors.border),
+            ),
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: _gold),
+            ),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(context.l10n.commonCancel, style: TextStyle(color: Colors.white54)),
+            child: Text(
+              context.l10n.commonCancel,
+              style: TextStyle(color: context.sukoonColors.textSecondary),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -875,7 +1092,10 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
               }
               Navigator.pop(ctx);
             },
-            child: Text(context.l10n.calTaskSave, style: TextStyle(color: const Color(0xFFC9A84C), fontWeight: FontWeight.bold)),
+            child: Text(
+              context.l10n.calTaskSave,
+              style: TextStyle(color: _gold, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -907,23 +1127,35 @@ class _CalendarWidgetState extends ConsumerState<CalendarWidget> {
             child: Row(
               children: [
                 Container(
-                  width: 16, height: 16,
+                  width: 16,
+                  height: 16,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isDone ? const Color(0xFFC9A84C) : const Color(0xFF2A2A2A),
+                      color: isDone ? _gold : context.sukoonColors.textMuted,
                       width: 1.5,
                     ),
                   ),
                   child: isDone
-                      ? Center(child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFFC9A84C), shape: BoxShape.circle)))
+                      ? Center(
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: _gold,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        )
                       : null,
                 ),
                 const SizedBox(width: 12),
                 Text(
                   sunnah['txt']!,
                   style: TextStyle(
-                    color: isDone ? const Color(0xFF808080) : const Color(0xFFA0A0A0),
+                    color: isDone
+                        ? context.sukoonColors.textMuted
+                        : context.sukoonColors.textSecondary,
                     fontSize: 13,
                     decoration: isDone ? TextDecoration.lineThrough : null,
                   ),

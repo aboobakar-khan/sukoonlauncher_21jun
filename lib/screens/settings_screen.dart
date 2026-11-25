@@ -11,7 +11,6 @@ import '../providers/font_provider.dart';
 import '../providers/font_size_provider.dart';
 import '../providers/clock_style_provider.dart';
 import '../providers/time_format_provider.dart';
-import '../providers/wallpaper_provider.dart';
 import '../providers/page_indicator_provider.dart';
 import '../providers/swipe_gesture_provider.dart';
 import '../providers/double_tap_provider.dart';
@@ -20,7 +19,6 @@ import '../providers/keyboard_auto_open_provider.dart';
 import 'theme_color_picker_screen.dart';
 import 'font_picker_screen.dart';
 import 'clock_style_picker_screen.dart';
-import 'wallpaper_picker_screen.dart';
 import 'donation_screen.dart';
 import 'favorite_picker_screen.dart';
 import 'privacy_policy_screen.dart';
@@ -63,10 +61,9 @@ class SettingsScreen extends ConsumerWidget {
     final currentFontSize = ref.watch(fontSizeProvider);
     final currentClockStyle = ref.watch(clockStyleProvider);
     final currentTimeFormat = ref.watch(timeFormatProvider);
-    final currentWallpaper = ref.watch(wallpaperProvider);
     final isLight = currentTheme.isLight;
-    final bgColor = isLight ? const Color(0xFFF5F5F5) : Colors.black;
-    final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
+    final bgColor = context.sukoonColors.background;
+    final primaryText = context.sukoonColors.textPrimary;
 
     // Find current font size preset name
     final fontSizePreset = fontSizePresets.firstWhere(
@@ -76,453 +73,507 @@ class SettingsScreen extends ConsumerWidget {
 
     return SwipeBackWrapper(
       child: Scaffold(
-      backgroundColor: bgColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            _buildHeader(context, isLight: isLight, primaryText: primaryText),
+        backgroundColor: bgColor,
+        body: SafeArea(
+          child: Column(
+            children: [
+              // Header
+              _buildHeader(context, isLight: isLight, primaryText: primaryText),
 
-            // Settings list
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  // Support Sukoon banner — gentle donation encouragement
-                  _buildSupportBanner(context, currentTheme),
-                  const SizedBox(height: 10),
+              // Settings list
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    // Support Sukoon banner — gentle donation encouragement
+                    _buildSupportBanner(context, currentTheme),
+                    const SizedBox(height: 10),
 
-                  // Rate Sukoon — in-app review
-                  _buildRateUsBanner(context, isLight: isLight),
-                  const SizedBox(height: 24),
+                    // Rate Sukoon — in-app review
+                    _buildRateUsBanner(context, isLight: isLight),
+                    const SizedBox(height: 24),
 
-                  _buildSettingsSection(
-                    title: l10n.settingsSectionAppearance,
-                    accentColor: currentTheme.color,
-                    items: [
-                      _buildSettingsItem(
-                        icon: Icons.language_rounded,
-                        title: l10n.languageSettingTitle,
-                        subtitle: l10n.localeModeLabel(localeState.mode),
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          _showLanguageDialog(context, ref);
-                        },
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.palette,
-                        title: l10n.settingsThemeColor,
-                        subtitle: l10n.themeColorName(currentTheme.name),
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothForwardRoute(
-                              child: const ThemeColorPickerScreen(),
-                            ),
-                          );
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.wallpaper,
-                        title: l10n.settingsWallpaper,
-                        subtitle: l10n.wallpaperName(currentWallpaper),
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothForwardRoute(
-                              child: const WallpaperPickerScreen(),
-                            ),
-                          );
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.font_download,
-                        title: l10n.settingsFontStyle,
-                        subtitle: '${l10n.fontDisplayName(currentFont.name)} · ${l10n.fontCategoryLabel(currentFont.category)}',
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothForwardRoute(
-                              child: const FontPickerScreen(),
-                            ),
-                          );
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.format_size,
-                        title: l10n.settingsFontSize,
-                        subtitle: l10n.fontSizePresetLabel(fontSizePreset.scale, fontSizePreset.name),
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          _showFontSizeDialog(context, ref);
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.access_time,
-                        title: l10n.settingsClockStyle,
-                        subtitle: l10n.clockStyleName(currentClockStyle),
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothForwardRoute(
-                              child: const ClockStylePickerScreen(),
-                            ),
-                          );
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.schedule,
-                        title: l10n.settingsTimeFormat,
-                        subtitle: l10n.timeFormatName(currentTimeFormat),
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          _showTimeFormatDialog(
-                            context,
-                            ref,
-                            currentTimeFormat,
-                          );
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                      _buildPageIndicatorToggle(context, ref),
-                      _buildStatusBarToggle(context, ref),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  _buildGesturesSection(context, ref),
-                  const SizedBox(height: 24),
-                  _buildSettingsSection(
-                    title: l10n.settingsSectionWidgets,
-                    accentColor: currentTheme.color,
-                    items: [
-                      _buildSettingsItem(
-                        icon: Icons.visibility_off_outlined,
-                        title: l10n.settingsHiddenApps,
-                        subtitle: l10n.settingsHiddenAppsSubtitle,
-                        accentColor: currentTheme.color,
-                        isLight: isLight,
-                        onTap: () => showModalBottomSheet<void>(
-                          context: context,
-                          builder: (_) => SafeArea(child: Consumer(builder: (_, ref, _) {
-                            final apps = ref.watch(hiddenAppsProvider);
-                            return ListView(shrinkWrap: true, children: [
-                              ListTile(title: Text(l10n.settingsHiddenApps)),
-                              if (apps.isEmpty) ListTile(title: Text(l10n.settingsNoHiddenApps)),
-                              for (final app in apps) ListTile(
-                                title: Text(app.displayName),
-                                trailing: TextButton(
-                                  onPressed: () => ref.read(installedAppsProvider.notifier).unhideApp(app.packageName),
-                                  child: Text(l10n.settingsUnhide),
-                                ),
-                              ),
-                            ]);
-                          })),
+                    _buildSettingsSection(
+                      title: l10n.settingsSectionAppearance,
+                      accentColor: currentTheme.color,
+                      items: [
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.language_rounded,
+                          title: l10n.languageSettingTitle,
+                          subtitle: l10n.localeModeLabel(localeState.mode),
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            _showLanguageDialog(context, ref);
+                          },
+                          isLight: isLight,
                         ),
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.star_rounded,
-                        title: l10n.settingsManageFavorites,
-                        subtitle: l10n.settingsManageFavoritesSubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            SmoothForwardRoute(
-                              child: const FavoritePickerScreen(),
-                            ),
-                          );
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  _buildSettingsSection(
-                    title: l10n.settingsSectionDigitalWellbeing,
-                    accentColor: currentTheme.color,
-                    items: [
-                      _buildSettingsItem(
-                        icon: Icons.timer_outlined,
-                        title: l10n.settingsInAppTimeReminder,
-                        subtitle: l10n.settingsInAppTimeReminderSubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            SmoothForwardRoute(
-                              child: const AppTimerScreen(),
-                            ),
-                          );
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.notifications_outlined,
-                        title: l10n.settingsNotifications,
-                        subtitle: l10n.settingsNotificationsSubtitle,
-                        accentColor: currentTheme.color,
-                        badge: ref.watch(notificationFilterProvider).totalCount,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            SmoothForwardRoute(
-                              child: const NotificationFeedScreen(),
-                            ),
-                          );
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  _buildSettingsSection(
-                    title: l10n.settingsSectionSystem,
-                    accentColor: currentTheme.color,
-                    items: [
-                      _buildSettingsItem(
-                        icon: Icons.home,
-                        title: l10n.settingsChangeDefaultLauncher,
-                        subtitle: l10n.settingsChangeDefaultLauncherSubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          _openHomeLauncherSettings(context);
-                        },
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.folder_copy_rounded,
-                        title: l10n.settingsAppFolders,
-                        subtitle: l10n.settingsAppFoldersSubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          Navigator.push(context, MaterialPageRoute(builder: (context) => const FolderSettingsScreen()));
-                        },
-                        isLight: isLight,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  _buildSettingsSection(
-                    title: l10n.settingsSectionSupport,
-                    accentColor: currentTheme.color,
-                    items: [
-                      _buildSettingsItem(
-                        icon: Icons.groups_rounded,
-                        title: l10n.settingsWhatsAppCommunity,
-                        subtitle: l10n.settingsWhatsAppCommunitySubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () => launchUrl(Uri.parse('https://chat.whatsapp.com/FY0RsAPri7sENTWFtxC1GK'), mode: LaunchMode.externalApplication),
-                        isLight: isLight,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  _buildSettingsSection(
-                    title: l10n.settingsSectionData,
-                    accentColor: currentTheme.color,
-                    items: [
-                      _buildSettingsItem(
-                        icon: Icons.download_for_offline_rounded,
-                        title: l10n.settingsExportAllData,
-                        subtitle: l10n.settingsExportAllDataSubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () => _exportData(context),
-                      
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.download_rounded,
-                        title: l10n.settingsImportData,
-                        subtitle: l10n.settingsImportDataSubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () => _importData(context, ref),
-                      
-                        isLight: isLight,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-
-                  _buildSettingsSection(
-                    title: l10n.settingsSectionHadithOffline,
-                    accentColor: currentTheme.color,
-                    items: [
-                      _buildSettingsItem(
-                        icon: Icons.cloud_download_rounded,
-                        title: l10n.settingsDownloadBooks,
-                        subtitle: l10n.settingsDownloadBooksSubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () => _showHadithDownloadDialog(context, ref, currentTheme.color),
-                      
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.delete_sweep_rounded,
-                        title: l10n.settingsClearOfflineHadiths,
-                        subtitle: l10n.settingsSavedOfflineCount(ref.watch(offlineContentProvider).hadithsDownloaded),
-                        accentColor: Colors.red.shade400,
-                        onTap: () => _confirmClearHadithCache(context, ref),
-                      
-                        isLight: isLight,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-
-                  _buildSettingsSection(
-                    title: l10n.settingsSectionAbout,
-                    accentColor: currentTheme.color,
-                    items: [
-                      _buildSettingsItem(
-                        icon: Icons.info_outline,
-                        title: l10n.settingsVersion,
-                        subtitle: '1.2.3',
-                        accentColor: currentTheme.color,
-                        onTap: null,
-                      
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.security_outlined,
-                        title: l10n.settingsAppPermissions,
-                        subtitle: l10n.settingsAppPermissionsSubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothForwardRoute(
-                              child: const AppPermissionsScreen(),
-                            ),
-                          );
-                        },
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.privacy_tip_outlined,
-                        title: l10n.settingsPrivacyPolicy,
-                        subtitle: l10n.settingsPrivacyPolicySubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothForwardRoute(
-                              child: const PrivacyPolicyScreen(),
-                            ),
-                          );
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.menu_book,
-                        title: l10n.settingsCreditsLicenses,
-                        subtitle: l10n.settingsCreditsLicensesSubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            SmoothForwardRoute(
-                              child: const CreditsScreen(),
-                            ),
-                          );
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                      _buildSettingsItem(
-                        icon: Icons.source_outlined,
-                        title: l10n.settingsOpenSourceLicenses,
-                        subtitle: l10n.settingsOpenSourceLicensesSubtitle,
-                        accentColor: currentTheme.color,
-                        onTap: () {
-                          showAboutDialog(
-                            context: context,
-                            applicationName: l10n.appTitle,
-                            applicationVersion: '1.2.3',
-                            applicationIcon: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Image.asset(
-                                'assets/app_icon.png',
-                                width: 32,
-                                height: 32,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            applicationLegalese: l10n.settingsLegalese,
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const SizedBox(height: 12),
                               Text(
-                                l10n.settingsAboutBody,
+                                l10n.appearanceTitle,
                                 style: TextStyle(
-                                  color: (!isLight) ? Colors.white70 : Colors.black87,
+                                  color: context.sukoonColors.textPrimary,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
+                              const SizedBox(height: 14),
+                              const AppearanceSelector(),
                             ],
-                          );
-                        },
-                      
-                        isLight: isLight,
-                      ),
-                    ],
-                  ),
+                          ),
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.font_download,
+                          title: l10n.settingsFontStyle,
+                          subtitle:
+                              '${l10n.fontDisplayName(currentFont.name)} · ${l10n.fontCategoryLabel(currentFont.category)}',
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              SmoothForwardRoute(
+                                child: const FontPickerScreen(),
+                              ),
+                            );
+                          },
 
-                  // ── Bottom branding footer ──────────────────────
-                  const SizedBox(height: 36),
-                  Center(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.asset(
-                            'assets/app_icon.png',
-                            width: 22,
-                            height: 22,
-                            fit: BoxFit.cover,
+                          isLight: isLight,
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.format_size,
+                          title: l10n.settingsFontSize,
+                          subtitle: l10n.fontSizePresetLabel(
+                            fontSizePreset.scale,
+                            fontSizePreset.name,
+                          ),
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            _showFontSizeDialog(context, ref);
+                          },
+
+                          isLight: isLight,
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.access_time,
+                          title: l10n.settingsClockStyle,
+                          subtitle: l10n.clockStyleName(currentClockStyle),
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              SmoothForwardRoute(
+                                child: const ClockStylePickerScreen(),
+                              ),
+                            );
+                          },
+
+                          isLight: isLight,
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.schedule,
+                          title: l10n.settingsTimeFormat,
+                          subtitle: l10n.timeFormatName(currentTimeFormat),
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            _showTimeFormatDialog(
+                              context,
+                              ref,
+                              currentTimeFormat,
+                            );
+                          },
+
+                          isLight: isLight,
+                        ),
+                        _buildPageIndicatorToggle(context, ref),
+                        _buildStatusBarToggle(context, ref),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    _buildGesturesSection(context, ref),
+                    const SizedBox(height: 24),
+                    _buildSettingsSection(
+                      title: l10n.settingsSectionWidgets,
+                      accentColor: currentTheme.color,
+                      items: [
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.visibility_off_outlined,
+                          title: l10n.settingsHiddenApps,
+                          subtitle: l10n.settingsHiddenAppsSubtitle,
+                          accentColor: currentTheme.color,
+                          isLight: isLight,
+                          onTap: () => showModalBottomSheet<void>(
+                            context: context,
+                            builder: (_) => SafeArea(
+                              child: Consumer(
+                                builder: (_, ref, _) {
+                                  final apps = ref.watch(hiddenAppsProvider);
+                                  return ListView(
+                                    shrinkWrap: true,
+                                    children: [
+                                      ListTile(
+                                        title: Text(l10n.settingsHiddenApps),
+                                      ),
+                                      if (apps.isEmpty)
+                                        ListTile(
+                                          title: Text(
+                                            l10n.settingsNoHiddenApps,
+                                          ),
+                                        ),
+                                      for (final app in apps)
+                                        ListTile(
+                                          title: Text(app.displayName),
+                                          trailing: TextButton(
+                                            onPressed: () => ref
+                                                .read(
+                                                  installedAppsProvider
+                                                      .notifier,
+                                                )
+                                                .unhideApp(app.packageName),
+                                            child: Text(l10n.settingsUnhide),
+                                          ),
+                                        ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n.appTitle,
-                          style: TextStyle(
-                            color: primaryText.withValues(alpha: 0.3),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.2),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '· v1.2.3',
-                          style: TextStyle(
-                            color: primaryText.withValues(alpha: 0.18),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                          ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.star_rounded,
+                          title: l10n.settingsManageFavorites,
+                          subtitle: l10n.settingsManageFavoritesSubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              SmoothForwardRoute(
+                                child: const FavoritePickerScreen(),
+                              ),
+                            );
+                          },
+
+                          isLight: isLight,
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                ],
+                    const SizedBox(height: 24),
+                    _buildSettingsSection(
+                      title: l10n.settingsSectionDigitalWellbeing,
+                      accentColor: currentTheme.color,
+                      items: [
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.timer_outlined,
+                          title: l10n.settingsInAppTimeReminder,
+                          subtitle: l10n.settingsInAppTimeReminderSubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              SmoothForwardRoute(child: const AppTimerScreen()),
+                            );
+                          },
+
+                          isLight: isLight,
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.notifications_outlined,
+                          title: l10n.settingsNotifications,
+                          subtitle: l10n.settingsNotificationsSubtitle,
+                          accentColor: currentTheme.color,
+                          badge: ref
+                              .watch(notificationFilterProvider)
+                              .totalCount,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              SmoothForwardRoute(
+                                child: const NotificationFeedScreen(),
+                              ),
+                            );
+                          },
+
+                          isLight: isLight,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    _buildSettingsSection(
+                      title: l10n.settingsSectionSystem,
+                      accentColor: currentTheme.color,
+                      items: [
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.home,
+                          title: l10n.settingsChangeDefaultLauncher,
+                          subtitle: l10n.settingsChangeDefaultLauncherSubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            _openHomeLauncherSettings(context);
+                          },
+                          isLight: isLight,
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.folder_copy_rounded,
+                          title: l10n.settingsAppFolders,
+                          subtitle: l10n.settingsAppFoldersSubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const FolderSettingsScreen(),
+                              ),
+                            );
+                          },
+                          isLight: isLight,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    _buildSettingsSection(
+                      title: l10n.settingsSectionSupport,
+                      accentColor: currentTheme.color,
+                      items: [
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.groups_rounded,
+                          title: l10n.settingsWhatsAppCommunity,
+                          subtitle: l10n.settingsWhatsAppCommunitySubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () => launchUrl(
+                            Uri.parse(
+                              'https://chat.whatsapp.com/FY0RsAPri7sENTWFtxC1GK',
+                            ),
+                            mode: LaunchMode.externalApplication,
+                          ),
+                          isLight: isLight,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    _buildSettingsSection(
+                      title: l10n.settingsSectionData,
+                      accentColor: currentTheme.color,
+                      items: [
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.download_for_offline_rounded,
+                          title: l10n.settingsExportAllData,
+                          subtitle: l10n.settingsExportAllDataSubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () => _exportData(context),
+
+                          isLight: isLight,
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.download_rounded,
+                          title: l10n.settingsImportData,
+                          subtitle: l10n.settingsImportDataSubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () => _importData(context, ref),
+
+                          isLight: isLight,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+
+                    _buildSettingsSection(
+                      title: l10n.settingsSectionHadithOffline,
+                      accentColor: currentTheme.color,
+                      items: [
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.cloud_download_rounded,
+                          title: l10n.settingsDownloadBooks,
+                          subtitle: l10n.settingsDownloadBooksSubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () => _showHadithDownloadDialog(
+                            context,
+                            ref,
+                            currentTheme.color,
+                          ),
+
+                          isLight: isLight,
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.delete_sweep_rounded,
+                          title: l10n.settingsClearOfflineHadiths,
+                          subtitle: l10n.settingsSavedOfflineCount(
+                            ref.watch(offlineContentProvider).hadithsDownloaded,
+                          ),
+                          accentColor: Colors.red.shade400,
+                          onTap: () => _confirmClearHadithCache(context, ref),
+
+                          isLight: isLight,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+
+                    _buildSettingsSection(
+                      title: l10n.settingsSectionAbout,
+                      accentColor: currentTheme.color,
+                      items: [
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.info_outline,
+                          title: l10n.settingsVersion,
+                          subtitle: '1.2.3',
+                          accentColor: currentTheme.color,
+                          onTap: null,
+
+                          isLight: isLight,
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.security_outlined,
+                          title: l10n.settingsAppPermissions,
+                          subtitle: l10n.settingsAppPermissionsSubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              SmoothForwardRoute(
+                                child: const AppPermissionsScreen(),
+                              ),
+                            );
+                          },
+                          isLight: isLight,
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.privacy_tip_outlined,
+                          title: l10n.settingsPrivacyPolicy,
+                          subtitle: l10n.settingsPrivacyPolicySubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              SmoothForwardRoute(
+                                child: const PrivacyPolicyScreen(),
+                              ),
+                            );
+                          },
+
+                          isLight: isLight,
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.menu_book,
+                          title: l10n.settingsCreditsLicenses,
+                          subtitle: l10n.settingsCreditsLicensesSubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              SmoothForwardRoute(child: const CreditsScreen()),
+                            );
+                          },
+
+                          isLight: isLight,
+                        ),
+                        _buildSettingsItem(
+                          context,
+                          icon: Icons.source_outlined,
+                          title: l10n.settingsOpenSourceLicenses,
+                          subtitle: l10n.settingsOpenSourceLicensesSubtitle,
+                          accentColor: currentTheme.color,
+                          onTap: () {
+                            showAboutDialog(
+                              context: context,
+                              applicationName: l10n.appTitle,
+                              applicationVersion: '1.2.3',
+                              applicationIcon: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Image.asset(
+                                  'assets/app_icon.png',
+                                  width: 32,
+                                  height: 32,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              applicationLegalese: l10n.settingsLegalese,
+                              children: [
+                                const SizedBox(height: 12),
+                                Text(
+                                  l10n.settingsAboutBody,
+                                  style: TextStyle(
+                                    color: (!isLight)
+                                        ? context.sukoonColors.textPrimary
+                                              .withValues(alpha: .7)
+                                        : Colors.black87,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+
+                          isLight: isLight,
+                        ),
+                      ],
+                    ),
+
+                    // ── Bottom branding footer ──────────────────────
+                    const SizedBox(height: 36),
+                    Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.asset(
+                              'assets/app_icon.png',
+                              width: 22,
+                              height: 22,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.appTitle,
+                            style: TextStyle(
+                              color: context.sukoonColors.textMuted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                                context,
+                                0.2,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '· v1.2.3',
+                            style: TextStyle(
+                              color: context.sukoonColors.textMuted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
@@ -535,36 +586,9 @@ class SettingsScreen extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(context.l10n.settingsLauncherSettingsError(e.toString())),
-            backgroundColor: Colors.red.shade700,
-          ),
-        );
-      }
-    }
-  }
-
-  void _openWhatsAppContact(BuildContext context) async {
-    const phone = '918171114186';
-    const message = 'Hi! I\'m using Sukoon Launcher and I have a feature request / feedback:';
-    final uri = Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(message)}');
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.settingsWhatsAppNotInstalled),
-              backgroundColor: Colors.red.shade700,
+            content: Text(
+              context.l10n.settingsLauncherSettingsError(e.toString()),
             ),
-          );
-        }
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.settingsErrorWithDetails(e.toString())),
             backgroundColor: Colors.red.shade700,
           ),
         );
@@ -584,52 +608,103 @@ class SettingsScreen extends ConsumerWidget {
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
               return AlertDialog(
-                backgroundColor: const Color(0xFF1A1A1A),
-                title: Text(l10n.settingsPreparingExport, style: const TextStyle(color: Colors.white)),
-                content: const SizedBox(
+                backgroundColor: context.sukoonColors.surface,
+                title: Text(
+                  l10n.settingsPreparingExport,
+                  style: TextStyle(color: context.sukoonColors.textPrimary),
+                ),
+                content: SizedBox(
                   height: 60,
-                  child: Center(child: CircularProgressIndicator(color: Colors.white70)),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: .7,
+                      ),
+                    ),
+                  ),
                 ),
               );
             }
 
             final summary = snapshot.data!;
             return AlertDialog(
-              backgroundColor: const Color(0xFF1A1A1A),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: Text(l10n.settingsExportDataTitle, style: const TextStyle(color: Colors.white, fontSize: 18)),
+              backgroundColor: context.sukoonColors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Text(
+                l10n.settingsExportDataTitle,
+                style: TextStyle(
+                  color: context.sukoonColors.textPrimary,
+                  fontSize: 18,
+                ),
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     l10n.settingsYourDataToExport,
-                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+                    style: TextStyle(
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: .7,
+                      ),
+                      fontSize: 14,
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  ...summary.entries.where((e) => e.value > 0).map((e) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(e.key, style: const TextStyle(color: Colors.white60, fontSize: 13)),
-                        Text('${e.value}', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                      ],
-                    ),
-                  )),
+                  ...summary.entries
+                      .where((e) => e.value > 0)
+                      .map(
+                        (e) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                e.key,
+                                style: TextStyle(
+                                  color: context.sukoonColors.textSecondary,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              Text(
+                                '${e.value}',
+                                style: TextStyle(
+                                  color: context.sukoonColors.textPrimary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                   if (summary.values.every((v) => v == 0))
-                    Text(l10n.settingsNoDataFoundYet, style: const TextStyle(color: Colors.white38, fontSize: 13)),
+                    Text(
+                      l10n.settingsNoDataFoundYet,
+                      style: TextStyle(
+                        color: context.sukoonColors.textMuted,
+                        fontSize: 13,
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   Text(
                     l10n.settingsExportFooterNote,
-                    style: const TextStyle(color: Colors.white38, fontSize: 12),
+                    style: TextStyle(
+                      color: context.sukoonColors.textMuted,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text(l10n.commonCancel, style: const TextStyle(color: Colors.white54)),
+                  child: Text(
+                    l10n.commonCancel,
+                    style: TextStyle(color: context.sukoonColors.textSecondary),
+                  ),
                 ),
                 TextButton(
                   onPressed: () async {
@@ -640,7 +715,7 @@ class SettingsScreen extends ConsumerWidget {
                       SnackBar(
                         content: Text(l10n.settingsSavingBackup),
                         duration: const Duration(seconds: 3),
-                        backgroundColor: const Color(0xFF2A2A2A),
+                        backgroundColor: context.sukoonColors.surfaceRaised,
                       ),
                     );
 
@@ -657,15 +732,25 @@ class SettingsScreen extends ConsumerWidget {
 
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(success
-                            ? '$location\n$savedPath'
-                            : l10n.settingsExportFailed),
-                        backgroundColor: success ? Colors.green.shade700 : Colors.red.shade700,
+                        content: Text(
+                          success
+                              ? '$location\n$savedPath'
+                              : l10n.settingsExportFailed,
+                        ),
+                        backgroundColor: success
+                            ? Colors.green.shade700
+                            : Colors.red.shade700,
                         duration: const Duration(seconds: 5),
                       ),
                     );
                   },
-                  child: Text(l10n.settingsSaveToDownloads, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                  child: Text(
+                    l10n.settingsSaveToDownloads,
+                    style: TextStyle(
+                      color: context.sukoonColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             );
@@ -681,21 +766,40 @@ class SettingsScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(l10n.settingsImportData, style: const TextStyle(color: Colors.white, fontSize: 18)),
+        title: Text(
+          l10n.settingsImportData,
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary,
+            fontSize: 18,
+          ),
+        ),
         content: Text(
           l10n.settingsImportConfirmBody,
-          style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.5),
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary.withValues(alpha: .7),
+            fontSize: 14,
+            height: 1.5,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.commonCancel, style: const TextStyle(color: Colors.white54)),
+            child: Text(
+              l10n.commonCancel,
+              style: TextStyle(color: context.sukoonColors.textSecondary),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.settingsChooseFile, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+            child: Text(
+              l10n.settingsChooseFile,
+              style: TextStyle(
+                color: context.sukoonColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ],
       ),
@@ -707,7 +811,7 @@ class SettingsScreen extends ConsumerWidget {
       SnackBar(
         content: Text(l10n.settingsImportingData),
         duration: const Duration(seconds: 10),
-        backgroundColor: const Color(0xFF2A2A2A),
+        backgroundColor: context.sukoonColors.surfaceRaised,
       ),
     );
 
@@ -740,8 +844,7 @@ class SettingsScreen extends ConsumerWidget {
       ref.invalidate(screenTimeProvider);
       ref.invalidate(notificationFilterProvider);
       ref.invalidate(fastingProvider);
-      ref.invalidate(themeColorProvider);
-      ref.invalidate(wallpaperProvider);
+      ref.invalidate(appearanceProvider);
       ref.invalidate(clockStyleProvider);
       ref.invalidate(fontProvider);
       ref.invalidate(fontSizeProvider);
@@ -752,27 +855,43 @@ class SettingsScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           isError ? l10n.settingsImportFailed : l10n.settingsImportComplete,
-          style: const TextStyle(color: Colors.white, fontSize: 18),
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary,
+            fontSize: 18,
+          ),
         ),
         content: Text(
-          isError ? result.replaceFirst('Error: ', '') : l10n.settingsImportRefreshed(result.replaceAll('ok:', '')),
-          style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.5),
+          isError
+              ? result.replaceFirst('Error: ', '')
+              : l10n.settingsImportRefreshed(result.replaceAll('ok:', '')),
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary.withValues(alpha: .7),
+            fontSize: 14,
+            height: 1.5,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.commonOk, style: const TextStyle(color: Colors.white)),
+            child: Text(
+              l10n.commonOk,
+              style: TextStyle(color: context.sukoonColors.textPrimary),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context, {required bool isLight, required Color primaryText}) {
+  Widget _buildHeader(
+    BuildContext context, {
+    required bool isLight,
+    required Color primaryText,
+  }) {
     final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -794,25 +913,27 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 14),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.settingsTitle,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: primaryText.withValues(alpha: 0.9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.settingsTitle,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: primaryText.withValues(alpha: 0.9),
+                  ),
                 ),
-              ),
-              Text(
-                l10n.settingsSubtitle,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: primaryText.withValues(alpha: 0.35),
+                Text(
+                  l10n.settingsSubtitle,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: context.sukoonColors.textMuted,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -842,13 +963,18 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 11,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
-                    fontWeight: FontWeight.w600,
-                    color: accent.withValues(alpha: 0.6),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 11,
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        1.5,
+                      ),
+                      fontWeight: FontWeight.w600,
+                      color: accent.withValues(alpha: 0.6),
+                    ),
                   ),
                 ),
               ],
@@ -867,17 +993,15 @@ class SettingsScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF141414),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(
-            color: accent.withValues(alpha: 0.15),
-          ),
+          side: BorderSide(color: accent.withValues(alpha: 0.15)),
         ),
         title: Text(
           l10n.languageSettingTitle,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary,
             fontSize: 17,
             fontWeight: FontWeight.w600,
           ),
@@ -895,8 +1019,10 @@ class SettingsScreen extends ConsumerWidget {
                 title,
                 style: TextStyle(
                   color: isSelected
-                      ? Colors.white
-                      : Colors.white.withValues(alpha: 0.65),
+                      ? context.sukoonColors.textPrimary
+                      : context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.65,
+                        ),
                   fontSize: 15,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 ),
@@ -905,7 +1031,7 @@ class SettingsScreen extends ConsumerWidget {
                   ? Text(
                       subtitle,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.4),
+                        color: context.sukoonColors.textMuted,
                         fontSize: 12,
                       ),
                     )
@@ -930,17 +1056,15 @@ class SettingsScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF141414),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(
-            color: accent.withValues(alpha: 0.15),
-          ),
+          side: BorderSide(color: accent.withValues(alpha: 0.15)),
         ),
         title: Text(
           l10n.settingsFontSize,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary,
             fontSize: 17,
             fontWeight: FontWeight.w600,
           ),
@@ -953,15 +1077,14 @@ class SettingsScreen extends ConsumerWidget {
               title: Text(
                 l10n.fontSizePresetLabel(preset.scale, preset.name),
                 style: TextStyle(
-                  color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.6),
+                  color: isSelected
+                      ? context.sukoonColors.textPrimary
+                      : context.sukoonColors.textPrimary.withValues(alpha: 0.6),
                   fontSize: 14 * preset.scale,
                 ),
               ),
               trailing: isSelected
-                  ? Icon(
-                      Icons.check_rounded,
-                      color: accent,
-                    )
+                  ? Icon(Icons.check_rounded, color: accent)
                   : null,
               onTap: () {
                 ref.read(fontSizeProvider.notifier).setFontSize(preset.scale);
@@ -989,15 +1112,22 @@ class SettingsScreen extends ConsumerWidget {
     String subtitleFor(SwipeAction action, String? pkg) {
       if (action == SwipeAction.openApp && pkg != null) {
         final match = allApps.where((a) => a.packageName == pkg);
-        if (match.isNotEmpty) return '${l10n.swipeActionLabel(action)} · ${match.first.appName}';
+        if (match.isNotEmpty) {
+          return '${l10n.swipeActionLabel(action)} · ${match.first.appName}';
+        }
       }
       return l10n.swipeActionLabel(action);
     }
 
     String doubleTapSubtitle() {
-      if (doubleTapConfig.action == DoubleTapAction.openApp && doubleTapConfig.appPackage != null) {
-        final match = allApps.where((a) => a.packageName == doubleTapConfig.appPackage);
-        if (match.isNotEmpty) return '${l10n.doubleTapLabel(doubleTapConfig.action)} · ${match.first.appName}';
+      if (doubleTapConfig.action == DoubleTapAction.openApp &&
+          doubleTapConfig.appPackage != null) {
+        final match = allApps.where(
+          (a) => a.packageName == doubleTapConfig.appPackage,
+        );
+        if (match.isNotEmpty) {
+          return '${l10n.doubleTapLabel(doubleTapConfig.action)} · ${match.first.appName}';
+        }
       }
       return l10n.doubleTapLabel(doubleTapConfig.action);
     }
@@ -1007,49 +1137,58 @@ class SettingsScreen extends ConsumerWidget {
       accentColor: accent,
       items: [
         _buildSettingsItem(
+          context,
           icon: Icons.arrow_downward_rounded,
           title: l10n.settingsSwipeDown,
-          subtitle: subtitleFor(swipeConfig.swipeDown, swipeConfig.swipeDownApp),
+          subtitle: subtitleFor(
+            swipeConfig.swipeDown,
+            swipeConfig.swipeDownApp,
+          ),
           accentColor: accent,
           onTap: () => showSwipeActionPicker(
-            context, ref,
+            context,
+            ref,
             direction: l10n.settingsSwipeDown,
             current: swipeConfig.swipeDown,
-            onSelect: (a, {String? appPackage}) =>
-                ref.read(swipeGestureProvider.notifier).setSwipeDown(a, appPackage: appPackage),
+            onSelect: (a, {String? appPackage}) => ref
+                .read(swipeGestureProvider.notifier)
+                .setSwipeDown(a, appPackage: appPackage),
           ),
-        
+
           isLight: isLight,
         ),
         _buildSettingsItem(
+          context,
           icon: Icons.arrow_upward_rounded,
           title: l10n.settingsSwipeUp,
           subtitle: subtitleFor(swipeConfig.swipeUp, swipeConfig.swipeUpApp),
           accentColor: accent,
           onTap: () => showSwipeActionPicker(
-            context, ref,
+            context,
+            ref,
             direction: l10n.settingsSwipeUp,
             current: swipeConfig.swipeUp,
-            onSelect: (a, {String? appPackage}) =>
-                ref.read(swipeGestureProvider.notifier).setSwipeUp(a, appPackage: appPackage),
+            onSelect: (a, {String? appPackage}) => ref
+                .read(swipeGestureProvider.notifier)
+                .setSwipeUp(a, appPackage: appPackage),
           ),
-        
+
           isLight: isLight,
         ),
         _buildSettingsItem(
+          context,
           icon: Icons.touch_app_rounded,
           title: l10n.settingsDoubleTap,
           subtitle: doubleTapSubtitle(),
           accentColor: accent,
           onTap: () => _showDoubleTapActionPicker(context, ref),
-        
+
           isLight: isLight,
         ),
         _buildKeyboardAutoOpenToggle(context, ref, accent),
       ],
     );
   }
-
 
   void _showDoubleTapActionPicker(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -1068,111 +1207,137 @@ class SettingsScreen extends ConsumerWidget {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF121212),
+      backgroundColor: context.sukoonColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        final bottomPad = MediaQuery.of(ctx).viewInsets.bottom + MediaQuery.of(ctx).padding.bottom + 16;
+        final bottomPad =
+            MediaQuery.of(ctx).viewInsets.bottom +
+            MediaQuery.of(ctx).padding.bottom +
+            16;
         return SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 24, 20, bottomPad),
           child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.settingsDoubleTap,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.85),
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.settingsDoubleTap,
+                style: TextStyle(
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.85,
+                  ),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              l10n.settingsDoubleTapChooseHint,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.35),
-                fontSize: 12,
+              const SizedBox(height: 6),
+              Text(
+                l10n.settingsDoubleTapChooseHint,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: context.sukoonColors.textMuted,
+                  fontSize: 12,
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-            ...DoubleTapAction.values.map((action) {
-              final selected = action == current;
-              return GestureDetector(
-                onTap: () {
-                  if (action == DoubleTapAction.openApp) {
-                    Navigator.pop(ctx);
-                    _showAppPickerForDoubleTap(context, ref);
-                  } else {
-                    ref.read(doubleTapProvider.notifier).setAction(action);
-                    Navigator.pop(ctx);
-                  }
-                },
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 6),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? gold.withValues(alpha: 0.12)
-                        : Colors.white.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
+              const SizedBox(height: 20),
+              ...DoubleTapAction.values.map((action) {
+                final selected = action == current;
+                return GestureDetector(
+                  onTap: () {
+                    if (action == DoubleTapAction.openApp) {
+                      Navigator.pop(ctx);
+                      _showAppPickerForDoubleTap(context, ref);
+                    } else {
+                      ref.read(doubleTapProvider.notifier).setAction(action);
+                      Navigator.pop(ctx);
+                    }
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
                       color: selected
-                          ? gold.withValues(alpha: 0.35)
-                          : Colors.white.withValues(alpha: 0.05),
+                          ? gold.withValues(alpha: 0.12)
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.03,
+                            ),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: selected
+                            ? gold.withValues(alpha: 0.35)
+                            : context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.05,
+                              ),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? gold.withValues(alpha: 0.12)
+                                : context.sukoonColors.textPrimary.withValues(
+                                    alpha: 0.04,
+                                  ),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            emojiMap[action] ?? Icons.touch_app_rounded,
+                            size: 18,
+                            color: selected
+                                ? gold
+                                : context.sukoonColors.textPrimary.withValues(
+                                    alpha: 0.55,
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.doubleTapLabel(action),
+                                style: TextStyle(
+                                  color: selected
+                                      ? gold
+                                      : context.sukoonColors.textPrimary
+                                            .withValues(alpha: 0.8),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                l10n.doubleTapDescription(action),
+                                style: TextStyle(
+                                  color: context.sukoonColors.textMuted,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (selected)
+                          Icon(
+                            Icons.check_circle_rounded,
+                            color: gold.withValues(alpha: 0.8),
+                            size: 20,
+                          ),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? gold.withValues(alpha: 0.12)
-                              : Colors.white.withValues(alpha: 0.04),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(emojiMap[action] ?? Icons.touch_app_rounded,
-                            size: 18,
-                            color: selected ? gold : Colors.white.withValues(alpha: 0.55)),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.doubleTapLabel(action),
-                              style: TextStyle(
-                                color: selected ? gold : Colors.white.withValues(alpha: 0.8),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.doubleTapDescription(action),
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.35),
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (selected)
-                        Icon(Icons.check_circle_rounded,
-                            color: gold.withValues(alpha: 0.8), size: 20),
-                    ],
-                  ),
-                ),
-              );
-            }),
-          ],
-        ),
+                );
+              }),
+            ],
+          ),
         );
       },
     );
@@ -1185,7 +1350,7 @@ class SettingsScreen extends ConsumerWidget {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF121212),
+      backgroundColor: context.sukoonColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -1193,14 +1358,22 @@ class SettingsScreen extends ConsumerWidget {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setState) {
-            final query = ArabicTextUtils.normalizeForSearch(searchController.text);
+            final query = ArabicTextUtils.normalizeForSearch(
+              searchController.text,
+            );
             final filtered = query.isEmpty
                 ? allApps
                 : allApps
-                    .where((a) =>
-                        ArabicTextUtils.normalizeForSearch(a.appName).contains(query) ||
-                        ArabicTextUtils.normalizeForSearch(a.displayName).contains(query))
-                    .toList();
+                      .where(
+                        (a) =>
+                            ArabicTextUtils.normalizeForSearch(
+                              a.appName,
+                            ).contains(query) ||
+                            ArabicTextUtils.normalizeForSearch(
+                              a.displayName,
+                            ).contains(query),
+                      )
+                      .toList();
 
             return DraggableScrollableSheet(
               initialChildSize: 0.65,
@@ -1214,7 +1387,9 @@ class SettingsScreen extends ConsumerWidget {
                     Text(
                       l10n.settingsChooseAppTitle,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.85,
+                        ),
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1223,7 +1398,7 @@ class SettingsScreen extends ConsumerWidget {
                     Text(
                       l10n.settingsChooseAppDoubleTapSubtitle,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.35),
+                        color: context.sukoonColors.textMuted,
                         fontSize: 12,
                       ),
                     ),
@@ -1231,18 +1406,35 @@ class SettingsScreen extends ConsumerWidget {
                     TextField(
                       controller: searchController,
                       onChanged: (_) => setState(() {}),
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 14),
+                      style: TextStyle(
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.85,
+                        ),
+                        fontSize: 14,
+                      ),
                       decoration: InputDecoration(
                         hintText: l10n.commonSearchApps,
-                        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.25)),
-                        prefixIcon: Icon(Icons.search, color: Colors.white.withValues(alpha: 0.3), size: 20),
+                        hintStyle: TextStyle(
+                          color: context.sukoonColors.textMuted,
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.3,
+                          ),
+                          size: 20,
+                        ),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.05,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
                         ),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -1254,23 +1446,30 @@ class SettingsScreen extends ConsumerWidget {
                           final app = filtered[i];
                           return GestureDetector(
                             onTap: () {
-                              ref.read(doubleTapProvider.notifier).setAction(
-                                DoubleTapAction.openApp,
-                                appPackage: app.packageName,
-                              );
+                              ref
+                                  .read(doubleTapProvider.notifier)
+                                  .setAction(
+                                    DoubleTapAction.openApp,
+                                    appPackage: app.packageName,
+                                  );
                               Navigator.pop(ctx);
                             },
                             child: Container(
                               margin: const EdgeInsets.only(bottom: 4),
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 13,
+                              ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.03),
+                                color: context.sukoonColors.textPrimary
+                                    .withValues(alpha: 0.03),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
                                 app.appName,
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.8),
+                                  color: context.sukoonColors.textPrimary
+                                      .withValues(alpha: 0.8),
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -1290,7 +1489,8 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSettingsItem({
+  Widget _buildSettingsItem(
+    BuildContext context, {
     IconData? icon,
     Widget? iconWidget,
     required String title,
@@ -1301,10 +1501,8 @@ class SettingsScreen extends ConsumerWidget {
     bool isLight = false,
   }) {
     final accent = accentColor ?? const Color(0xFFC2A366);
-    final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
-    final itemBg = isLight
-        ? Colors.black.withValues(alpha: 0.04)
-        : Colors.white.withValues(alpha: 0.03);
+    final primaryText = context.sukoonColors.textPrimary;
+    final itemBg = context.sukoonColors.surface;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1332,25 +1530,34 @@ class SettingsScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(9),
                           child: iconWidget,
                         )
-                      : Icon(icon ?? Icons.circle_outlined,
-                          color: accent.withValues(alpha: 0.6), size: 18),
+                      : Icon(
+                          icon ?? Icons.circle_outlined,
+                          color: accent.withValues(alpha: 0.6),
+                          size: 18,
+                        ),
                 ),
                 if (badge > 0)
                   PositionedDirectional(
                     top: -4,
                     end: -4,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1,
+                      ),
                       decoration: BoxDecoration(
                         color: accent,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                      constraints: const BoxConstraints(
+                        minWidth: 16,
+                        minHeight: 16,
+                      ),
                       child: Center(
                         child: Text(
                           badge > 99 ? '99+' : '$badge',
-                          style: const TextStyle(
-                            color: Colors.black,
+                          style: TextStyle(
+                            color: context.sukoonColors.onAccent,
                             fontSize: 9,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1377,7 +1584,7 @@ class SettingsScreen extends ConsumerWidget {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: primaryText.withValues(alpha: 0.35),
+                      color: context.sukoonColors.textMuted,
                       fontSize: 12,
                     ),
                   ),
@@ -1400,15 +1607,10 @@ class SettingsScreen extends ConsumerWidget {
     final isEnabled = ref.watch(pageIndicatorProvider);
     final themeColor = ref.watch(themeColorProvider);
     final accent = themeColor.color;
-    final isLight = themeColor.isLight;
-    final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
-    final itemBg = isLight
-        ? Colors.black.withValues(alpha: 0.04)
-        : Colors.white.withValues(alpha: 0.03);
-    final toggleTrackOff = isLight
-        ? Colors.black.withValues(alpha: 0.12)
-        : Colors.white.withValues(alpha: 0.1);
-    final toggleThumbOff = isLight ? Colors.black.withValues(alpha: 0.3) : Colors.white38;
+    final primaryText = context.sukoonColors.textPrimary;
+    final itemBg = context.sukoonColors.surface;
+    final toggleTrackOff = context.sukoonColors.border;
+    final toggleThumbOff = context.sukoonColors.textMuted;
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -1425,8 +1627,11 @@ class SettingsScreen extends ConsumerWidget {
               color: accent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(Icons.more_horiz_rounded,
-                color: accent.withValues(alpha: 0.6), size: 18),
+            child: Icon(
+              Icons.more_horiz_rounded,
+              color: accent.withValues(alpha: 0.6),
+              size: 18,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -1443,9 +1648,11 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  isEnabled ? context.l10n.settingsPageIndicatorOn : context.l10n.settingsPageIndicatorOff,
+                  isEnabled
+                      ? context.l10n.settingsPageIndicatorOn
+                      : context.l10n.settingsPageIndicatorOff,
                   style: TextStyle(
-                    color: primaryText.withValues(alpha: 0.35),
+                    color: context.sukoonColors.textMuted,
                     fontSize: 12,
                   ),
                 ),
@@ -1469,7 +1676,9 @@ class SettingsScreen extends ConsumerWidget {
               ),
               child: AnimatedAlign(
                 duration: const Duration(milliseconds: 200),
-                alignment: isEnabled ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+                alignment: isEnabled
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
                 child: Container(
                   width: 20,
                   height: 20,
@@ -1491,15 +1700,10 @@ class SettingsScreen extends ConsumerWidget {
     final isEnabled = settings.showStatusBar;
     final themeColor = ref.watch(themeColorProvider);
     final accent = themeColor.color;
-    final isLight = themeColor.isLight;
-    final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
-    final itemBg = isLight
-        ? Colors.black.withValues(alpha: 0.04)
-        : Colors.white.withValues(alpha: 0.03);
-    final toggleTrackOff = isLight
-        ? Colors.black.withValues(alpha: 0.12)
-        : Colors.white.withValues(alpha: 0.1);
-    final toggleThumbOff = isLight ? Colors.black.withValues(alpha: 0.3) : Colors.white38;
+    final primaryText = context.sukoonColors.textPrimary;
+    final itemBg = context.sukoonColors.surface;
+    final toggleTrackOff = context.sukoonColors.border;
+    final toggleThumbOff = context.sukoonColors.textMuted;
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -1516,8 +1720,11 @@ class SettingsScreen extends ConsumerWidget {
               color: accent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(Icons.signal_cellular_alt_rounded,
-                color: accent.withValues(alpha: 0.6), size: 18),
+            child: Icon(
+              Icons.signal_cellular_alt_rounded,
+              color: accent.withValues(alpha: 0.6),
+              size: 18,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -1534,9 +1741,11 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  isEnabled ? context.l10n.settingsStatusBarOn : context.l10n.settingsStatusBarOff,
+                  isEnabled
+                      ? context.l10n.settingsStatusBarOn
+                      : context.l10n.settingsStatusBarOff,
                   style: TextStyle(
-                    color: primaryText.withValues(alpha: 0.35),
+                    color: context.sukoonColors.textMuted,
                     fontSize: 12,
                   ),
                 ),
@@ -1545,7 +1754,9 @@ class SettingsScreen extends ConsumerWidget {
           ),
           GestureDetector(
             onTap: () {
-              ref.read(displaySettingsProvider.notifier).setShowStatusBar(!isEnabled);
+              ref
+                  .read(displaySettingsProvider.notifier)
+                  .setShowStatusBar(!isEnabled);
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
@@ -1560,7 +1771,9 @@ class SettingsScreen extends ConsumerWidget {
               ),
               child: AnimatedAlign(
                 duration: const Duration(milliseconds: 200),
-                alignment: isEnabled ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+                alignment: isEnabled
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
                 child: Container(
                   width: 20,
                   height: 20,
@@ -1577,18 +1790,16 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildKeyboardAutoOpenToggle(BuildContext context, WidgetRef ref, Color accent) {
-
+  Widget _buildKeyboardAutoOpenToggle(
+    BuildContext context,
+    WidgetRef ref,
+    Color accent,
+  ) {
     final isEnabled = ref.watch(keyboardAutoOpenProvider);
-    final isLight = ref.watch(themeColorProvider).isLight;
-    final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
-    final itemBg = isLight
-        ? Colors.black.withValues(alpha: 0.04)
-        : Colors.white.withValues(alpha: 0.03);
-    final toggleTrackOff = isLight
-        ? Colors.black.withValues(alpha: 0.12)
-        : Colors.white.withValues(alpha: 0.1);
-    final toggleThumbOff = isLight ? Colors.black.withValues(alpha: 0.3) : Colors.white38;
+    final primaryText = context.sukoonColors.textPrimary;
+    final itemBg = context.sukoonColors.surface;
+    final toggleTrackOff = context.sukoonColors.border;
+    final toggleThumbOff = context.sukoonColors.textMuted;
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -1605,8 +1816,11 @@ class SettingsScreen extends ConsumerWidget {
               color: accent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(Icons.keyboard_rounded,
-                color: accent.withValues(alpha: 0.6), size: 18),
+            child: Icon(
+              Icons.keyboard_rounded,
+              color: accent.withValues(alpha: 0.6),
+              size: 18,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -1623,9 +1837,11 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  isEnabled ? context.l10n.settingsAutoOpenKeyboardOn : context.l10n.settingsAutoOpenKeyboardOff,
+                  isEnabled
+                      ? context.l10n.settingsAutoOpenKeyboardOn
+                      : context.l10n.settingsAutoOpenKeyboardOff,
                   style: TextStyle(
-                    color: primaryText.withValues(alpha: 0.35),
+                    color: context.sukoonColors.textMuted,
                     fontSize: 12,
                   ),
                 ),
@@ -1649,7 +1865,9 @@ class SettingsScreen extends ConsumerWidget {
               ),
               child: AnimatedAlign(
                 duration: const Duration(milliseconds: 200),
-                alignment: isEnabled ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+                alignment: isEnabled
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
                 child: Container(
                   width: 20,
                   height: 20,
@@ -1677,17 +1895,15 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF141414),
+          backgroundColor: context.sukoonColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: accent.withValues(alpha: 0.15),
-            ),
+            side: BorderSide(color: accent.withValues(alpha: 0.15)),
           ),
           title: Text(
             l10n.settingsTimeFormat,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.sukoonColors.textPrimary,
               fontSize: 17,
               fontWeight: FontWeight.w600,
             ),
@@ -1735,14 +1951,12 @@ class SettingsScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
         decoration: BoxDecoration(
-          color: isSelected
-              ? gold.withValues(alpha: 0.08)
-              : Colors.transparent,
+          color: isSelected ? gold.withValues(alpha: 0.08) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected
                 ? gold.withValues(alpha: 0.3)
-                : Colors.white.withValues(alpha: 0.06),
+                : context.sukoonColors.textPrimary.withValues(alpha: 0.06),
             width: 1,
           ),
         ),
@@ -1752,7 +1966,7 @@ class SettingsScreen extends ConsumerWidget {
               isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
               color: isSelected
                   ? gold
-                  : Colors.white.withValues(alpha: 0.3),
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.3),
               size: 20,
             ),
             const SizedBox(width: 12),
@@ -1760,8 +1974,8 @@ class SettingsScreen extends ConsumerWidget {
               label,
               style: TextStyle(
                 color: isSelected
-                    ? Colors.white
-                    : Colors.white.withValues(alpha: 0.6),
+                    ? context.sukoonColors.textPrimary
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.6),
                 fontSize: 14,
               ),
             ),
@@ -1772,10 +1986,8 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Widget _buildRateUsBanner(BuildContext context, {required bool isLight}) {
-    final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
-    final bannerBg = isLight
-        ? Colors.black.withValues(alpha: 0.02)
-        : Colors.white.withValues(alpha: 0.02);
+    final primaryText = context.sukoonColors.textPrimary;
+    final bannerBg = context.sukoonColors.surface;
     return InkWell(
       onTap: () async {
         await showRateSukoonPage(context);
@@ -1824,7 +2036,7 @@ class SettingsScreen extends ConsumerWidget {
                   Text(
                     context.l10n.settingsRateSukoonSubtitle,
                     style: TextStyle(
-                      color: primaryText.withValues(alpha: 0.4),
+                      color: context.sukoonColors.textMuted,
                       fontSize: 12,
                     ),
                   ),
@@ -1834,11 +2046,17 @@ class SettingsScreen extends ConsumerWidget {
             // 3 mini stars
             Row(
               mainAxisSize: MainAxisSize.min,
-              children: List.generate(3, (_) => Padding(
-                padding: const EdgeInsetsDirectional.only(start: 1),
-                child: Icon(Icons.star_rounded,
-                    size: 14, color: Colors.amber.withValues(alpha: 0.5)),
-              )),
+              children: List.generate(
+                3,
+                (_) => Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 1),
+                  child: Icon(
+                    Icons.star_rounded,
+                    size: 14,
+                    color: Colors.amber.withValues(alpha: 0.5),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
@@ -1848,16 +2066,13 @@ class SettingsScreen extends ConsumerWidget {
 
   Widget _buildSupportBanner(BuildContext context, AppThemeColor currentTheme) {
     final accent = currentTheme.color;
-    final isLight = currentTheme.isLight;
-    final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
-    final bannerBg = isLight
-        ? Colors.black.withValues(alpha: 0.02)
-        : Colors.white.withValues(alpha: 0.02);
+    final primaryText = context.sukoonColors.textPrimary;
+    final bannerBg = context.sukoonColors.surface;
     return InkWell(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const DonationScreen()),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const DonationScreen()));
       },
       borderRadius: BorderRadius.circular(14),
       child: Container(
@@ -1865,10 +2080,7 @@ class SettingsScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           color: bannerBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: accent.withValues(alpha: 0.15),
-            width: 1,
-          ),
+          border: Border.all(color: accent.withValues(alpha: 0.15), width: 1),
         ),
         child: Row(
           children: [
@@ -1906,7 +2118,7 @@ class SettingsScreen extends ConsumerWidget {
                   Text(
                     context.l10n.settingsSupportSukoonSubtitle,
                     style: TextStyle(
-                      color: primaryText.withValues(alpha: 0.4),
+                      color: context.sukoonColors.textMuted,
                       fontSize: 12,
                     ),
                   ),
@@ -1924,7 +2136,11 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  void _showHadithDownloadDialog(BuildContext context, WidgetRef ref, Color accent) {
+  void _showHadithDownloadDialog(
+    BuildContext context,
+    WidgetRef ref,
+    Color accent,
+  ) {
     final l10n = context.l10n;
     showDialog(
       context: context,
@@ -1932,7 +2148,7 @@ class SettingsScreen extends ConsumerWidget {
         builder: (context, ref, _) {
           final stats = ref.watch(offlineContentProvider);
           return AlertDialog(
-            backgroundColor: const Color(0xFF141414),
+            backgroundColor: context.sukoonColors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
               side: BorderSide(color: accent.withValues(alpha: 0.1)),
@@ -1941,8 +2157,14 @@ class SettingsScreen extends ConsumerWidget {
               children: [
                 Icon(Icons.cloud_download_rounded, color: accent, size: 24),
                 const SizedBox(width: 12),
-                Text(l10n.settingsOfflineHadithTitle,
-                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
+                Text(
+                  l10n.settingsOfflineHadithTitle,
+                  style: TextStyle(
+                    color: context.sukoonColors.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
             content: SizedBox(
@@ -1950,7 +2172,7 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                   if (stats.isDownloading) ...[
+                  if (stats.isDownloading) ...[
                     const SizedBox(height: 10),
                     LinearProgressIndicator(
                       color: accent,
@@ -1959,13 +2181,21 @@ class SettingsScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                     Text(
                       stats.currentItem ?? l10n.settingsDownloading,
-                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      style: TextStyle(
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: .7,
+                        ),
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(height: 20),
                   ] else ...[
                     Text(
                       l10n.settingsSelectCollectionOffline,
-                      style: const TextStyle(color: Colors.white60, fontSize: 13),
+                      style: TextStyle(
+                        color: context.sukoonColors.textSecondary,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Flexible(
@@ -1974,20 +2204,42 @@ class SettingsScreen extends ConsumerWidget {
                         itemCount: HadithCollection.collections.length,
                         itemBuilder: (context, i) {
                           final c = HadithCollection.collections[i];
-                          final isDownloaded = stats.downloadedCollections[c.id] ?? false;
+                          final isDownloaded =
+                              stats.downloadedCollections[c.id] ?? false;
                           return ListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: Text(c.name,
-                                style: const TextStyle(color: Colors.white, fontSize: 14)),
-                            subtitle: Text(l10n.settingsHadithsCount(c.totalHadiths),
-                                style: const TextStyle(color: Colors.white38, fontSize: 11)),
-                            trailing: isDownloaded 
-                                ? Icon(Icons.check_circle_rounded, color: accent, size: 18)
-                                : Icon(Icons.download_rounded,
-                                    color: accent.withValues(alpha: 0.5), size: 18),
-                            onTap: isDownloaded ? null : () {
-                              ref.read(offlineContentProvider.notifier).downloadBook(c);
-                            },
+                            title: Text(
+                              c.name,
+                              style: TextStyle(
+                                color: context.sukoonColors.textPrimary,
+                                fontSize: 14,
+                              ),
+                            ),
+                            subtitle: Text(
+                              l10n.settingsHadithsCount(c.totalHadiths),
+                              style: TextStyle(
+                                color: context.sukoonColors.textMuted,
+                                fontSize: 11,
+                              ),
+                            ),
+                            trailing: isDownloaded
+                                ? Icon(
+                                    Icons.check_circle_rounded,
+                                    color: accent,
+                                    size: 18,
+                                  )
+                                : Icon(
+                                    Icons.download_rounded,
+                                    color: accent.withValues(alpha: 0.5),
+                                    size: 18,
+                                  ),
+                            onTap: isDownloaded
+                                ? null
+                                : () {
+                                    ref
+                                        .read(offlineContentProvider.notifier)
+                                        .downloadBook(c);
+                                  },
                           );
                         },
                       ),
@@ -1999,8 +2251,12 @@ class SettingsScreen extends ConsumerWidget {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(stats.isDownloading ? l10n.settingsRunInBackground : l10n.commonClose,
-                    style: TextStyle(color: accent)),
+                child: Text(
+                  stats.isDownloading
+                      ? l10n.settingsRunInBackground
+                      : l10n.commonClose,
+                  style: TextStyle(color: accent),
+                ),
               ),
             ],
           );
@@ -2014,21 +2270,32 @@ class SettingsScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF141414),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: const BorderSide(color: Colors.red, width: 0.5),
         ),
-        title: Text(l10n.settingsClearCacheTitle,
-            style: const TextStyle(color: Colors.white, fontSize: 18)),
+        title: Text(
+          l10n.settingsClearCacheTitle,
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary,
+            fontSize: 18,
+          ),
+        ),
         content: Text(
           l10n.settingsClearCacheBody,
-          style: const TextStyle(color: Colors.white70, fontSize: 14),
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary.withValues(alpha: .7),
+            fontSize: 14,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(l10n.commonCancel, style: const TextStyle(color: Colors.white38)),
+            child: Text(
+              l10n.commonCancel,
+              style: TextStyle(color: context.sukoonColors.textMuted),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -2042,12 +2309,16 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               );
             },
-            child: Text(l10n.commonClearAll,
-                style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+            child: Text(
+              l10n.commonClearAll,
+              style: const TextStyle(
+                color: Colors.red,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 }
-

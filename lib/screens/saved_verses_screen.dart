@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../features/quran/providers/quran_provider.dart';
 import '../l10n/dashboard_labels.dart';
@@ -21,7 +22,7 @@ class SavedVersesScreen extends ConsumerWidget {
 
     return SwipeBackWrapper(
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: context.sukoonColors.background,
         body: SafeArea(
           child: Column(
             children: [
@@ -30,13 +31,13 @@ class SavedVersesScreen extends ConsumerWidget {
                 child: verses.isEmpty
                     ? _buildEmptyState(context, accent)
                     : ListView.builder(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
+                        padding: EdgeInsetsDirectional.fromSTEB(
                           20,
                           8,
                           20,
                           40,
                         ),
-                        physics: const BouncingScrollPhysics(),
+                        physics: BouncingScrollPhysics(),
                         itemCount: verses.length,
                         itemBuilder: (context, index) => _buildVerseCard(
                           context,
@@ -56,25 +57,25 @@ class SavedVersesScreen extends ConsumerWidget {
 
   Widget _buildHeader(BuildContext context, Color accent, int count) {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 8),
+      padding: EdgeInsetsDirectional.fromSTEB(20, 16, 20, 8),
       child: Row(
         children: [
           GestureDetector(
             onTap: () => Navigator.pop(context),
             child: Container(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Colors.white.withValues(alpha: 0.7),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.7),
                 size: 18,
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,7 +83,7 @@ class SavedVersesScreen extends ConsumerWidget {
                 Text(
                   context.l10n.dashboardSavedVerses,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: context.sukoonColors.textPrimary.withValues(alpha: 0.9),
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     letterSpacing:
@@ -95,7 +96,7 @@ class SavedVersesScreen extends ConsumerWidget {
                   Text(
                     context.l10n.dashboardSavedVersesCount(count),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.3),
+                      color: context.sukoonColors.textPrimary.withValues(alpha: 0.3),
                       fontSize: 12,
                     ),
                   ),
@@ -122,21 +123,21 @@ class SavedVersesScreen extends ConsumerWidget {
             color: accent.withValues(alpha: 0.2),
             size: 48,
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Text(
             context.l10n.dashboardNoSavedVerses,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.5),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.5),
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             context.l10n.dashboardBookmarkHint,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.25),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.25),
               fontSize: 12,
               height: 1.5,
             ),
@@ -173,8 +174,8 @@ class SavedVersesScreen extends ConsumerWidget {
       },
       background: Container(
         alignment: AlignmentDirectional.centerEnd,
-        padding: const EdgeInsetsDirectional.only(end: 24),
-        margin: const EdgeInsets.only(bottom: 12),
+        padding: EdgeInsetsDirectional.only(end: 24),
+        margin: EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: Colors.red.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(14),
@@ -186,10 +187,10 @@ class SavedVersesScreen extends ConsumerWidget {
         ),
       ),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
+        margin: EdgeInsets.only(bottom: 12),
+        padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.025),
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.025),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: accent.withValues(alpha: 0.08)),
         ),
@@ -202,7 +203,7 @@ class SavedVersesScreen extends ConsumerWidget {
               textDirection: TextDirection.rtl,
               textAlign: TextAlign.end,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.9),
                 fontSize: 20,
                 height: 1.85,
                 fontFamily: arabicFont.fontFamily,
@@ -210,20 +211,20 @@ class SavedVersesScreen extends ConsumerWidget {
             ),
             if (Localizations.localeOf(context).languageCode != 'ar' &&
                 verse.translation.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               ReligiousContentNotice.source(
-                color: Colors.white70,
+                color: context.sukoonColors.textSecondary,
                 child: Text(
                   verse.translation,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.45),
+                    color: context.sukoonColors.textPrimary.withValues(alpha: 0.45),
                     fontSize: 13,
                     height: 1.5,
                   ),
                 ),
               ),
             ],
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             // Footer
             Row(
               children: [
@@ -235,7 +236,7 @@ class SavedVersesScreen extends ConsumerWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                const Spacer(),
+                Spacer(),
                 GestureDetector(
                   onTap: () {
                     TafseerBottomSheet.show(
@@ -246,7 +247,7 @@ class SavedVersesScreen extends ConsumerWidget {
                     );
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
+                    padding: EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 5,
                     ),
@@ -262,7 +263,7 @@ class SavedVersesScreen extends ConsumerWidget {
                           size: 12,
                           color: accent.withValues(alpha: 0.6),
                         ),
-                        const SizedBox(width: 4),
+                        SizedBox(width: 4),
                         Text(
                           context.l10n.dashboardTafseer,
                           style: TextStyle(

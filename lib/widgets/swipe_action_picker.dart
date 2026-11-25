@@ -16,7 +16,7 @@ Future<void> showSwipeActionPicker(
   final gold = ref.read(themeColorProvider).color;
   final l10n = context.l10n;
   final route = ModalBottomSheetRoute<SwipeAction>(
-    backgroundColor: const Color(0xFF121212),
+    backgroundColor: context.sukoonColors.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -35,7 +35,7 @@ Future<void> showSwipeActionPicker(
             Text(
               direction,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.85),
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -45,7 +45,9 @@ Future<void> showSwipeActionPicker(
               l10n.swipeChooseActionSubtitle(direction),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: (context.sukoonColors.isLight
+                    ? context.sukoonColors.textSecondary
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.35)),
                 fontSize: 12,
               ),
             ),
@@ -66,12 +68,16 @@ Future<void> showSwipeActionPicker(
                   decoration: BoxDecoration(
                     color: selected
                         ? gold.withValues(alpha: 0.12)
-                        : Colors.white.withValues(alpha: 0.03),
+                        : context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.03,
+                          ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: selected
                           ? gold.withValues(alpha: 0.35)
-                          : Colors.white.withValues(alpha: 0.05),
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.05,
+                            ),
                     ),
                   ),
                   child: Row(
@@ -82,7 +88,9 @@ Future<void> showSwipeActionPicker(
                         decoration: BoxDecoration(
                           color: selected
                               ? gold.withValues(alpha: 0.12)
-                              : Colors.white.withValues(alpha: 0.04),
+                              : context.sukoonColors.textPrimary.withValues(
+                                  alpha: 0.04,
+                                ),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(
@@ -90,7 +98,10 @@ Future<void> showSwipeActionPicker(
                           size: 18,
                           color: selected
                               ? gold
-                              : Colors.white.withValues(alpha: 0.55),
+                              : (context.sukoonColors.isLight
+                                    ? context.sukoonColors.textSecondary
+                                    : context.sukoonColors.textPrimary
+                                          .withValues(alpha: 0.55)),
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -103,7 +114,8 @@ Future<void> showSwipeActionPicker(
                               style: TextStyle(
                                 color: selected
                                     ? gold
-                                    : Colors.white.withValues(alpha: 0.8),
+                                    : context.sukoonColors.textPrimary
+                                          .withValues(alpha: 0.8),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -112,7 +124,10 @@ Future<void> showSwipeActionPicker(
                             Text(
                               l10n.swipeActionDescription(action),
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.35),
+                                color: (context.sukoonColors.isLight
+                                    ? context.sukoonColors.textSecondary
+                                    : context.sukoonColors.textPrimary
+                                          .withValues(alpha: 0.35)),
                                 fontSize: 11,
                               ),
                             ),
@@ -157,7 +172,7 @@ Future<String?> _showAppPickerForSwipe(
   final l10n = context.l10n;
 
   final route = ModalBottomSheetRoute<String>(
-    backgroundColor: const Color(0xFF121212),
+    backgroundColor: context.sukoonColors.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -195,7 +210,9 @@ Future<String?> _showAppPickerForSwipe(
                   Text(
                     l10n.settingsChooseAppTitle,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.85,
+                      ),
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -204,7 +221,11 @@ Future<String?> _showAppPickerForSwipe(
                   Text(
                     l10n.settingsChooseAppSwipeSubtitle,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: (context.sukoonColors.isLight
+                          ? context.sukoonColors.textSecondary
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.35,
+                            )),
                       fontSize: 12,
                     ),
                   ),
@@ -214,21 +235,33 @@ Future<String?> _showAppPickerForSwipe(
                     controller: searchController,
                     onChanged: (_) => setState(() {}),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.85,
+                      ),
                       fontSize: 14,
                     ),
                     decoration: InputDecoration(
                       hintText: l10n.commonSearchApps,
                       hintStyle: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.25),
+                        color: (context.sukoonColors.isLight
+                            ? context.sukoonColors.textSecondary
+                            : context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.25,
+                              )),
                       ),
                       prefixIcon: Icon(
                         Icons.search,
-                        color: Colors.white.withValues(alpha: 0.3),
+                        color: (context.sukoonColors.isLight
+                            ? context.sukoonColors.textSecondary
+                            : context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.3,
+                              )),
                         size: 20,
                       ),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.05,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -255,7 +288,8 @@ Future<String?> _showAppPickerForSwipe(
                               vertical: 13,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.03),
+                              color: context.sukoonColors.textPrimary
+                                  .withValues(alpha: 0.03),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
@@ -263,16 +297,18 @@ Future<String?> _showAppPickerForSwipe(
                                 Icon(
                                   Icons.app_shortcut_rounded,
                                   size: 18,
-                                  color: Colors.white.withValues(alpha: 0.5),
+                                  color: (context.sukoonColors.isLight
+                                      ? context.sukoonColors.textSecondary
+                                      : context.sukoonColors.textPrimary
+                                            .withValues(alpha: 0.5)),
                                 ),
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: Text(
                                     app.appName,
                                     style: TextStyle(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.85,
-                                      ),
+                                      color: context.sukoonColors.textPrimary
+                                          .withValues(alpha: 0.85),
                                       fontSize: 14,
                                     ),
                                     maxLines: 1,

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/quran_provider.dart';
+import '../providers/quran_settings_provider.dart';
 import '../services/tafseer_service.dart';
 import '../../../providers/tafseer_edition_provider.dart';
 import '../../../providers/islamic_theme_provider.dart';
@@ -46,7 +47,7 @@ class TafseerBottomSheet extends ConsumerWidget {
       tafseerProvider((surahId: surahId, ayahId: ayahId)),
     );
     final selectedEdition = ref.watch(selectedTafseerEditionProvider);
-    final tc = ref.watch(islamicThemeColorsProvider);
+    final tc = ref.watch(quranReaderColorsProvider);
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -281,11 +282,13 @@ class TafseerBottomSheet extends ConsumerWidget {
       final sortedEditions = [...editions];
       sortedEditions.sort((a, b) {
         if (a.language.toLowerCase() == 'english' &&
-            b.language.toLowerCase() != 'english')
+            b.language.toLowerCase() != 'english') {
           return -1;
+        }
         if (a.language.toLowerCase() != 'english' &&
-            b.language.toLowerCase() == 'english')
+            b.language.toLowerCase() == 'english') {
           return 1;
+        }
         return a.name.compareTo(b.name);
       });
 
@@ -298,7 +301,7 @@ class TafseerBottomSheet extends ConsumerWidget {
         builder: (ctx) => Consumer(
           builder: (ctx, innerRef, _) {
             final selected = innerRef.watch(selectedTafseerEditionProvider);
-            final colors = innerRef.watch(islamicThemeColorsProvider);
+            final colors = innerRef.watch(quranReaderColorsProvider);
             return Container(
               decoration: BoxDecoration(
                 color: colors.background,

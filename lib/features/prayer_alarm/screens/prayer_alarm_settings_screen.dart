@@ -1,3 +1,4 @@
+import '../../../theme/app_palette.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
@@ -239,7 +240,7 @@ class _PrayerAlarmSettingsScreenState
 
     return SwipeBackWrapper(
       child: Scaffold(
-        backgroundColor: kSwBg,
+        backgroundColor: context.sukoonColors.background,
         body: SafeArea(
           child: Column(
             children: [
@@ -292,12 +293,12 @@ class _PrayerAlarmSettingsScreenState
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withAlpha(10),
+                color: context.sukoonColors.textPrimary.withAlpha(10),
               ),
               child: Icon(
                 Icons.arrow_back_ios_new_rounded,
                 size: 15,
-                color: kSwTextPrimary.withAlpha(180),
+                color: context.sukoonColors.textPrimary,
               ),
             ),
           ),
@@ -311,7 +312,7 @@ class _PrayerAlarmSettingsScreenState
                   style: TextStyle(
                     fontSize: 25,
                     fontWeight: FontWeight.w700,
-                    color: kSwTextPrimary,
+                    color: context.sukoonColors.textPrimary,
                     letterSpacing: ArabicTextUtils.safeLetterSpacing(
                       context,
                       -0.6,
@@ -325,7 +326,7 @@ class _PrayerAlarmSettingsScreenState
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: kSwTextSecondary.withAlpha(160),
+                    color: context.sukoonColors.textSecondary.withAlpha(160),
                   ),
                 ),
               ],
@@ -358,9 +359,11 @@ class _PrayerAlarmSettingsScreenState
           padding: const EdgeInsets.only(top: 8),
           child: Container(
             decoration: BoxDecoration(
-              color: kSwCard,
+              color: context.sukoonColors.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withAlpha(12)),
+              border: Border.all(
+                color: context.sukoonColors.textPrimary.withAlpha(12),
+              ),
             ),
             child: IntrinsicHeight(
               child: Row(
@@ -371,7 +374,9 @@ class _PrayerAlarmSettingsScreenState
                     icon: hasLoc
                         ? Icons.location_on_rounded
                         : Icons.location_off_rounded,
-                    iconColor: hasLoc ? kSwActive : kSwTextMuted,
+                    iconColor: hasLoc
+                        ? context.sukoonColors.success
+                        : context.sukoonColors.textMuted,
                     label: l10n.salahSettingsChipLocation,
                     value: locLabel,
                     active: _showLocationSearch,
@@ -381,7 +386,9 @@ class _PrayerAlarmSettingsScreenState
                             height: 12,
                             child: CircularProgressIndicator(
                               strokeWidth: 1.3,
-                              color: kSwActive.withAlpha(130),
+                              color: context.sukoonColors.success.withAlpha(
+                                130,
+                              ),
                             ),
                           )
                         : GestureDetector(
@@ -390,7 +397,9 @@ class _PrayerAlarmSettingsScreenState
                             child: Icon(
                               Icons.gps_fixed_rounded,
                               size: 14,
-                              color: kSwActive.withAlpha(150),
+                              color: context.sukoonColors.success.withAlpha(
+                                150,
+                              ),
                             ),
                           ),
                     onTap: () async {
@@ -453,7 +462,7 @@ class _PrayerAlarmSettingsScreenState
   Widget _cellDivider() => Container(
     width: 1,
     margin: const EdgeInsets.symmetric(vertical: 12),
-    color: Colors.white.withAlpha(12),
+    color: context.sukoonColors.textPrimary.withAlpha(12),
   );
 
   // One modern cell of the config strip: small caps label over its value.
@@ -477,7 +486,9 @@ class _PrayerAlarmSettingsScreenState
           margin: const EdgeInsets.all(4),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           decoration: BoxDecoration(
-            color: active ? kSwActive.withAlpha(20) : Colors.transparent,
+            color: active
+                ? context.sukoonColors.success.withAlpha(20)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
@@ -489,7 +500,11 @@ class _PrayerAlarmSettingsScreenState
                   Icon(
                     icon,
                     size: 13,
-                    color: iconColor ?? (active ? kSwActive : kSwTextMuted),
+                    color:
+                        iconColor ??
+                        (active
+                            ? context.sukoonColors.success
+                            : context.sukoonColors.textMuted),
                   ),
                   const SizedBox(width: 5),
                   Expanded(
@@ -504,7 +519,7 @@ class _PrayerAlarmSettingsScreenState
                           context,
                           0.8,
                         ),
-                        color: kSwTextMuted,
+                        color: context.sukoonColors.textMuted,
                       ),
                     ),
                   ),
@@ -513,7 +528,7 @@ class _PrayerAlarmSettingsScreenState
                         ? Icons.keyboard_arrow_up_rounded
                         : Icons.keyboard_arrow_down_rounded,
                     size: 14,
-                    color: kSwTextMuted.withAlpha(130),
+                    color: context.sukoonColors.textMuted.withAlpha(130),
                   ),
                 ],
               ),
@@ -528,7 +543,9 @@ class _PrayerAlarmSettingsScreenState
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: active ? kSwTextPrimary : kSwTextSecondary,
+                        color: active
+                            ? context.sukoonColors.textPrimary
+                            : context.sukoonColors.textSecondary,
                       ),
                     ),
                   ),
@@ -585,7 +602,7 @@ class _PrayerAlarmSettingsScreenState
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
       decoration: BoxDecoration(
-        color: kSwCard,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(kSwRadius),
       ),
       child: Column(
@@ -615,7 +632,7 @@ class _PrayerAlarmSettingsScreenState
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: kSwTextPrimary.withAlpha(200),
+                        color: context.sukoonColors.textPrimary,
                       ),
                     ),
                     if (dayBadge != null || !isToday) ...[
@@ -635,7 +652,9 @@ class _PrayerAlarmSettingsScreenState
                                       context,
                                       1.5,
                                     ),
-                                color: isToday ? kSwActive : kSwTextSecondary,
+                                color: isToday
+                                    ? context.sukoonColors.success
+                                    : context.sukoonColors.textSecondary,
                               ),
                             ),
                           if (!isToday) ...[
@@ -652,15 +671,17 @@ class _PrayerAlarmSettingsScreenState
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: kSwActive.withAlpha(24),
+                                  color: context.sukoonColors.success.withAlpha(
+                                    24,
+                                  ),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
                                   l10n.commonToday,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.w700,
-                                    color: kSwActive,
+                                    color: context.sukoonColors.success,
                                   ),
                                 ),
                               ),
@@ -696,7 +717,7 @@ class _PrayerAlarmSettingsScreenState
               height: 16,
               child: CircularProgressIndicator(
                 strokeWidth: 1.5,
-                color: kSwActive,
+                color: context.sukoonColors.success,
               ),
             ),
           ],
@@ -849,7 +870,7 @@ class _PrayerAlarmSettingsScreenState
     final grant = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF161616),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -862,10 +883,10 @@ class _PrayerAlarmSettingsScreenState
             Expanded(
               child: Text(
                 ctx.l10n.salahSettingsModeNeedsPerms(modeLabel),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFFE8E8E8),
+                  color: context.sukoonColors.textPrimary,
                 ),
               ),
             ),
@@ -879,7 +900,7 @@ class _PrayerAlarmSettingsScreenState
               ctx.l10n.salahSettingsAlarmRequires,
               style: TextStyle(
                 fontSize: 12,
-                color: Colors.white.withAlpha(120),
+                color: context.sukoonColors.textSecondary,
               ),
             ),
             const SizedBox(height: 8),
@@ -896,9 +917,9 @@ class _PrayerAlarmSettingsScreenState
                     const SizedBox(width: 8),
                     Text(
                       p,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFFE8E8E8),
+                        color: context.sukoonColors.textPrimary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -913,7 +934,10 @@ class _PrayerAlarmSettingsScreenState
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               ctx.l10n.commonCancel,
-              style: TextStyle(color: Colors.white.withAlpha(80), fontSize: 12),
+              style: TextStyle(
+                color: context.sukoonColors.textSecondary,
+                fontSize: 12,
+              ),
             ),
           ),
           TextButton(
@@ -948,7 +972,7 @@ class _PrayerAlarmSettingsScreenState
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.4),
-              color: kSwTextSecondary.withAlpha(150),
+              color: context.sukoonColors.textSecondary.withAlpha(150),
             ),
           ),
           if (subtitle != null) ...[
@@ -957,7 +981,7 @@ class _PrayerAlarmSettingsScreenState
               subtitle,
               style: TextStyle(
                 fontSize: 10.5,
-                color: kSwTextMuted,
+                color: context.sukoonColors.textMuted,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -990,7 +1014,7 @@ class _PrayerAlarmSettingsScreenState
           subtitle: state.isLoading
               ? state.config.locationLabel
               : l10n.salahSettingsCheckConnRetry,
-          accent: kSwTextSecondary,
+          accent: context.sukoonColors.textSecondary,
         ),
       );
     }
@@ -1007,7 +1031,7 @@ class _PrayerAlarmSettingsScreenState
           icon: Icons.location_searching_rounded,
           title: l10n.salahSettingsSetYourLocation,
           subtitle: l10n.salahSettingsAutoDetectOrSearch,
-          accent: kSwTextSecondary,
+          accent: context.sukoonColors.textSecondary,
         ),
       );
     }
@@ -1026,9 +1050,11 @@ class _PrayerAlarmSettingsScreenState
         return Container(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
           decoration: BoxDecoration(
-            color: kSwCardNext,
+            color: context.sukoonColors.accentSoft,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: kSwActive.withAlpha(45)),
+            border: Border.all(
+              color: context.sukoonColors.success.withAlpha(45),
+            ),
           ),
           child: Row(
             children: [
@@ -1037,12 +1063,12 @@ class _PrayerAlarmSettingsScreenState
                 height: 46,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: kSwActive.withAlpha(28),
+                  color: context.sukoonColors.success.withAlpha(28),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.wb_twilight_rounded,
                   size: 22,
-                  color: kSwActive,
+                  color: context.sukoonColors.success,
                 ),
               ),
               const SizedBox(width: 16),
@@ -1061,7 +1087,7 @@ class _PrayerAlarmSettingsScreenState
                           context,
                           1.5,
                         ),
-                        color: kSwActive.withAlpha(180),
+                        color: context.sukoonColors.success.withAlpha(180),
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -1074,7 +1100,7 @@ class _PrayerAlarmSettingsScreenState
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
-                            color: kSwTextPrimary,
+                            color: context.sukoonColors.textPrimary,
                             letterSpacing: ArabicTextUtils.safeLetterSpacing(
                               context,
                               -0.4,
@@ -1087,7 +1113,7 @@ class _PrayerAlarmSettingsScreenState
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            color: kSwTextSecondary,
+                            color: context.sukoonColors.textSecondary,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
@@ -1103,14 +1129,17 @@ class _PrayerAlarmSettingsScreenState
                   children: [
                     Text(
                       l10n.salahSettingsInWord,
-                      style: TextStyle(fontSize: 10, color: kSwTextMuted),
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: context.sukoonColors.textMuted,
+                      ),
                     ),
                     Text(
                       countdown,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: kSwActive,
+                        color: context.sukoonColors.success,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -1125,7 +1154,7 @@ class _PrayerAlarmSettingsScreenState
         icon: Icons.nightlight_round,
         title: l10n.salahSettingsNoUpcomingToday,
         subtitle: l10n.salahSettingsViewTomorrow,
-        accent: kSwActive,
+        accent: context.sukoonColors.success,
       );
     }
     final h = _timeUntilNext.inHours;
@@ -1146,9 +1175,9 @@ class _PrayerAlarmSettingsScreenState
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        color: kSwCardNext,
+        color: context.sukoonColors.accentSoft,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: kSwActive.withAlpha(45)),
+        border: Border.all(color: context.sukoonColors.success.withAlpha(45)),
       ),
       child: Row(
         children: [
@@ -1157,9 +1186,9 @@ class _PrayerAlarmSettingsScreenState
             height: 46,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: kSwActive.withAlpha(28),
+              color: context.sukoonColors.success.withAlpha(28),
             ),
-            child: Icon(icon, size: 22, color: kSwActive),
+            child: Icon(icon, size: 22, color: context.sukoonColors.success),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -1175,7 +1204,7 @@ class _PrayerAlarmSettingsScreenState
                       context,
                       1.5,
                     ),
-                    color: kSwActive.withAlpha(180),
+                    color: context.sukoonColors.success.withAlpha(180),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -1191,7 +1220,7 @@ class _PrayerAlarmSettingsScreenState
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
-                          color: kSwTextPrimary,
+                          color: context.sukoonColors.textPrimary,
                           letterSpacing: ArabicTextUtils.safeLetterSpacing(
                             context,
                             -0.4,
@@ -1205,7 +1234,7 @@ class _PrayerAlarmSettingsScreenState
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: kSwTextSecondary,
+                        color: context.sukoonColors.textSecondary,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -1220,14 +1249,17 @@ class _PrayerAlarmSettingsScreenState
             children: [
               Text(
                 l10n.salahSettingsInWord,
-                style: TextStyle(fontSize: 10, color: kSwTextMuted),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: context.sukoonColors.textMuted,
+                ),
               ),
               Text(
                 countdown,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: kSwActive,
+                  color: context.sukoonColors.success,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -1247,9 +1279,11 @@ class _PrayerAlarmSettingsScreenState
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        color: kSwCard,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white.withAlpha(10)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withAlpha(10),
+        ),
       ),
       child: Row(
         children: [
@@ -1272,7 +1306,7 @@ class _PrayerAlarmSettingsScreenState
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: kSwTextPrimary.withAlpha(230),
+                    color: context.sukoonColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -1281,7 +1315,7 @@ class _PrayerAlarmSettingsScreenState
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.3,
-                    color: kSwTextSecondary.withAlpha(160),
+                    color: context.sukoonColors.textSecondary.withAlpha(160),
                   ),
                 ),
               ],
@@ -1306,9 +1340,11 @@ class _PrayerAlarmSettingsScreenState
       margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
-        color: kSwCard,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withAlpha(8)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withAlpha(8),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1321,13 +1357,16 @@ class _PrayerAlarmSettingsScreenState
                   height: 11,
                   child: CircularProgressIndicator(
                     strokeWidth: 1.3,
-                    color: kSwActive.withAlpha(130),
+                    color: context.sukoonColors.success.withAlpha(130),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   l10n.salahSettingsDetectingLocation,
-                  style: TextStyle(fontSize: 11, color: kSwTextMuted),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: context.sukoonColors.textMuted,
+                  ),
                 ),
               ],
             ),
@@ -1336,9 +1375,11 @@ class _PrayerAlarmSettingsScreenState
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
-                color: kSwActive.withAlpha(15),
+                color: context.sukoonColors.success.withAlpha(15),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: kSwActive.withAlpha(40)),
+                border: Border.all(
+                  color: context.sukoonColors.success.withAlpha(40),
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1346,7 +1387,7 @@ class _PrayerAlarmSettingsScreenState
                   Icon(
                     Icons.my_location_rounded,
                     size: 12,
-                    color: kSwActive.withAlpha(150),
+                    color: context.sukoonColors.success.withAlpha(150),
                   ),
                   const SizedBox(width: 6),
                   Text(
@@ -1354,14 +1395,14 @@ class _PrayerAlarmSettingsScreenState
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
-                      color: kSwActive.withAlpha(190),
+                      color: context.sukoonColors.success.withAlpha(190),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Icon(
                     Icons.check_circle_outline_rounded,
                     size: 12,
-                    color: kSwActive.withAlpha(130),
+                    color: context.sukoonColors.success.withAlpha(130),
                   ),
                 ],
               ),
@@ -1374,19 +1415,19 @@ class _PrayerAlarmSettingsScreenState
               controller: _cityController,
               focusNode: _searchFocusNode,
               style: TextStyle(
-                color: kSwTextPrimary.withAlpha(220),
+                color: context.sukoonColors.textPrimary,
                 fontSize: 13,
               ),
               decoration: InputDecoration(
                 hintText: l10n.salahSettingsSearchCityHint,
                 hintStyle: TextStyle(
-                  color: kSwTextMuted.withAlpha(80),
+                  color: context.sukoonColors.textMuted.withAlpha(80),
                   fontSize: 13,
                 ),
                 prefixIcon: Icon(
                   Icons.search_rounded,
                   size: 15,
-                  color: kSwTextMuted.withAlpha(60),
+                  color: context.sukoonColors.textMuted.withAlpha(60),
                 ),
                 suffixIcon: _isLocating || _isSearching
                     ? const Padding(
@@ -1402,7 +1443,7 @@ class _PrayerAlarmSettingsScreenState
                         icon: Icon(
                           Icons.close_rounded,
                           size: 14,
-                          color: kSwTextMuted,
+                          color: context.sukoonColors.textMuted,
                         ),
                         onPressed: () {
                           _cityController.clear();
@@ -1417,24 +1458,30 @@ class _PrayerAlarmSettingsScreenState
                         icon: Icon(
                           Icons.my_location_rounded,
                           size: 16,
-                          color: kSwTextMuted,
+                          color: context.sukoonColors.textMuted,
                         ),
                         tooltip: l10n.salahSettingsAutoDetectTooltip,
                         onPressed: _detectLocation,
                       ),
                 filled: true,
-                fillColor: const Color(0xFF131313),
+                fillColor: context.sukoonColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: Colors.white.withAlpha(15)),
+                  borderSide: BorderSide(
+                    color: context.sukoonColors.textPrimary.withAlpha(15),
+                  ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: Colors.white.withAlpha(15)),
+                  borderSide: BorderSide(
+                    color: context.sukoonColors.textPrimary.withAlpha(15),
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: kSwActive.withAlpha(100)),
+                  borderSide: BorderSide(
+                    color: context.sukoonColors.success.withAlpha(100),
+                  ),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -1473,12 +1520,14 @@ class _PrayerAlarmSettingsScreenState
               child: Container(
                 constraints: const BoxConstraints(maxHeight: 220),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF151515),
+                  color: context.sukoonColors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withAlpha(25)),
+                  border: Border.all(
+                    color: context.sukoonColors.textPrimary.withAlpha(25),
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withAlpha(150),
+                      color: context.sukoonColors.background.withAlpha(150),
                       blurRadius: 15,
                       offset: const Offset(0, 8),
                     ),
@@ -1501,7 +1550,7 @@ class _PrayerAlarmSettingsScreenState
                           r['name'] as String,
                           style: TextStyle(
                             fontSize: 13,
-                            color: kSwTextPrimary.withAlpha(220),
+                            color: context.sukoonColors.textPrimary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1531,9 +1580,11 @@ class _PrayerAlarmSettingsScreenState
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: kSwCard,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withAlpha(10)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withAlpha(10),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1546,7 +1597,7 @@ class _PrayerAlarmSettingsScreenState
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.0),
-                color: kSwTextMuted,
+                color: context.sukoonColors.textMuted,
               ),
             ),
           ),
@@ -1586,12 +1637,12 @@ class _PrayerAlarmSettingsScreenState
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
                       color: sel
-                          ? kSwActive.withAlpha(18)
-                          : Colors.white.withAlpha(4),
+                          ? context.sukoonColors.success.withAlpha(18)
+                          : context.sukoonColors.textPrimary.withAlpha(4),
                       border: Border.all(
                         color: sel
-                            ? kSwActive.withAlpha(50)
-                            : Colors.white.withAlpha(8),
+                            ? context.sukoonColors.success.withAlpha(50)
+                            : context.sukoonColors.textPrimary.withAlpha(8),
                       ),
                     ),
                     child: Row(
@@ -1601,7 +1652,9 @@ class _PrayerAlarmSettingsScreenState
                               ? Icons.radio_button_checked
                               : Icons.radio_button_unchecked,
                           size: 15,
-                          color: sel ? kSwActive : kSwTextMuted,
+                          color: sel
+                              ? context.sukoonColors.success
+                              : context.sukoonColors.textMuted,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -1614,12 +1667,18 @@ class _PrayerAlarmSettingsScreenState
                               fontWeight: sel
                                   ? FontWeight.w600
                                   : FontWeight.w500,
-                              color: sel ? kSwTextPrimary : kSwTextSecondary,
+                              color: sel
+                                  ? context.sukoonColors.textPrimary
+                                  : context.sukoonColors.textSecondary,
                             ),
                           ),
                         ),
                         if (sel)
-                          Icon(Icons.check_rounded, size: 14, color: kSwActive),
+                          Icon(
+                            Icons.check_rounded,
+                            size: 14,
+                            color: context.sukoonColors.success,
+                          ),
                       ],
                     ),
                   ),
@@ -1641,9 +1700,11 @@ class _PrayerAlarmSettingsScreenState
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
-        color: kSwCard,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withAlpha(10)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withAlpha(10),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1654,7 +1715,7 @@ class _PrayerAlarmSettingsScreenState
               fontSize: 10,
               fontWeight: FontWeight.w600,
               letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.6),
-              color: kSwTextMuted,
+              color: context.sukoonColors.textMuted,
             ),
           ),
           const SizedBox(height: 10),
@@ -1755,12 +1816,15 @@ class _PrayerAlarmSettingsScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.salahSettingsLocPermPermanent),
-          backgroundColor: Colors.red.shade800,
+          content: Text(
+            l10n.salahSettingsLocPermPermanent,
+            style: TextStyle(color: context.sukoonColors.danger),
+          ),
+          backgroundColor: context.sukoonColors.surfaceRaised,
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
             label: l10n.salahSettingsOpenSettingsAction,
-            textColor: Colors.white,
+            textColor: context.sukoonColors.danger,
             onPressed: () => openAppSettings(),
           ),
         ),
@@ -1814,12 +1878,15 @@ class _PrayerAlarmSettingsScreenState
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.localizedMessage(errL10n)),
-          backgroundColor: Colors.red.shade800,
+          content: Text(
+            e.localizedMessage(errL10n),
+            style: TextStyle(color: context.sukoonColors.danger),
+          ),
+          backgroundColor: context.sukoonColors.surfaceRaised,
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
             label: errL10n.settingsTitle,
-            textColor: Colors.white,
+            textColor: context.sukoonColors.danger,
             onPressed: () => openAppSettings(),
           ),
         ),
@@ -1833,7 +1900,7 @@ class _PrayerAlarmSettingsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(context.l10n.salahSettingsCouldNotDetectLoc),
-          backgroundColor: Colors.black54,
+          backgroundColor: context.sukoonColors.border,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -1960,7 +2027,7 @@ class _PrayerAlarmSettingsScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(message),
-            backgroundColor: kSwCard,
+            backgroundColor: context.sukoonColors.surface,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -1969,8 +2036,11 @@ class _PrayerAlarmSettingsScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(context.l10n.salahSettingsCouldNotSetAlarm('$e')),
-            backgroundColor: Colors.red.shade900,
+            content: Text(
+              context.l10n.salahSettingsCouldNotSetAlarm('$e'),
+              style: TextStyle(color: context.sukoonColors.danger),
+            ),
+            backgroundColor: context.sukoonColors.surfaceRaised,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -1987,9 +2057,11 @@ class _PrayerAlarmSettingsScreenState
 
     return Container(
       decoration: BoxDecoration(
-        color: kSwCard,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withAlpha(10)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withAlpha(10),
+        ),
       ),
       child: Column(
         children: [
@@ -2001,13 +2073,13 @@ class _PrayerAlarmSettingsScreenState
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: kSwActive.withAlpha(20),
+                    color: context.sukoonColors.success.withAlpha(20),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
                     Icons.widgets_rounded,
                     size: 18,
-                    color: kSwActive.withAlpha(200),
+                    color: context.sukoonColors.success.withAlpha(200),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -2020,7 +2092,7 @@ class _PrayerAlarmSettingsScreenState
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: kSwTextPrimary.withAlpha(230),
+                          color: context.sukoonColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -2028,7 +2100,7 @@ class _PrayerAlarmSettingsScreenState
                         context.l10n.salahSettingsHomeWidgetSub,
                         style: TextStyle(
                           fontSize: 11,
-                          color: kSwTextMuted.withAlpha(150),
+                          color: context.sukoonColors.textMuted.withAlpha(150),
                         ),
                       ),
                     ],
@@ -2036,8 +2108,9 @@ class _PrayerAlarmSettingsScreenState
                 ),
                 CupertinoSwitch(
                   value: isEnabled,
-                  activeTrackColor: kSwActive,
-                  inactiveTrackColor: Colors.white.withAlpha(20),
+                  activeTrackColor: context.sukoonColors.success,
+                  inactiveTrackColor: context.sukoonColors.textPrimary
+                      .withAlpha(20),
                   onChanged: (val) {
                     ref
                         .read(displaySettingsProvider.notifier)
@@ -2053,7 +2126,10 @@ class _PrayerAlarmSettingsScreenState
             firstChild: const SizedBox(width: double.infinity, height: 0),
             secondChild: Column(
               children: [
-                Divider(height: 1, color: Colors.white.withAlpha(10)),
+                Divider(
+                  height: 1,
+                  color: context.sukoonColors.textPrimary.withAlpha(10),
+                ),
                 // Style Selector
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -2068,7 +2144,7 @@ class _PrayerAlarmSettingsScreenState
                           context.l10n.salahSettingsWidgetStyle,
                           style: TextStyle(
                             fontSize: 13,
-                            color: kSwTextPrimary.withAlpha(200),
+                            color: context.sukoonColors.textPrimary,
                           ),
                         ),
                       ),
@@ -2078,7 +2154,7 @@ class _PrayerAlarmSettingsScreenState
                           end: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withAlpha(10),
+                          color: context.sukoonColors.textPrimary.withAlpha(10),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: DropdownButtonHideUnderline(
@@ -2086,14 +2162,14 @@ class _PrayerAlarmSettingsScreenState
                             value: displaySettings.homePrayerWidgetType,
                             icon: Icon(
                               Icons.arrow_drop_down,
-                              color: Colors.white.withAlpha(150),
+                              color: context.sukoonColors.textSecondary,
                               size: 16,
                             ),
                             isDense: true,
-                            dropdownColor: const Color(0xFF141418),
+                            dropdownColor: context.sukoonColors.surface,
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.white.withAlpha(200),
+                              color: context.sukoonColors.textPrimary,
                             ),
                             items: [
                               DropdownMenuItem(

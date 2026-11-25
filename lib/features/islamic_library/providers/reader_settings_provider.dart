@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../providers/theme_provider.dart';
 
 // ══════════════════════════════════════════════════════════════════════
 // READER SETTINGS — reading theme (palette), font size, line spacing
@@ -37,21 +38,20 @@ class ReaderPalette {
   });
 }
 
-/// Six dedicated reading themes — two light (Paper, Sepia) and four dark
-/// (Night, Black, Nord, Forest). Tuned for long-form reading: gentle contrast,
-/// warm or cool calm tones, no pure-white-on-pure-black glare.
+/// Paper and Night follow the app's Light and Dark appearance. The other enum
+/// values remain readable for older saved preferences and API callers.
 enum ReaderTheme { paper, sepia, night, black, nord, forest }
 
 const Map<ReaderTheme, ReaderPalette> kReaderPalettes = {
   ReaderTheme.paper: ReaderPalette(
-    label: 'Paper',
+    label: 'Light',
     icon: Icons.article_outlined,
-    bg: Color(0xFFF7F5F0),
-    surface: Color(0xFFEEEFE7),
-    text: Color(0xFF242821),
+    bg: Color(0xFFF8F6EF),
+    surface: Color(0xFFF0F1E9),
+    text: Color(0xFF232E27),
     textMuted: Color(0xFF62675F),
     textFaint: Color(0xFF6D7269),
-    accent: Color(0xFF405B49),
+    accent: Color(0xFF315742),
     divider: Color(0xFFDCDDD4),
     isDark: false,
   ),
@@ -68,10 +68,10 @@ const Map<ReaderTheme, ReaderPalette> kReaderPalettes = {
     isDark: false,
   ),
   ReaderTheme.night: ReaderPalette(
-    label: 'Night',
+    label: 'Dark',
     icon: Icons.nightlight_round,
-    bg: Color(0xFF171B18),
-    surface: Color(0xFF202720),
+    bg: Color(0xFF000000),
+    surface: Color(0xFF111512),
     text: Color(0xFFE6E8DF),
     textMuted: Color(0xFFA8B0A5),
     textFaint: Color(0xFF9CA698),
@@ -158,23 +158,21 @@ class ReaderSettings {
 class ReaderSettingsNotifier extends StateNotifier<ReaderSettings> {
   static const _prefix = 'seerah_reader_';
 
-  ReaderSettingsNotifier() : super(const ReaderSettings()) {
+  final AppearanceNotifier _appearance;
+  AppAppearance _mode;
+
+  ReaderSettingsNotifier(this._appearance, AppAppearance mode)
+      : _mode = mode, super(ReaderSettings(theme: mode == AppAppearance.light ? ReaderTheme.paper : ReaderTheme.night)) {
     _load();
   }
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    final themeIdx = prefs.getInt('${_prefix}theme');
     final spacingIdx = prefs.getInt('${_prefix}line_spacing');
     final savedFontSize = prefs.getDouble('${_prefix}font_size') ?? 19.0;
     state = ReaderSettings(
       fontSize: savedFontSize.clamp(15.0, 24.0),
-      theme:
-          (themeIdx != null &&
-              themeIdx >= 0 &&
-              themeIdx < ReaderTheme.values.length)
-          ? ReaderTheme.values[themeIdx]
-          : ReaderTheme.paper,
+      theme: _mode == AppAppearance.light ? ReaderTheme.paper : ReaderTheme.night,
       lineSpacing:
           spacingIdx != null &&
               spacingIdx >= 0 &&
@@ -184,6 +182,11 @@ class ReaderSettingsNotifier extends StateNotifier<ReaderSettings> {
     );
   }
 
+  void syncAppearance(AppAppearance mode) {
+    _mode = mode;
+    state = state.copyWith(theme: mode == AppAppearance.light ? ReaderTheme.paper : ReaderTheme.night);
+  }
+
   Future<void> setFontSize(double size) async {
     state = state.copyWith(fontSize: size.clamp(15.0, 24.0));
     final prefs = await SharedPreferences.getInstance();
@@ -191,9 +194,12 @@ class ReaderSettingsNotifier extends StateNotifier<ReaderSettings> {
   }
 
   Future<void> setTheme(ReaderTheme theme) async {
-    state = state.copyWith(theme: theme);
+    final light = !kReaderPalettes[theme]!.isDark;
+    final selected = light ? ReaderTheme.paper : ReaderTheme.night;
+    state = state.copyWith(theme: selected);
+    await _appearance.setAppearance(light ? AppAppearance.light : AppAppearance.dark);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('${_prefix}theme', theme.index);
+    await prefs.setInt('${_prefix}theme', selected.index);
   }
 
   Future<void> setLineSpacing(LineSpacingMode spacing) async {
@@ -205,7 +211,15 @@ class ReaderSettingsNotifier extends StateNotifier<ReaderSettings> {
 
 final readerSettingsProvider =
     StateNotifierProvider<ReaderSettingsNotifier, ReaderSettings>(
-      (ref) => ReaderSettingsNotifier(),
+      (ref) {
+        final notifier = ReaderSettingsNotifier(
+          ref.read(appearanceProvider.notifier), ref.read(appearanceProvider),
+        );
+        ref.listen<AppAppearance>(appearanceProvider, (_, mode) {
+          notifier.syncAppearance(mode);
+        });
+        return notifier;
+      },
     );
 
 // ══════════════════════════════════════════════════════════════════════

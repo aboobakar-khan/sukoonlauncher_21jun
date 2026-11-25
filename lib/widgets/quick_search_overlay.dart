@@ -306,7 +306,9 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
             onVerticalDragEnd: _onDragEnd,
             child: Container(
               // Fully opaque once open — no home-screen content bleeds through.
-              color: Colors.black.withValues(alpha: _scrimCtrl.value),
+              color: context.sukoonColors.background.withValues(
+                alpha: _scrimCtrl.value,
+              ),
             ),
           ),
         ),
@@ -371,7 +373,11 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
                 child: Text(
                   context.l10n.quickSearchNoRecentApps,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.30),
+                    color: (context.sukoonColors.isLight
+                        ? context.sukoonColors.textSecondary
+                        : context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.30,
+                          )),
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
                     decoration: TextDecoration.none,
@@ -402,12 +408,14 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
           margin: const EdgeInsets.fromLTRB(8, 0, 8, 0),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(28),
             border: Border.all(
               color: hasText
                   ? accent.withValues(alpha: 0.40)
-                  : Colors.white.withValues(alpha: focused ? 0.20 : 0.10),
+                  : context.sukoonColors.textPrimary.withValues(
+                      alpha: focused ? 0.20 : 0.10,
+                    ),
               width: 1,
             ),
           ),
@@ -417,8 +425,8 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
                 child: TextField(
                   controller: _searchCtrl,
                   focusNode: _searchFocus,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.sukoonColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w300,
                     decoration: TextDecoration.none,
@@ -430,7 +438,11 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
                   decoration: InputDecoration(
                     hintText: context.l10n.commonSearch,
                     hintStyle: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.30),
+                      color: (context.sukoonColors.isLight
+                          ? context.sukoonColors.textSecondary
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.30,
+                            )),
                       fontSize: 16,
                       fontWeight: FontWeight.w300,
                     ),
@@ -454,7 +466,11 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
                     child: Icon(
                       Icons.close_rounded,
                       size: 18,
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: (context.sukoonColors.isLight
+                          ? context.sukoonColors.textSecondary
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.35,
+                            )),
                     ),
                   ),
                 ),
@@ -485,7 +501,11 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
               Text(
                 l10n.searchOnTitle,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.40),
+                  color: (context.sukoonColors.isLight
+                      ? context.sukoonColors.textSecondary
+                      : context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.40,
+                        )),
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   letterSpacing: ArabicTextUtils.safeLetterSpacing(
@@ -589,10 +609,10 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.06),
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
           width: 0.5,
         ),
       ),
@@ -605,7 +625,7 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
               .read(appBlockRuleProvider.notifier)
               .isAppBlocked(app.packageName);
           final itemColor = isBlocked
-              ? Colors.white.withValues(alpha: 0.15)
+              ? context.sukoonColors.textPrimary.withValues(alpha: 0.15)
               : accent.withValues(alpha: 0.85);
 
           return Column(
@@ -641,7 +661,9 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   child: Container(
                     height: 0.5,
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.06,
+                    ),
                   ),
                 ),
             ],
@@ -674,7 +696,7 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
         Container(
           height: 1,
           margin: const EdgeInsets.fromLTRB(10, 0, 10, 12),
-          color: Colors.white.withValues(alpha: 0.06),
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
         ),
         _searchActionRow(
           icon: Icons.travel_explore_rounded,
@@ -703,13 +725,21 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
         padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 10),
         child: Row(
           children: [
-            Icon(icon, size: 19, color: Colors.white.withValues(alpha: 0.50)),
+            Icon(
+              icon,
+              size: 19,
+              color: (context.sukoonColors.isLight
+                  ? context.sukoonColors.textSecondary
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.50)),
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Text.rich(
                 TextSpan(
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.85,
+                    ),
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
                     decoration: TextDecoration.none,
@@ -719,7 +749,11 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
                     TextSpan(
                       text: '\u2068“$_query”\u2069',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.40),
+                        color: (context.sukoonColors.isLight
+                            ? context.sukoonColors.textSecondary
+                            : context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.40,
+                              )),
                       ),
                     ),
                   ],
@@ -733,7 +767,9 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
                   ? Icons.north_west_rounded
                   : Icons.north_east_rounded,
               size: 15,
-              color: Colors.white.withValues(alpha: 0.28),
+              color: (context.sukoonColors.isLight
+                  ? context.sukoonColors.textSecondary
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.28)),
             ),
           ],
         ),
@@ -755,7 +791,7 @@ class _QuickSearchOverlayState extends ConsumerState<QuickSearchOverlay>
           Text(
             context.l10n.quickSearchAsk,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.85),
               fontSize: 15,
               fontWeight: FontWeight.w400,
               decoration: TextDecoration.none,

@@ -9,6 +9,18 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get appearanceTitle => 'Tampilan';
+
+  @override
+  String get appearanceLight => 'Terang';
+
+  @override
+  String get appearanceDark => 'Gelap';
+
+  @override
+  String get appearanceDescription => 'Pilih tampilan untuk semua layar.';
+
+  @override
   String get seerahBeginReading => 'Mulai membaca';
 
   @override
@@ -119,6 +131,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get commonClose => 'Tutup';
+
+  @override
+  String get commonBack => 'Kembali';
 
   @override
   String get commonSearch => 'Cari';
@@ -1021,7 +1036,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get favoritesMaxReached =>
-      'Batas 7 aplikasi tercapai — hapus satu terlebih dahulu';
+      'Ketujuh tempat favorit sudah terisi — hapus satu dahulu';
 
   @override
   String get foldersEnableTitle => 'Aktifkan pengelompokan folder';
@@ -1214,7 +1229,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeUpdateAvailable => 'Pembaruan tersedia';
 
   @override
-  String get homeAddFavoriteApps => 'Tambahkan aplikasi favorit';
+  String get homeAddFavoriteApps => 'Tambahkan aplikasi atau folder favorit';
 
   @override
   String get appListRenameTitle => 'Ganti nama aplikasi';
@@ -1535,11 +1550,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Dari angka minimalis hingga angka Arab yang elegan';
 
   @override
-  String get onboardingPersonaliseItem2Title => 'Wallpaper dan tema';
+  String get onboardingPersonaliseItem2Title => 'Tema Terang & Gelap';
 
   @override
   String get onboardingPersonaliseItem2Sub =>
-      'Pilihan wallpaper dan tema Islami';
+      'Pilih tampilan yang sesuai untuk Anda';
 
   @override
   String get onboardingPersonaliseItem3Title => 'Catatan sedekah';
@@ -1577,6 +1592,38 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get onboardingActivateFootnote =>
       'Anda dapat mengubahnya kapan saja di Pengaturan Android.';
+
+  @override
+  String get onboardingIntroTitle => 'Rumah yang lebih tenang untuk harimu';
+
+  @override
+  String get onboardingIntroBody =>
+      'Waktu salat, refleksi, dan penggunaan aplikasi yang lebih sadar dalam satu tempat.';
+
+  @override
+  String get onboardingFocusQuestion =>
+      'Berapa lama durasi fokus yang terasa pas?';
+
+  @override
+  String get onboardingFocusHint =>
+      'Pilihan ini menjadi durasi awal Pomodoro. Kamu bisa mengubahnya kapan saja.';
+
+  @override
+  String get onboardingHomeTitle => 'Jadikan Sukoon rumahmu';
+
+  @override
+  String get onboardingHomeBody =>
+      'Satukan waktu salat, aplikasi favorit, dan fitur penenang dalam satu tempat. Menjadikan Sukoon sebagai layar utama bersifat opsional.';
+
+  @override
+  String get onboardingHomeAction => 'Pilih Sukoon sebagai layar utama';
+
+  @override
+  String get onboardingLanguageTitle => 'Bahasa mana yang paling nyaman?';
+
+  @override
+  String get onboardingLanguageBody =>
+      'Pilih bahasa Sukoon. Kamu bisa mengubahnya nanti di Pengaturan.';
 
   @override
   String get permissionsSubtitle => 'Transparan · Anda yang memegang kendali';
@@ -2024,40 +2071,154 @@ class AppLocalizationsId extends AppLocalizations {
   String get zenAmbientSoundOff => 'Suara alam · Nonaktif';
 
   @override
-  String get zenQuote1 => 'Jangan menyerah';
+  String get zenQuote1 => 'Urusan dunia bisa menunggu.';
 
   @override
-  String get zenQuote2 => 'Hadir sepenuhnya';
+  String get zenQuote2 => 'Kurangi riuh, perbanyak zikir.';
 
   @override
-  String get zenQuote3 => 'Tarik napas dalam';
+  String get zenQuote3 => 'Perbarui niatmu.';
 
   @override
-  String get zenQuote4 => 'Temukan ketenangan';
+  String get zenQuote4 => 'Cari berkah, bukan sekadar kesibukan.';
 
   @override
-  String get zenQuote5 => 'Momen ini berarti';
+  String get zenQuote5 => 'Biarkan hatimu menemukan ketenangan.';
 
   @override
-  String get zenQuote6 => 'Lepaskan gangguan';
+  String get zenQuote6 => 'Kembali kepada Allah, rehat dari linimasa.';
 
   @override
-  String get zenQuote7 => 'Diri Anda berharga';
+  String get zenQuote7 => 'Jaga waktumu yang berharga.';
 
   @override
-  String get zenQuote8 => 'Jaga ketenangan';
+  String get zenQuote8 => 'Lepaskan cemas, bertawakallah kepada Allah.';
 
   @override
-  String get zenQuote9 => 'Nikmati keheningan';
+  String get zenQuote9 => 'Beri ruang untuk mengingat Allah.';
 
   @override
-  String get zenQuote10 => 'Damai bermula dari dalam';
+  String get zenQuote10 => 'Luangkan waktu untuk akhiratmu.';
 
   @override
-  String get zenQuote11 => 'Istirahatkan pikiran';
+  String get zenQuote11 => 'Semoga saat ini mendekatkanmu kepada Allah.';
 
   @override
-  String get zenQuote12 => 'Anda yang memilih ini';
+  String get zenQuote12 => 'Mulai lagi dengan hati yang tulus.';
+
+  @override
+  String get zenQuote13 => 'Tarik napas. Ingatlah Allah.';
+
+  @override
+  String get zenQuote14 => 'Sejenak hening untuk jiwamu.';
+
+  @override
+  String get zenQuote15 => 'Lembutkan hati dengan rasa syukur.';
+
+  @override
+  String get zenQuote16 => 'Percayakan hari esok kepada Allah.';
+
+  @override
+  String get zenQuote17 => 'Pilih yang menyehatkan jiwamu.';
+
+  @override
+  String get zenQuote18 => 'Sedikit sabar, sedikit hening.';
+
+  @override
+  String get zenQuote19 => 'Hatimu pun layak beristirahat sejenak.';
+
+  @override
+  String get zenQuote20 => 'Rawat niat baikmu.';
+
+  @override
+  String get zenQuote21 => 'Sisakan ruang untuk berdoa.';
+
+  @override
+  String get zenQuote22 => 'Sadari nikmat di sekelilingmu.';
+
+  @override
+  String get zenQuote23 => 'Hadir sepenuhnya, tanpa terus menelusuri linimasa.';
+
+  @override
+  String get zenQuote24 => 'Beri hatimu waktu untuk berzikir.';
+
+  @override
+  String get zenQuote25 => 'Langkahkan kaki dengan tawakal.';
+
+  @override
+  String get zenQuote26 => 'Biarkan jeda ini memperjelas tujuanmu.';
+
+  @override
+  String get zenQuote27 => 'Momen sederhana pun bisa berisi niat yang tulus.';
+
+  @override
+  String get zenQuote28 => 'Pilih hal yang mendekatkanmu kepada Allah.';
+
+  @override
+  String get zenQuote29 => 'Jalani prosesmu dengan lembut.';
+
+  @override
+  String get zenQuote30 => 'Ingat apa yang benar-benar abadi.';
+
+  @override
+  String get zenQuote31 => 'Temukan nikmat Allah dalam hal-hal sederhana.';
+
+  @override
+  String get zenQuote32 => 'Awali dengan syukur.';
+
+  @override
+  String get zenQuote33 => 'Jaga waktu yang Allah amanahkan.';
+
+  @override
+  String get zenQuote34 => 'Rehat dari linimasa. Kembali pada yang berarti.';
+
+  @override
+  String get zenQuote35 => 'Jeda singkat pun cukup untuk doa yang tulus.';
+
+  @override
+  String get zenQuote36 => 'Letakkan kekhawatiranmu sejenak.';
+
+  @override
+  String get zenQuote37 => 'Sambut saat ini dengan sabar.';
+
+  @override
+  String get zenQuote38 => 'Kurangi sedikit, hadirkan niat yang lebih baik.';
+
+  @override
+  String get zenQuote39 => 'Sisakan ruang bagi yang kekal.';
+
+  @override
+  String get zenQuote40 => 'Biarkan niat menuntun waktumu.';
+
+  @override
+  String get zenQuote41 => 'Sejenak hening, hati kembali kepada Allah.';
+
+  @override
+  String get zenQuote42 => 'Hadirkan niat baik untuk saat ini.';
+
+  @override
+  String get zenQuote43 => 'Luangkan sedikit waktu untuk jiwamu.';
+
+  @override
+  String get zenQuote44 => 'Jalani harimu dengan rasa syukur.';
+
+  @override
+  String get zenQuote45 => 'Jeda dari layar. Ingat kembali tujuanmu.';
+
+  @override
+  String get zenQuote46 => 'Biarkan akhirat memberi makna pada harimu.';
+
+  @override
+  String get zenQuote47 => 'Tetap berharap kepada Allah.';
+
+  @override
+  String get zenQuote48 => 'Tarik napas, iringi dengan zikir.';
+
+  @override
+  String get zenQuote49 => 'Semoga waktumu dipenuhi berkah.';
+
+  @override
+  String get zenQuote50 => 'Bismillah. Mulailah dengan niat yang baik.';
 
   @override
   String sessionTimerHowLong(String appName) {
@@ -2065,15 +2226,35 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get sessionTimerIntention => 'Tetapkan niat sebelum mulai.';
+  String get sessionTimerCloseApp => 'Tutup aplikasi';
+
+  @override
+  String get favoritesAppsTab => 'Aplikasi';
+
+  @override
+  String get favoritesFoldersTab => 'Folder';
+
+  @override
+  String get favoritesSearchHint => 'Cari aplikasi atau folder…';
+
+  @override
+  String get favoritesEmptyFolder => 'Belum ada aplikasi di folder ini';
+
+  @override
+  String favoritesFolderAppCount(int count) {
+    return '$count aplikasi';
+  }
+
+  @override
+  String get favoritesNoFolders => 'Tidak ada folder yang ditemukan';
+
+  @override
+  String get sessionTimerIntention => 'Waktumu berharga.\nGunakan secukupnya.';
 
   @override
   String sessionTimerAlreadyToday(String time) {
     return 'Sudah $time di aplikasi ini hari ini';
   }
-
-  @override
-  String get sessionTimerNoLimit => 'Buka tanpa batas waktu';
 
   @override
   String sessionTimerTimesUp(String appName) {
@@ -2822,6 +3003,30 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get hubBlockerTurnOffPerm => 'Nonaktifkan permanen';
+
+  @override
+  String get hubBlockerDhikrPauseTitle => 'Jeda pemblokiran?';
+
+  @override
+  String get hubBlockerDhikrDeleteTitle => 'Hapus aturan pemblokiran ini?';
+
+  @override
+  String get hubBlockerDhikrPrompt =>
+      'Baca Subhanallah 100 kali untuk melanjutkan.';
+
+  @override
+  String hubBlockerDhikrProgress(int count) {
+    return '$count / 100';
+  }
+
+  @override
+  String get hubBlockerDhikrTap => 'Ketuk sekali untuk setiap bacaan';
+
+  @override
+  String get hubBlockerDhikrPauseAction => 'Jeda sampai besok';
+
+  @override
+  String get hubBlockerDhikrDeleteAction => 'Hapus aturan';
 
   @override
   String get hubBlockerBlocksDistractions => 'Memblokir gangguan umum';

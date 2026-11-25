@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../utils/launcher_physics.dart';
 
@@ -183,7 +184,9 @@ class _InteractiveAppDrawerOverlayState
               onVerticalDragEnd: _onScrimDragEnd,
               behavior: HitTestBehavior.translucent,
               child: ColoredBox(
-                color: Colors.black.withValues(alpha: scrimOpacity),
+                color: context.sukoonColors.background.withValues(
+                  alpha: scrimOpacity,
+                ),
               ),
             ),
           ),
@@ -211,7 +214,11 @@ class _InteractiveAppDrawerOverlayState
                       width: 32,
                       height: 3,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.20),
+                        color: (context.sukoonColors.isLight
+                            ? context.sukoonColors.textSecondary
+                            : context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.20,
+                              )),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),

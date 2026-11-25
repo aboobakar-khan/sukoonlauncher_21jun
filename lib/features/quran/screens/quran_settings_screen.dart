@@ -1,14 +1,15 @@
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/quran_provider.dart';
+import '../providers/quran_reader_theme.dart';
 import '../providers/quran_settings_provider.dart';
 import '../services/alquran_api_service.dart';
 import '../../../providers/arabic_font_provider.dart';
 import '../../../providers/tafseer_edition_provider.dart';
 import '../../../providers/islamic_theme_provider.dart';
+import '../../../providers/theme_provider.dart';
 import '../../../widgets/swipe_back_wrapper.dart';
 import 'app_theme_screen.dart';
 
@@ -19,7 +20,7 @@ class QuranSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(quranSettingsProvider);
-    final tc = ref.watch(islamicThemeColorsProvider);
+    final tc = IslamicThemeColors.fromPalette(context.sukoonColors);
 
     return SwipeBackWrapper(
       child: Scaffold(
@@ -50,14 +51,31 @@ class QuranSettingsScreen extends ConsumerWidget {
                       tc: tc,
                       icon: Icons.palette_outlined,
                       title: context.l10n.libraryAppTheme,
+                      // Appearance is intentionally a single global choice.
+                      // Keep this summary focused on the two supported modes;
+                      // reader palettes and legacy named-theme data must not
+                      // surface a third theme selector here.
                       subtitle:
-                          '${ref.watch(masterThemeProvider).def.label} · ${context.l10n.libraryLabel(ref.watch(appearanceModeProvider).label)}',
+                          ref.watch(appearanceProvider) == AppAppearance.light
+                          ? context.l10n.appearanceLight
+                          : context.l10n.appearanceDark,
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (_) => const AppThemeScreen(),
                         ),
                       ),
+                    ),
+                    const SizedBox(height: 22),
+                    _buildSectionLabel(context.l10n.libraryReadingTheme, tc),
+                    const SizedBox(height: 10),
+                    _QuranThemeSelector(
+                      current: settings.readerTheme,
+                      isLight: context.sukoonColors.isLight,
+                      tc: tc,
+                      onPick: ref
+                          .read(quranSettingsProvider.notifier)
+                          .setReaderTheme,
                     ),
                     const SizedBox(height: 28),
 
@@ -289,6 +307,134 @@ class QuranSettingsScreen extends ConsumerWidget {
               size: 14,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuranThemeSelector extends StatelessWidget {
+  final QuranReaderTheme current;
+  final bool isLight;
+  final IslamicThemeColors tc;
+  final ValueChanged<QuranReaderTheme> onPick;
+
+  const _QuranThemeSelector({
+    required this.current,
+    required this.isLight,
+    required this.tc,
+    required this.onPick,
+  });
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      const columns = 3;
+      const gap = 8.0;
+      final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final theme in QuranReaderTheme.values)
+            SizedBox(
+              width: width,
+              child: _QuranThemeSwatch(
+                theme: theme,
+                selected: current == theme,
+                isLight: isLight,
+                tc: tc,
+                onTap: () => onPick(theme),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+class _QuranThemeSwatch extends StatelessWidget {
+  final QuranReaderTheme theme;
+  final bool selected;
+  final bool isLight;
+  final IslamicThemeColors tc;
+  final VoidCallback onTap;
+
+  const _QuranThemeSwatch({
+    required this.theme,
+    required this.selected,
+    required this.isLight,
+    required this.tc,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final definition = quranReaderThemes[theme]!;
+    final preview = definition.colorsFor(
+      isLight ? AppAppearance.light : AppAppearance.dark,
+    );
+    return Semantics(
+      label: definition.label,
+      selected: selected,
+      button: true,
+      child: Material(
+        color: preview.background,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            height: 68,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: selected ? tc.green : tc.border,
+                width: selected ? 1.5 : 1,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    for (final color in definition.previewColors)
+                      Container(
+                        width: 10,
+                        height: 10,
+                        margin: const EdgeInsetsDirectional.only(end: 5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: color,
+                          border: Border.all(
+                            color: preview.text.withValues(alpha: 0.15),
+                          ),
+                        ),
+                      ),
+                    const Spacer(),
+                    if (selected)
+                      Icon(
+                        Icons.check_circle_rounded,
+                        size: 15,
+                        color: preview.accent,
+                      ),
+                  ],
+                ),
+                const Spacer(),
+                Text(
+                  definition.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: preview.text,
+                    fontSize: 11,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

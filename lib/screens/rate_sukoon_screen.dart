@@ -1,14 +1,10 @@
+import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/l10n.dart';
 import '../utils/review_helper.dart';
 
-const _paper = Color(0xfff8f6ef);
-const _ink = Color(0xff232e27);
-const _muted = Color(0xff505e53);
-const _green = Color(0xff315742);
-const _sage = Color(0xffe9eee5);
 const _feedbackUrl = 'https://chat.whatsapp.com/FY0RsAPri7sENTWFtxC1GK';
 
 /// Opens the review page and only requests a store review after an explicit tap.
@@ -50,15 +46,15 @@ class RateSukoonScreen extends StatelessWidget {
     final l10n = context.l10n;
 
     return Scaffold(
-      backgroundColor: _paper,
+      backgroundColor: context.sukoonColors.background,
       appBar: AppBar(
         title: Text(
           l10n.settingsRateSukoon,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        backgroundColor: _paper,
-        foregroundColor: _ink,
+        backgroundColor: context.sukoonColors.background,
+        foregroundColor: context.sukoonColors.textPrimary,
         surfaceTintColor: Colors.transparent,
       ),
       body: SafeArea(
@@ -74,18 +70,18 @@ class RateSukoonScreen extends StatelessWidget {
                 children: [
                   Text(
                     l10n.dashboardThanksSukoon,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'serif',
                       fontSize: 34,
                       height: 1.14,
-                      color: _ink,
+                      color: context.sukoonColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 14),
                   Text(
                     l10n.dashboardRatingExplanation,
-                    style: const TextStyle(
-                      color: _muted,
+                    style: TextStyle(
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 16,
                       height: 1.5,
                     ),
@@ -96,11 +92,11 @@ class RateSukoonScreen extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
+                      Padding(
                         padding: EdgeInsetsDirectional.only(top: 2),
                         child: Icon(
                           Icons.info_outline_rounded,
-                          color: _muted,
+                          color: context.sukoonColors.textSecondary,
                           size: 16,
                         ),
                       ),
@@ -108,8 +104,8 @@ class RateSukoonScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           l10n.dashboardFeedbackFirst,
-                          style: const TextStyle(
-                            color: _muted,
+                          style: TextStyle(
+                            color: context.sukoonColors.textSecondary,
                             fontSize: 13,
                             height: 1.45,
                           ),
@@ -121,8 +117,8 @@ class RateSukoonScreen extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: () => Navigator.of(context).pop(true),
                     style: FilledButton.styleFrom(
-                      backgroundColor: _green,
-                      foregroundColor: Colors.white,
+                      backgroundColor: context.sukoonColors.accent,
+                      foregroundColor: context.sukoonColors.onAccent,
                       minimumSize: const Size.fromHeight(52),
                     ),
                     icon: const Icon(Icons.star_rounded, size: 20),
@@ -132,8 +128,8 @@ class RateSukoonScreen extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: () => _shareFeedback(context),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: _green,
-                      side: const BorderSide(color: _green),
+                      foregroundColor: context.sukoonColors.accent,
+                      side: BorderSide(color: context.sukoonColors.accent),
                       minimumSize: const Size.fromHeight(50),
                     ),
                     icon: const Icon(Icons.forum_outlined, size: 19),
@@ -164,7 +160,7 @@ class _ImprovementCard extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: _sage,
+        color: context.sukoonColors.accentSoft,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Padding(
@@ -179,9 +175,13 @@ class _ImprovementCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(
                     5,
-                    (_) => const Padding(
+                    (_) => Padding(
                       padding: EdgeInsets.symmetric(horizontal: 2),
-                      child: Icon(Icons.star_rounded, color: _green, size: 22),
+                      child: Icon(
+                        Icons.star_rounded,
+                        color: context.sukoonColors.accent,
+                        size: 22,
+                      ),
                     ),
                   ),
                 ),
@@ -191,8 +191,8 @@ class _ImprovementCard extends StatelessWidget {
             Text(
               l10n.dashboardConstantlyImproving,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: _ink,
+              style: TextStyle(
+                color: context.sukoonColors.textPrimary,
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
               ),
@@ -203,13 +203,17 @@ class _ImprovementCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(priorities[i].$1, size: 18, color: _green),
+                  Icon(
+                    priorities[i].$1,
+                    size: 18,
+                    color: context.sukoonColors.accent,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       priorities[i].$2,
-                      style: const TextStyle(
-                        color: _muted,
+                      style: TextStyle(
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 14,
                         height: 1.4,
                       ),

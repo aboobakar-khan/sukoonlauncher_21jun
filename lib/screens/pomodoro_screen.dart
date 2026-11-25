@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
 import '../providers/productivity_provider.dart';
-import '../providers/hub_theme_provider.dart';
+import '../theme/app_palette.dart';
 import '../utils/arabic_text_utils.dart';
 
 class PomodoroScreen extends ConsumerWidget {
@@ -13,15 +13,9 @@ class PomodoroScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final timer = ref.watch(pomodoroProvider);
     final controller = ref.read(pomodoroProvider.notifier);
-    final light = ref.watch(hubThemeLightModeProvider);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final theme = ArabicTextUtils.applyLocalizedTypography(
-      ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xff698068),
-          brightness: light ? Brightness.light : Brightness.dark,
-        ),
-      ),
+      Theme.of(context),
       isArabic: isArabic,
     );
     final idle = timer.state == PomodoroState.idle;
@@ -42,7 +36,7 @@ class PomodoroScreen extends ConsumerWidget {
     return Theme(
       data: theme,
       child: Scaffold(
-        backgroundColor: theme.colorScheme.surface,
+        backgroundColor: context.sukoonColors.background,
         appBar: AppBar(title: Text(l10n.focusTitle), centerTitle: false),
         body: FutureBuilder<void>(
           future: controller.ready,
@@ -98,7 +92,9 @@ class PomodoroScreen extends ConsumerWidget {
                                     }.toList()..sort())
                                     .map(
                                       (m) => ChoiceChip(
-                                        label: Text(l10n.commonMinutesSpaced(m)),
+                                        label: Text(
+                                          l10n.commonMinutesSpaced(m),
+                                        ),
                                         selected:
                                             timer.settings.focusMinutes == m,
                                         onSelected: (_) =>
@@ -178,62 +174,64 @@ class _FocusHistoryState extends State<_FocusHistory> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return SafeArea(
-    child: Column(
-      children: [
-        ListTile(
-          title: Text(l10n.focusHistoryTitle),
-          subtitle: Text(
-            MaterialLocalizations.of(context).formatMediumDate(day),
+      child: Column(
+        children: [
+          ListTile(
+            title: Text(l10n.focusHistoryTitle),
+            subtitle: Text(
+              MaterialLocalizations.of(context).formatMediumDate(day),
+            ),
+            trailing: IconButton(
+              tooltip: l10n.focusChooseDayTooltip,
+              icon: const Icon(Icons.calendar_today_outlined),
+              onPressed: () async {
+                final selected = await showDatePicker(
+                  context: context,
+                  initialDate: day,
+                  firstDate: DateTime(1970),
+                  lastDate: DateTime.now(),
+                );
+                if (mounted && selected != null)
+                  setState(() {
+                    day = selected;
+                    logs = load();
+                  });
+              },
+            ),
           ),
-          trailing: IconButton(
-            tooltip: l10n.focusChooseDayTooltip,
-            icon: const Icon(Icons.calendar_today_outlined),
-            onPressed: () async {
-              final selected = await showDatePicker(
-                context: context,
-                initialDate: day,
-                firstDate: DateTime(1970),
-                lastDate: DateTime.now(),
-              );
-              if (mounted && selected != null)
-                setState(() {
-                  day = selected;
-                  logs = load();
-                });
-            },
-          ),
-        ),
-        Expanded(
-          child: FutureBuilder<List<FocusSessionLog>>(
-            future: logs,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Center(child: Text(l10n.focusHistoryReadError));
-              }
-              if (snapshot.connectionState != ConnectionState.done)
-                return const SizedBox.shrink();
-              final entries = snapshot.requireData.reversed
-                  .where((e) => e.type == 'focus')
-                  .toList();
-              if (entries.isEmpty) {
-                return Center(child: Text(l10n.focusHistoryEmpty));
-              }
-              return ListView.builder(
-                itemCount: entries.length,
-                itemBuilder: (_, i) => ListTile(
-                  title: Text(
-                    TimeOfDay.fromDateTime(
-                      entries[i].startTime,
-                    ).format(context),
+          Expanded(
+            child: FutureBuilder<List<FocusSessionLog>>(
+              future: logs,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(child: Text(l10n.focusHistoryReadError));
+                }
+                if (snapshot.connectionState != ConnectionState.done)
+                  return const SizedBox.shrink();
+                final entries = snapshot.requireData.reversed
+                    .where((e) => e.type == 'focus')
+                    .toList();
+                if (entries.isEmpty) {
+                  return Center(child: Text(l10n.focusHistoryEmpty));
+                }
+                return ListView.builder(
+                  itemCount: entries.length,
+                  itemBuilder: (_, i) => ListTile(
+                    title: Text(
+                      TimeOfDay.fromDateTime(
+                        entries[i].startTime,
+                      ).format(context),
+                    ),
+                    trailing: Text(
+                      l10n.commonMinutesSpaced(entries[i].durationMinutes),
+                    ),
                   ),
-                  trailing: Text(l10n.commonMinutesSpaced(entries[i].durationMinutes)),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
   }
 }

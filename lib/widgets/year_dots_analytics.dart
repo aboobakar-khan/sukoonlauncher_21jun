@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 
@@ -100,7 +101,7 @@ class YearDotsAnalyticsGrid extends StatelessWidget {
                 Text(
                   '$year',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: context.sukoonColors.textPrimary,
                     fontSize: 30,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -1,
@@ -113,7 +114,7 @@ class YearDotsAnalyticsGrid extends StatelessWidget {
                     child: Text(
                       subtitle,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.28),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 11,
                         letterSpacing: 0.3,
                       ),
@@ -159,11 +160,17 @@ class YearDotsAnalyticsGrid extends StatelessWidget {
 
               Color dotColor;
               if (isFuture) {
-                dotColor = Colors.white.withValues(alpha: 0.05);
+                dotColor = context.sukoonColors.textPrimary.withValues(
+                  alpha: 0.05,
+                );
               } else if (data.intensity <= 0) {
-                dotColor = Colors.white.withValues(alpha: 0.09);
+                dotColor = context.sukoonColors.textPrimary.withValues(
+                  alpha: 0.09,
+                );
               } else if (data.intensity <= 0.33) {
-                dotColor = baseColor.withValues(alpha: 0.40); // Adjusted for higher contrast
+                dotColor = baseColor.withValues(
+                  alpha: 0.40,
+                ); // Adjusted for higher contrast
               } else if (data.intensity <= 0.66) {
                 dotColor = baseColor.withValues(alpha: 0.70); // Adjusted
               } else {
@@ -173,10 +180,15 @@ class YearDotsAnalyticsGrid extends StatelessWidget {
               return DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.rectangle, // Make them sharp pixels
-                  borderRadius: BorderRadius.circular(2), // Slight rounding for pseudo-pixel feel
+                  borderRadius: BorderRadius.circular(
+                    2,
+                  ), // Slight rounding for pseudo-pixel feel
                   color: dotColor,
                   border: isToday
-                      ? Border.all(color: Colors.white, width: 1.5)
+                      ? Border.all(
+                          color: context.sukoonColors.textPrimary,
+                          width: 1.5,
+                        )
                       : null,
                   boxShadow: data.intensity > 0.66
                       ? [
@@ -184,7 +196,7 @@ class YearDotsAnalyticsGrid extends StatelessWidget {
                             color: baseColor.withValues(alpha: 0.3),
                             blurRadius: 4,
                             spreadRadius: 1,
-                          )
+                          ),
                         ]
                       : null, // Add a faint glow for highly active pixels
                 ),
@@ -198,13 +210,19 @@ class YearDotsAnalyticsGrid extends StatelessWidget {
         Row(
           children: [
             _LegendDot(
-              color: Colors.white.withValues(alpha: 0.09),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.09),
               label: legendLabels.isNotEmpty ? legendLabels[0] : '0',
             ),
             if (legendLabels.length > 1)
-              _LegendDot(color: baseColor.withValues(alpha: 0.28), label: legendLabels[1]),
+              _LegendDot(
+                color: baseColor.withValues(alpha: 0.28),
+                label: legendLabels[1],
+              ),
             if (legendLabels.length > 2)
-              _LegendDot(color: baseColor.withValues(alpha: 0.60), label: legendLabels[2]),
+              _LegendDot(
+                color: baseColor.withValues(alpha: 0.60),
+                label: legendLabels[2],
+              ),
             if (legendLabels.length > 3)
               _LegendDot(color: baseColor, label: legendLabels[3]),
             const Spacer(),
@@ -213,13 +231,21 @@ class YearDotsAnalyticsGrid extends StatelessWidget {
               height: 9,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
+                border: Border.all(
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.5,
+                  ),
+                  width: 1.5,
+                ),
               ),
             ),
             const SizedBox(width: 4),
             Text(
               context.l10n.yearDotsToday,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 10),
+              style: TextStyle(
+                color: context.sukoonColors.textSecondary,
+                fontSize: 10,
+              ),
             ),
           ],
         ),
@@ -264,7 +290,7 @@ class _ProgressPill extends StatelessWidget {
           Text(
             ' / $totalDays',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.28),
+              color: context.sukoonColors.textSecondary,
               fontSize: 11,
             ),
           ),
@@ -273,7 +299,7 @@ class _ProgressPill extends StatelessWidget {
             width: 32,
             height: 3,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.07),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.07),
               borderRadius: BorderRadius.circular(2),
             ),
             child: FractionallySizedBox(
@@ -309,14 +335,18 @@ class _LegendDot extends StatelessWidget {
             width: 10,
             height: 10,
             decoration: BoxDecoration(
-               borderRadius: BorderRadius.circular(2),
-               color: color,
+              borderRadius: BorderRadius.circular(2),
+              color: color,
             ),
           ),
           const SizedBox(width: 6),
           Text(
             label,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 10, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: context.sukoonColors.textSecondary,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -342,7 +372,7 @@ class DotsColorPicker extends StatelessWidget {
         Text(
           context.l10n.yearDotsColor,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.18),
+            color: context.sukoonColors.textSecondary,
             fontSize: 10,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.0,
@@ -364,8 +394,16 @@ class DotsColorPicker extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: theme.color.withValues(alpha: isSel ? 1.0 : 0.40),
                 border: isSel
-                    ? Border.all(color: Colors.white.withValues(alpha: 0.9), width: 2.0)
-                    : Border.all(color: theme.color.withValues(alpha: 0.15), width: 1.0),
+                    ? Border.all(
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.9,
+                        ),
+                        width: 2.0,
+                      )
+                    : Border.all(
+                        color: theme.color.withValues(alpha: 0.15),
+                        width: 1.0,
+                      ),
               ),
             ),
           );
@@ -374,4 +412,3 @@ class DotsColorPicker extends StatelessWidget {
     );
   }
 }
-

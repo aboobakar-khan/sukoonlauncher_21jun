@@ -3,7 +3,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../utils/hive_box_manager.dart';
+import '../../../providers/islamic_theme_provider.dart';
+import '../../../providers/theme_provider.dart';
 import '../services/alquran_api_service.dart';
+import 'quran_reader_theme.dart';
 
 // ─────────────────────────────────────────────
 // Quran Settings Provider
@@ -12,11 +15,13 @@ import '../services/alquran_api_service.dart';
 
 /// Quran settings state
 class QuranSettings {
-  final String translationLang;   // language code e.g. "en", "ur", "bn"
-  final String translationName;   // display name e.g. "English"
-  final bool showTranslation;     // toggle translation on/off
-  final String selectedReciterKey;     // reciter key from API ("1", "2", "3", "4")
-  final String selectedReciterName;    // display name e.g. "Mishary Rashid Al-Afasy"
+  final String translationLang; // language code e.g. "en", "ur", "bn"
+  final String translationName; // display name e.g. "English"
+  final bool showTranslation; // toggle translation on/off
+  final String selectedReciterKey; // reciter key from API ("1", "2", "3", "4")
+  final String
+  selectedReciterName; // display name e.g. "Mishary Rashid Al-Afasy"
+  final QuranReaderTheme readerTheme;
 
   const QuranSettings({
     this.translationLang = 'en',
@@ -24,6 +29,7 @@ class QuranSettings {
     this.showTranslation = true,
     this.selectedReciterKey = '1',
     this.selectedReciterName = 'Mishary Rashid Al-Afasy',
+    this.readerTheme = QuranReaderTheme.makhtut,
   });
 
   QuranSettings copyWith({
@@ -32,6 +38,7 @@ class QuranSettings {
     bool? showTranslation,
     String? selectedReciterKey,
     String? selectedReciterName,
+    QuranReaderTheme? readerTheme,
   }) {
     return QuranSettings(
       translationLang: translationLang ?? this.translationLang,
@@ -39,16 +46,18 @@ class QuranSettings {
       showTranslation: showTranslation ?? this.showTranslation,
       selectedReciterKey: selectedReciterKey ?? this.selectedReciterKey,
       selectedReciterName: selectedReciterName ?? this.selectedReciterName,
+      readerTheme: readerTheme ?? this.readerTheme,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'translationLang': translationLang,
-        'translationName': translationName,
-        'showTranslation': showTranslation,
-        'selectedReciterKey': selectedReciterKey,
-        'selectedReciterName': selectedReciterName,
-      };
+    'translationLang': translationLang,
+    'translationName': translationName,
+    'showTranslation': showTranslation,
+    'selectedReciterKey': selectedReciterKey,
+    'selectedReciterName': selectedReciterName,
+    'readerTheme': readerTheme.name,
+  };
 
   factory QuranSettings.fromJson(Map<String, dynamic> json) {
     return QuranSettings(
@@ -56,7 +65,12 @@ class QuranSettings {
       translationName: json['translationName'] as String? ?? 'English',
       showTranslation: json['showTranslation'] as bool? ?? true,
       selectedReciterKey: json['selectedReciterKey'] as String? ?? '1',
-      selectedReciterName: json['selectedReciterName'] as String? ?? 'Mishary Rashid Al-Afasy',
+      selectedReciterName:
+          json['selectedReciterName'] as String? ?? 'Mishary Rashid Al-Afasy',
+      readerTheme: QuranReaderTheme.values.firstWhere(
+        (theme) => theme.name == json['readerTheme'],
+        orElse: () => QuranReaderTheme.makhtut,
+      ),
     );
   }
 }
@@ -64,29 +78,49 @@ class QuranSettings {
 /// Provider for Quran settings
 final quranSettingsProvider =
     StateNotifierProvider<QuranSettingsNotifier, QuranSettings>((ref) {
-  return QuranSettingsNotifier();
-});
+      return QuranSettingsNotifier();
+    });
 
 class QuranSettingsNotifier extends StateNotifier<QuranSettings> {
   static const String _boxName = 'quran_settings';
   static const String _key = 'settings';
   Box<String>? _box;
 
+  late final Future<void> ready;
+
   QuranSettingsNotifier() : super(const QuranSettings()) {
-    _init();
+    ready = _init();
   }
 
   Future<void> _init() async {
     _box = await HiveBoxManager.get<String>(_boxName);
     final saved = _box?.get(_key);
+    var settings = const QuranSettings();
+    var themeNeedsMigration = false;
     if (saved != null) {
       try {
         final json = jsonDecode(saved) as Map<String, dynamic>;
-        state = QuranSettings.fromJson(json);
+        settings = QuranSettings.fromJson(json);
+        themeNeedsMigration = !json.containsKey('readerTheme');
       } catch (e) {
         debugPrint('QuranSettingsNotifier: Failed to load settings: $e');
       }
     }
+    if (themeNeedsMigration || saved == null) {
+      try {
+        final legacyBox = await HiveBoxManager.get<dynamic>('settings');
+        final legacyTheme = legacyBox.get('islamicMasterTheme') as String?;
+        final theme = QuranReaderTheme.values.where(
+          (candidate) => candidate.name == legacyTheme,
+        );
+        if (theme.isNotEmpty) {
+          settings = settings.copyWith(readerTheme: theme.first);
+          themeNeedsMigration = true;
+        }
+      } catch (_) {}
+    }
+    state = settings;
+    if (themeNeedsMigration) await _save();
   }
 
   Future<void> _save() async {
@@ -108,7 +142,19 @@ class QuranSettingsNotifier extends StateNotifier<QuranSettings> {
     state = state.copyWith(selectedReciterKey: key, selectedReciterName: name);
     await _save();
   }
+
+  Future<void> setReaderTheme(QuranReaderTheme theme) async {
+    if (state.readerTheme == theme) return;
+    state = state.copyWith(readerTheme: theme);
+    await _save();
+  }
 }
+
+final quranReaderColorsProvider = Provider<IslamicThemeColors>((ref) {
+  final theme = ref.watch(quranSettingsProvider).readerTheme;
+  final appearance = ref.watch(appearanceProvider);
+  return quranReaderThemes[theme]!.colorsFor(appearance);
+});
 
 // ─────────────────────────────────────────────
 // Available Languages Provider
@@ -160,15 +206,19 @@ class TranslationDownloadState {
 }
 
 final translationDownloadProvider =
-    StateNotifierProvider<TranslationDownloadNotifier, TranslationDownloadState>(
-        (ref) {
-  return TranslationDownloadNotifier(ref);
-});
+    StateNotifierProvider<
+      TranslationDownloadNotifier,
+      TranslationDownloadState
+    >((ref) {
+      return TranslationDownloadNotifier(ref);
+    });
 
-class TranslationDownloadNotifier extends StateNotifier<TranslationDownloadState> {
+class TranslationDownloadNotifier
+    extends StateNotifier<TranslationDownloadState> {
   final Ref _ref;
 
-  TranslationDownloadNotifier(this._ref) : super(const TranslationDownloadState()) {
+  TranslationDownloadNotifier(this._ref)
+    : super(const TranslationDownloadState()) {
     _loadDownloadedCounts();
   }
 
@@ -246,10 +296,13 @@ class SurahFetchParams {
 }
 
 final apiSurahDetailProvider =
-    FutureProvider.family<ApiSurahDetail?, SurahFetchParams>((ref, params) async {
-  final service = ref.read(alQuranApiServiceProvider);
-  return await service.getSurah(params.surahId, lang: params.lang);
-});
+    FutureProvider.family<ApiSurahDetail?, SurahFetchParams>((
+      ref,
+      params,
+    ) async {
+      final service = ref.read(alQuranApiServiceProvider);
+      return await service.getSurah(params.surahId, lang: params.lang);
+    });
 
 // ─────────────────────────────────────────────
 // Audio Reciters (extracted from first surah)
@@ -257,7 +310,9 @@ final apiSurahDetailProvider =
 
 /// We fetch surah 1 (Al-Fatiha) to get the list of available reciters,
 /// since all surahs share the same reciter set.
-final availableRecitersProvider = FutureProvider<List<ReciterInfo>>((ref) async {
+final availableRecitersProvider = FutureProvider<List<ReciterInfo>>((
+  ref,
+) async {
   final service = ref.read(alQuranApiServiceProvider);
   final surah = await service.getSurah(1, lang: 'en');
   if (surah == null) return ReciterInfo.fallbackReciters;

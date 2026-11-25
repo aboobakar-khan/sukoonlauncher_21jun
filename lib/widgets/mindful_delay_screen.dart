@@ -1,10 +1,11 @@
+import '../theme/app_palette.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../utils/arabic_text_utils.dart';
 
 /// A premium, behavior-shaping interrupter.
-/// Shows a breathing animation for 5 seconds before allowing the user to 
+/// Shows a breathing animation for 5 seconds before allowing the user to
 /// enter a timed/blocked application.
 class MindfulDelayScreen extends StatefulWidget {
   final String appName;
@@ -91,7 +92,7 @@ class _MindfulDelayScreenState extends State<MindfulDelayScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: context.sukoonColors.background,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -120,7 +121,7 @@ class _MindfulDelayScreenState extends State<MindfulDelayScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Spacer(),
-              
+
               // Breathing Circle
               AnimatedBuilder(
                 animation: _pulseAnimation,
@@ -131,7 +132,9 @@ class _MindfulDelayScreenState extends State<MindfulDelayScreen>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.1),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.1,
+                        ),
                         width: 1,
                       ),
                     ),
@@ -144,7 +147,9 @@ class _MindfulDelayScreenState extends State<MindfulDelayScreen>
                           color: const Color(0xFFE8915A).withValues(alpha: 0.8),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFE8915A).withValues(alpha: 0.3),
+                              color: const Color(
+                                0xFFE8915A,
+                              ).withValues(alpha: 0.3),
                               blurRadius: 40,
                               spreadRadius: 10,
                             ),
@@ -162,21 +167,33 @@ class _MindfulDelayScreenState extends State<MindfulDelayScreen>
               Text(
                 context.l10n.mindfulBreatheIn,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.9),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.9,
+                  ),
                   fontSize: 24,
                   fontWeight: FontWeight.w300,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.2),
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    1.2,
+                  ),
                 ),
               ),
-              
+
               const SizedBox(height: 12),
 
               Text(
                 context.l10n.mindfulOpeningIn(widget.appName, _secondsLeft),
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: (context.sukoonColors.isLight
+                      ? context.sukoonColors.textSecondary
+                      : context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.4,
+                        )),
                   fontSize: 14,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    0.5,
+                  ),
                 ),
               ),
 
@@ -191,7 +208,11 @@ class _MindfulDelayScreenState extends State<MindfulDelayScreen>
                     widget.onCancel();
                   },
                   style: TextButton.styleFrom(
-                    foregroundColor: Colors.white.withValues(alpha: 0.5),
+                    foregroundColor: (context.sukoonColors.isLight
+                        ? context.sukoonColors.textSecondary
+                        : context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.5,
+                          )),
                   ),
                   child: Text(context.l10n.mindfulChangedMind),
                 ),

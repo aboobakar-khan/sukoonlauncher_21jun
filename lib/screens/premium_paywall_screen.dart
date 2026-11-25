@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/premium_provider.dart';
@@ -6,7 +7,7 @@ import 'donation_screen.dart';
 /// ═══════════════════════════════════════════════════════════════════════
 /// Premium Paywall Screen — Replaced with Donation Redirect
 /// ═══════════════════════════════════════════════════════════════════════
-/// 
+///
 /// All features are now free. This file is kept only for
 /// backward-compatibility with existing import/navigation references.
 /// It immediately redirects to the DonationScreen.
@@ -16,11 +17,7 @@ class PremiumPaywallScreen extends ConsumerWidget {
   final String? triggerFeature;
   final String? milestone;
 
-  const PremiumPaywallScreen({
-    super.key,
-    this.triggerFeature,
-    this.milestone,
-  });
+  const PremiumPaywallScreen({super.key, this.triggerFeature, this.milestone});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,8 +30,8 @@ class PremiumPaywallScreen extends ConsumerWidget {
       }
     });
 
-    return const Scaffold(
-      backgroundColor: Colors.black,
+    return Scaffold(
+      backgroundColor: context.sukoonColors.background,
       body: SizedBox.shrink(),
     );
   }

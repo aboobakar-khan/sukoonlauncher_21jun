@@ -1,7 +1,7 @@
+import '../../../theme/app_palette.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/hadith_dua_provider.dart';
 import '../../../providers/islamic_theme_provider.dart';
@@ -67,7 +67,7 @@ class DuaCategoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tc = ref.watch(islamicThemeColorsProvider);
+    final tc = IslamicThemeColors.fromPalette(context.sukoonColors);
     final allDuas = ref.watch(allDuasProvider);
 
     return Scaffold(
@@ -181,9 +181,10 @@ class DuaCategoryScreen extends ConsumerWidget {
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
       physics: const ClampingScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 0.88,
+        // Category labels and counts grow with the user's text size too.
+        mainAxisExtent: MediaQuery.textScalerOf(context).scale(190),
         crossAxisSpacing: 14,
         mainAxisSpacing: 14,
       ),

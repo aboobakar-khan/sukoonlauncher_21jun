@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../l10n/dashboard_labels.dart';
 import 'dart:ui' as ui;
@@ -5,12 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 // ── Warm Reading Palette ──
-const Color _creamBg = Color(0xFFFDF6EC);
-const Color _warmSand = Color(0xFFF5E6C8);
-const Color _richBrown = Color(0xFF2C1810);
-const Color _warmBrown = Color(0xFF5C4033);
-const Color _goldAccent = Color(0xFFC2A366);
-const Color _islamicGreen = Color(0xFF2E7D32);
 
 /// Minimalist Duas Screen - 40 Essential Duas
 /// Warm cream reading experience with generous typography
@@ -320,22 +315,22 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: _creamBg,
-        statusBarIconBrightness: Brightness.dark,
-        systemNavigationBarColor: _creamBg,
-        systemNavigationBarIconBrightness: Brightness.dark,
+      value: SystemUiOverlayStyle(
+        statusBarColor: context.sukoonColors.background,
+        statusBarIconBrightness: context.sukoonColors.isLight ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: context.sukoonColors.background,
+        systemNavigationBarIconBrightness: context.sukoonColors.isLight ? Brightness.dark : Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: _creamBg,
+        backgroundColor: context.sukoonColors.background,
         body: SafeArea(
           child: Column(
             children: [
               _buildHeader(),
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 40),
-                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsetsDirectional.fromSTEB(20, 0, 20, 40),
+                  physics: BouncingScrollPhysics(),
                   itemCount: _duas.length,
                   itemBuilder: (context, index) => _buildDuaCard(index),
                 ),
@@ -349,25 +344,25 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
 
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 20, 8),
+      padding: EdgeInsetsDirectional.fromSTEB(12, 12, 20, 8),
       child: Row(
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
             icon: Icon(
               Icons.arrow_back,
-              color: _richBrown.withValues(alpha: 0.6),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.6),
               size: 22,
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 context.l10n.dashboardFortyDuas,
                 style: TextStyle(
-                  color: _richBrown.withValues(alpha: 0.85),
+                  color: context.sukoonColors.textPrimary.withValues(alpha: 0.85),
                   fontSize: 20,
                   fontWeight: FontWeight.w500,
                 ),
@@ -375,23 +370,23 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
               Text(
                 context.l10n.dashboardEssentialSupplications,
                 style: TextStyle(
-                  color: _warmBrown.withValues(alpha: 0.4),
+                  color: context.sukoonColors.textSecondary.withValues(alpha: 0.4),
                   fontSize: 12,
                 ),
               ),
             ],
           ),
-          const Spacer(),
+          Spacer(),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: _islamicGreen.withValues(alpha: 0.08),
+              color: context.sukoonColors.accent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               '${_duas.length}',
               style: TextStyle(
-                color: _islamicGreen.withValues(alpha: 0.7),
+                color: context.sukoonColors.accent.withValues(alpha: 0.7),
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -411,19 +406,19 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
         setState(() => _expandedIndex = isExpanded ? null : index);
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
+        duration: Duration(milliseconds: 250),
         curve: Curves.easeOut,
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(18),
+        margin: EdgeInsets.only(bottom: 10),
+        padding: EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: isExpanded
-              ? _warmSand.withValues(alpha: 0.5)
-              : _warmSand.withValues(alpha: 0.25),
+              ? context.sukoonColors.surface.withValues(alpha: 0.5)
+              : context.sukoonColors.surface.withValues(alpha: 0.25),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isExpanded
-                ? _goldAccent.withValues(alpha: 0.2)
-                : _warmSand.withValues(alpha: 0.3),
+                ? context.sukoonColors.accent.withValues(alpha: 0.2)
+                : context.sukoonColors.surface.withValues(alpha: 0.3),
           ),
         ),
         child: Column(
@@ -433,36 +428,36 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(
+                  padding: EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: _islamicGreen.withValues(alpha: 0.06),
+                    color: context.sukoonColors.accent.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     context.l10n.dashboardLabel(dua['category']!).toUpperCase(),
                     style: TextStyle(
-                      color: _islamicGreen.withValues(alpha: 0.5),
+                      color: context.sukoonColors.accent.withValues(alpha: 0.5),
                       fontSize: 9,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.8,
                     ),
                   ),
                 ),
-                const Spacer(),
+                Spacer(),
                 Text(
                   '#${index + 1}',
                   style: TextStyle(
-                    color: _warmBrown.withValues(alpha: 0.2),
+                    color: context.sukoonColors.textSecondary.withValues(alpha: 0.2),
                     fontSize: 11,
                   ),
                 ),
               ],
             ),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
 
             // Arabic in warm container
             Container(
@@ -472,14 +467,14 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
               ),
               decoration: BoxDecoration(
                 color: isExpanded
-                    ? Colors.white.withValues(alpha: 0.6)
-                    : Colors.white.withValues(alpha: 0.35),
+                    ? context.sukoonColors.textPrimary.withValues(alpha: 0.6)
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 dua['arabic']!,
                 style: TextStyle(
-                  color: _richBrown,
+                  color: context.sukoonColors.textPrimary,
                   fontSize: isExpanded ? 26 : 21,
                   height: 1.9,
                   fontFamily: 'Amiri',
@@ -491,7 +486,7 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
 
             // Expanded content
             if (isExpanded) ...[
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
 
               // Ornamental divider
               Center(
@@ -501,27 +496,27 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
                     Container(
                       width: 30,
                       height: 0.5,
-                      color: _goldAccent.withValues(alpha: 0.2),
+                      color: context.sukoonColors.accent.withValues(alpha: 0.2),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Text(
                       '✦',
                       style: TextStyle(
                         fontSize: 8,
-                        color: _goldAccent.withValues(alpha: 0.3),
+                        color: context.sukoonColors.accent.withValues(alpha: 0.3),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Container(
                       width: 30,
                       height: 0.5,
-                      color: _goldAccent.withValues(alpha: 0.2),
+                      color: context.sukoonColors.accent.withValues(alpha: 0.2),
                     ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
 
               // Transliteration
               Text(
@@ -529,7 +524,7 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
                     ? ''
                     : dua['transliteration']!,
                 style: TextStyle(
-                  color: _warmBrown.withValues(alpha: 0.55),
+                  color: context.sukoonColors.textSecondary.withValues(alpha: 0.55),
                   fontSize: 14,
                   fontStyle: FontStyle.italic,
                   height: 1.6,
@@ -537,17 +532,17 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
                 textAlign: TextAlign.center,
               ),
 
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
 
               // Translation
               ReligiousContentNotice.english(
-                color: _richBrown,
+                color: context.sukoonColors.textPrimary,
                 child: Text(
                   Localizations.localeOf(context).languageCode == 'ar'
                       ? ''
                       : dua['translation']!,
                   style: TextStyle(
-                    color: _richBrown.withValues(alpha: 0.7),
+                    color: context.sukoonColors.textPrimary.withValues(alpha: 0.7),
                     fontSize: 14,
                     height: 1.7,
                   ),
@@ -555,7 +550,7 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
                 ),
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
 
               // Copy action — minimal
               Center(
@@ -571,10 +566,10 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
                       SnackBar(
                         content: Text(
                           context.l10n.dashboardDuaCopied,
-                          style: TextStyle(color: Colors.white),
+                          style: TextStyle(color: context.sukoonColors.textPrimary),
                         ),
-                        backgroundColor: _goldAccent,
-                        duration: const Duration(seconds: 1),
+                        backgroundColor: context.sukoonColors.accent,
+                        duration: Duration(seconds: 1),
                         behavior: SnackBarBehavior.floating,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -587,14 +582,14 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
                     children: [
                       Icon(
                         Icons.copy_rounded,
-                        color: _warmBrown.withValues(alpha: 0.3),
+                        color: context.sukoonColors.textSecondary.withValues(alpha: 0.3),
                         size: 14,
                       ),
-                      const SizedBox(width: 6),
+                      SizedBox(width: 6),
                       Text(
                         context.l10n.dashboardCopy,
                         style: TextStyle(
-                          color: _warmBrown.withValues(alpha: 0.4),
+                          color: context.sukoonColors.textSecondary.withValues(alpha: 0.4),
                           fontSize: 12,
                         ),
                       ),
@@ -603,11 +598,11 @@ class _MinimalistDuasScreenState extends State<MinimalistDuasScreen> {
                 ),
               ),
             ] else ...[
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               Text(
                 context.l10n.dashboardTapRead,
                 style: TextStyle(
-                  color: _warmBrown.withValues(alpha: 0.15),
+                  color: context.sukoonColors.textSecondary.withValues(alpha: 0.15),
                   fontSize: 10,
                 ),
                 textAlign: TextAlign.center,

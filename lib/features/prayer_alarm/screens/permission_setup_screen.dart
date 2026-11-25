@@ -43,7 +43,10 @@ class _PermissionSetupScreenState extends ConsumerState<PermissionSetupScreen> {
     final n = await Permission.notification.isGranted;
     final a = await PrayerAlarmService.canScheduleExactAlarms();
     if (!mounted) return;
-    setState(() { _notif = n; _alarm = a; });
+    setState(() {
+      _notif = n;
+      _alarm = a;
+    });
     // Auto-complete if both permissions are already granted
     if (n && a) {
       Future.delayed(const Duration(milliseconds: 300), () {
@@ -136,10 +139,12 @@ class _PermissionSetupScreenState extends ConsumerState<PermissionSetupScreen> {
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
-        backgroundColor: const Color(0xFF0C0C10),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.04)),
+          side: BorderSide(
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
@@ -147,30 +152,43 @@ class _PermissionSetupScreenState extends ConsumerState<PermissionSetupScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 48, height: 48,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.red.withValues(alpha: 0.08),
                 ),
-                child: Icon(Icons.info_outline_rounded,
-                    size: 22, color: Colors.red.withValues(alpha: 0.7)),
+                child: Icon(
+                  Icons.info_outline_rounded,
+                  size: 22,
+                  color: Colors.red.withValues(alpha: 0.7),
+                ),
               ),
               const SizedBox(height: 18),
-              Text(ctx.l10n.salahPermNeededTitle,
+              Text(
+                ctx.l10n.salahPermNeededTitle,
                 style: TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.w700,
-                  color: Colors.white.withValues(alpha: 0.88),
-                )),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: context.sukoonColors.textPrimary,
+                ),
+              ),
               const SizedBox(height: 10),
-              Text(message,
+              Text(
+                message,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 13, height: 1.5,
-                  color: Colors.white.withValues(alpha: 0.45),
-                )),
+                  fontSize: 13,
+                  height: 1.5,
+                  color: context.sukoonColors.textSecondary,
+                ),
+              ),
               const SizedBox(height: 22),
               GestureDetector(
-                onTap: () { Navigator.pop(ctx); openAppSettings(); },
+                onTap: () {
+                  Navigator.pop(ctx);
+                  openAppSettings();
+                },
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 13),
@@ -180,21 +198,30 @@ class _PermissionSetupScreenState extends ConsumerState<PermissionSetupScreen> {
                     border: Border.all(color: accent.withValues(alpha: 0.15)),
                   ),
                   child: Center(
-                    child: Text(ctx.l10n.salahPermOpenSettings,
+                    child: Text(
+                      ctx.l10n.salahPermOpenSettings,
                       style: TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600,
-                        color: Colors.white.withValues(alpha: 0.85),
-                      )),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: context.sukoonColors.textPrimary,
+                      ),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 8),
               TextButton(
-                onPressed: () { Navigator.pop(ctx); _checkAll(); },
-                child: Text(ctx.l10n.salahPermIveEnabled,
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.35),
-                        fontSize: 13)),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _checkAll();
+                },
+                child: Text(
+                  ctx.l10n.salahPermIveEnabled,
+                  style: TextStyle(
+                    color: context.sukoonColors.textSecondary,
+                    fontSize: 13,
+                  ),
+                ),
               ),
             ],
           ),
@@ -209,7 +236,7 @@ class _PermissionSetupScreenState extends ConsumerState<PermissionSetupScreen> {
     final accent = ref.watch(themeColorProvider).color;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF050507),
+      backgroundColor: context.sukoonColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -218,19 +245,27 @@ class _PermissionSetupScreenState extends ConsumerState<PermissionSetupScreen> {
               const SizedBox(height: 24),
 
               // Header
-              Text(l10n.salahPermHeaderTitle,
+              Text(
+                l10n.salahPermHeaderTitle,
                 style: TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w700,
-                  color: Colors.white.withValues(alpha: 0.9),
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.3),
-                )),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: context.sukoonColors.textPrimary,
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    -0.3,
+                  ),
+                ),
+              ),
               const SizedBox(height: 6),
-              Text(l10n.salahPermHeaderSub,
+              Text(
+                l10n.salahPermHeaderSub,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.white.withValues(alpha: 0.35),
-                )),
+                  color: context.sukoonColors.textSecondary,
+                ),
+              ),
 
               // Progress dots (2 permissions)
               const SizedBox(height: 16),
@@ -286,24 +321,36 @@ class _PermissionSetupScreenState extends ConsumerState<PermissionSetupScreen> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     gradient: !_busy
-                        ? LinearGradient(colors: [
-                            accent.withValues(alpha: 0.30),
-                            accent.withValues(alpha: 0.12),
-                          ])
+                        ? LinearGradient(
+                            colors: [
+                              accent.withValues(alpha: 0.30),
+                              accent.withValues(alpha: 0.12),
+                            ],
+                          )
                         : null,
-                    color: _busy ? Colors.white.withValues(alpha: 0.03) : null,
+                    color: _busy
+                        ? context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.03,
+                          )
+                        : null,
                     border: Border.all(
                       color: _busy
-                          ? Colors.white.withValues(alpha: 0.05)
+                          ? context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.05,
+                            )
                           : accent.withValues(alpha: 0.30),
                     ),
                   ),
                   child: Center(
                     child: _busy
                         ? SizedBox(
-                            width: 18, height: 18,
+                            width: 18,
+                            height: 18,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: accent))
+                              strokeWidth: 2,
+                              color: accent,
+                            ),
+                          )
                         : Text(
                             _criticalGranted
                                 ? l10n.salahPermContinueProgress(_granted)
@@ -311,9 +358,13 @@ class _PermissionSetupScreenState extends ConsumerState<PermissionSetupScreen> {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.4),
-                              color: Colors.white.withValues(alpha: 0.9),
-                            )),
+                              letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                                context,
+                                0.4,
+                              ),
+                              color: context.sukoonColors.textPrimary,
+                            ),
+                          ),
                   ),
                 ),
               ),
@@ -326,11 +377,13 @@ class _PermissionSetupScreenState extends ConsumerState<PermissionSetupScreen> {
                   onTap: widget.onAllGranted,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(l10n.commonContinue,
+                    child: Text(
+                      l10n.commonContinue,
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.3),
-                      )),
+                        color: context.sukoonColors.textSecondary,
+                      ),
+                    ),
                   ),
                 )
               else
@@ -338,11 +391,13 @@ class _PermissionSetupScreenState extends ConsumerState<PermissionSetupScreen> {
                   onTap: widget.onSkipped,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(l10n.salahPermSkipForNow,
+                    child: Text(
+                      l10n.salahPermSkipForNow,
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.2),
-                      )),
+                        color: context.sukoonColors.textSecondary,
+                      ),
+                    ),
                   ),
                 ),
 
@@ -356,12 +411,13 @@ class _PermissionSetupScreenState extends ConsumerState<PermissionSetupScreen> {
 
   Widget _dot(bool granted, Color accent) {
     return Container(
-      width: 28, height: 3,
+      width: 28,
+      height: 3,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(2),
         color: granted
             ? accent.withValues(alpha: 0.60)
-            : Colors.white.withValues(alpha: 0.06),
+            : context.sukoonColors.textPrimary.withValues(alpha: 0.06),
       ),
     );
   }
@@ -398,27 +454,31 @@ class _PermCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           color: granted
               ? Colors.green.withValues(alpha: 0.03)
-              : Colors.white.withValues(alpha: 0.02),
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.02),
           border: Border.all(
             color: granted
                 ? Colors.green.withValues(alpha: 0.12)
-                : Colors.white.withValues(alpha: 0.04),
+                : context.sukoonColors.textPrimary.withValues(alpha: 0.04),
           ),
         ),
         child: Row(
           children: [
             Container(
-              width: 36, height: 36,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: granted
                     ? Colors.green.withValues(alpha: 0.08)
                     : accent.withValues(alpha: 0.05),
               ),
-              child: Icon(icon, size: 18,
+              child: Icon(
+                icon,
+                size: 18,
                 color: granted
                     ? Colors.green.withValues(alpha: 0.7)
-                    : Colors.white.withValues(alpha: 0.4)),
+                    : context.sukoonColors.textSecondary,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -427,30 +487,41 @@ class _PermCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(title,
+                      Text(
+                        title,
                         style: TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.85),
-                        )),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: context.sukoonColors.textPrimary,
+                        ),
+                      ),
                       const SizedBox(width: 8),
                       _StatusChip(granted: granted, required_: required_),
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(desc,
+                  Text(
+                    desc,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.white.withValues(alpha: 0.30),
-                    )),
+                      color: context.sukoonColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),
             if (!granted)
-              Icon(Icons.arrow_forward_ios_rounded,
-                  size: 12, color: Colors.white.withValues(alpha: 0.15))
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 12,
+                color: context.sukoonColors.textSecondary,
+              )
             else
-              Icon(Icons.check_circle_rounded,
-                  size: 18, color: Colors.green.withValues(alpha: 0.6)),
+              Icon(
+                Icons.check_circle_rounded,
+                size: 18,
+                color: Colors.green.withValues(alpha: 0.6),
+              ),
           ],
         ),
       ),
@@ -479,8 +550,8 @@ class _StatusChip extends StatelessWidget {
       fg = Colors.red.withValues(alpha: 0.7);
       label = l10n.salahPermBadgeRequired;
     } else {
-      bg = Colors.white.withValues(alpha: 0.03);
-      fg = Colors.white.withValues(alpha: 0.35);
+      bg = context.sukoonColors.textPrimary.withValues(alpha: 0.03);
+      fg = context.sukoonColors.textPrimary.withValues(alpha: 0.35);
       label = l10n.salahPermBadgeOptional;
     }
 
@@ -490,11 +561,15 @@ class _StatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         color: bg,
       ),
-      child: Text(label,
+      child: Text(
+        label,
         style: TextStyle(
-          fontSize: 8, fontWeight: FontWeight.w700,
-          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5), color: fg,
-        )),
+          fontSize: 8,
+          fontWeight: FontWeight.w700,
+          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+          color: fg,
+        ),
+      ),
     );
   }
 }

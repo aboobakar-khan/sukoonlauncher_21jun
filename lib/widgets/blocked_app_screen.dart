@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../utils/arabic_text_utils.dart';
@@ -45,8 +46,8 @@ class _BlockedAppScreenState extends State<BlockedAppScreen>
     with SingleTickerProviderStateMixin {
   // ── Colors ──
   static const _blockRed = Color(0xFFD93025);
-  static const _bgDark = Color(0xFF0A0A0A);
-  static const _subtleWhite = Colors.white;
+  Color get _bgDark => context.sukoonColors.background;
+  Color get _subtleWhite => context.sukoonColors.textPrimary;
 
   late AnimationController _pulseCtrl;
   late Animation<double> _pulseAnim;
@@ -63,9 +64,10 @@ class _BlockedAppScreenState extends State<BlockedAppScreen>
       vsync: this,
       duration: const Duration(milliseconds: 2000),
     )..repeat(reverse: true);
-    _pulseAnim = Tween<double>(begin: 0.5, end: 1.0).animate(
-      CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut),
-    );
+    _pulseAnim = Tween<double>(
+      begin: 0.5,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
 
     if (widget.autoDismiss) {
       Future.delayed(const Duration(seconds: 3), () {
@@ -112,15 +114,21 @@ class _BlockedAppScreenState extends State<BlockedAppScreen>
                       height: 80,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _blockRed.withValues(alpha: 0.06 * _pulseAnim.value),
+                        color: _blockRed.withValues(
+                          alpha: 0.06 * _pulseAnim.value,
+                        ),
                         border: Border.all(
-                          color: _blockRed.withValues(alpha: 0.15 * _pulseAnim.value),
+                          color: _blockRed.withValues(
+                            alpha: 0.15 * _pulseAnim.value,
+                          ),
                           width: 1.5,
                         ),
                       ),
                       child: Icon(
                         Icons.block_rounded,
-                        color: _blockRed.withValues(alpha: 0.4 + 0.4 * _pulseAnim.value),
+                        color: _blockRed.withValues(
+                          alpha: 0.4 + 0.4 * _pulseAnim.value,
+                        ),
                         size: 36,
                       ),
                     ),
@@ -133,10 +141,13 @@ class _BlockedAppScreenState extends State<BlockedAppScreen>
                     widget.appName,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: _subtleWhite.withValues(alpha: 0.35),
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        1.5,
+                      ),
                     ),
                   ),
 
@@ -149,7 +160,10 @@ class _BlockedAppScreenState extends State<BlockedAppScreen>
                       color: _blockRed.withValues(alpha: 0.7),
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 3),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        3,
+                      ),
                     ),
                   ),
 
@@ -167,11 +181,14 @@ class _BlockedAppScreenState extends State<BlockedAppScreen>
                     ][_motivationIndex],
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: _subtleWhite.withValues(alpha: 0.55),
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 15,
                       fontWeight: FontWeight.w400,
                       height: 1.6,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.1),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        0.1,
+                      ),
                     ),
                   ),
 
@@ -196,10 +213,13 @@ class _BlockedAppScreenState extends State<BlockedAppScreen>
                         child: Text(
                           context.l10n.commonGoBack,
                           style: TextStyle(
-                            color: _subtleWhite.withValues(alpha: 0.5),
+                            color: context.sukoonColors.textSecondary,
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                            letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                              context,
+                              0.5,
+                            ),
                           ),
                         ),
                       ),

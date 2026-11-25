@@ -1,3 +1,5 @@
+import '../utils/date_time_format.dart';
+import '../theme/app_palette.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,16 +21,6 @@ import '../utils/arabic_text_utils.dart';
 //  • Save is disabled until ≥1 app AND ≥1 day are selected; it creates a
 //    time-based AppBlockRule via [appBlockRuleProvider].
 // ═══════════════════════════════════════════════════════════════════════
-
-// ── Design tokens ──
-const _bg = Color(0xFF0A0A0A);
-const _card = Color(0xFF161616);
-const _amber = Color(0xFFF5A623); // warm amber accent
-const _amberInk = Color(0xFF1A1206); // near-black ink for text on amber fill
-const _text = Color(0xFFEDEDED);
-const _textSoft = Color(0xFF9A9A9A);
-const _textMute = Color(0xFF5C5C5C);
-const _border = Color(0x14FFFFFF); // white @ ~8%
 
 class NewScheduleScreen extends ConsumerStatefulWidget {
   /// When non-null the screen edits an existing schedule instead of creating
@@ -93,7 +85,9 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
 
   String _fmtTime(BuildContext context, TimeOfDay t) {
     final localeTag = Localizations.localeOf(context).toLanguageTag();
-    return DateFormat.jm(localeTag).format(DateTime(2000, 1, 1, t.hour, t.minute));
+    return DateFormat.jm(
+      localeTag,
+    ).formatWithEnglishDayPeriod(DateTime(2000, 1, 1, t.hour, t.minute));
   }
 
   Duration _span() {
@@ -138,19 +132,28 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
   }
 
   Future<TimeOfDay?> _showWheelPicker(
-      BuildContext context, TimeOfDay initial, String title) {
+    BuildContext context,
+    TimeOfDay initial,
+    String title,
+  ) {
     final l10n = context.l10n;
     final now = DateTime.now();
-    var temp = DateTime(now.year, now.month, now.day, initial.hour, initial.minute);
+    var temp = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      initial.hour,
+      initial.minute,
+    );
     return showModalBottomSheet<TimeOfDay>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         margin: const EdgeInsets.fromLTRB(10, 0, 10, 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF161616),
+          color: context.sukoonColors.surface,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: _border),
+          border: Border.all(color: context.sukoonColors.border),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -161,25 +164,38 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: Text(l10n.commonCancel,
-                        style: const TextStyle(color: _textSoft, fontSize: 14)),
+                    child: Text(
+                      l10n.commonCancel,
+                      style: TextStyle(
+                        color: context.sukoonColors.textSecondary,
+                        fontSize: 14,
+                      ),
+                    ),
                   ),
                   Expanded(
-                    child: Text(title,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            color: _text,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600)),
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: context.sukoonColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(
-                        ctx, TimeOfDay(hour: temp.hour, minute: temp.minute)),
-                    child: Text(l10n.commonDone,
-                        style: const TextStyle(
-                            color: _amber,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700)),
+                      ctx,
+                      TimeOfDay(hour: temp.hour, minute: temp.minute),
+                    ),
+                    child: Text(
+                      l10n.commonDone,
+                      style: TextStyle(
+                        color: context.sukoonColors.accent,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -187,7 +203,10 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
             SizedBox(
               height: 200,
               child: CupertinoTheme(
-                data: const CupertinoThemeData(brightness: Brightness.dark),
+                data: CupertinoThemeData(
+                  brightness: Theme.of(ctx).brightness,
+                  primaryColor: ctx.sukoonColors.accent,
+                ),
                 child: CupertinoDatePicker(
                   mode: CupertinoDatePickerMode.time,
                   initialDateTime: temp,
@@ -237,10 +256,12 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(context.l10n.scheduleSaveError),
-          behavior: SnackBarBehavior.floating,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.scheduleSaveError),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       }
     }
   }
@@ -253,7 +274,7 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
     final week = ref.watch(screenTimeProvider).weekUsage; // sorted desc, >0 min
 
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.sukoonColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -296,19 +317,27 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
               width: 40,
               height: 40,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                  shape: BoxShape.circle, color: Color(0x14FFFFFF)),
-              child: const Icon(Icons.arrow_back_ios_new_rounded,
-                  size: 16, color: _text),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: context.sukoonColors.background,
+              ),
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 16,
+                color: context.sukoonColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(width: 12),
-          Text(_isEdit ? l10n.scheduleEditTitle : l10n.scheduleNewTitle,
-              style: TextStyle(
-                  color: _text,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.4))),
+          Text(
+            _isEdit ? l10n.scheduleEditTitle : l10n.scheduleNewTitle,
+            style: TextStyle(
+              color: context.sukoonColors.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.4),
+            ),
+          ),
         ],
       ),
     );
@@ -323,28 +352,39 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
-            color: _card,
+            color: context.sukoonColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _border),
+            border: Border.all(color: context.sukoonColors.border),
           ),
           child: TextField(
             controller: _nameController,
-            style: const TextStyle(
-                color: _text, fontSize: 16, fontWeight: FontWeight.w600),
-            cursorColor: _amber,
+            style: TextStyle(
+              color: context.sukoonColors.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+            cursorColor: context.sukoonColors.accent,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.done,
             maxLength: 30,
             decoration: InputDecoration(
               hintText: l10n.scheduleNameHint,
-              hintStyle: const TextStyle(
-                  color: _textMute, fontSize: 16, fontWeight: FontWeight.w500),
+              hintStyle: TextStyle(
+                color: context.sukoonColors.textMuted,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
               counterText: '',
               border: InputBorder.none,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              prefixIcon: const Icon(Icons.drive_file_rename_outline_rounded,
-                  size: 18, color: _textSoft),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+              prefixIcon: Icon(
+                Icons.drive_file_rename_outline_rounded,
+                size: 18,
+                color: context.sukoonColors.textSecondary,
+              ),
               prefixIconConstraints: const BoxConstraints(minWidth: 44),
             ),
           ),
@@ -354,43 +394,52 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
   }
 
   Widget _sectionLabel(String s) => Text(
-      ArabicTextUtils.isRtl(context) ? s : s.toUpperCase(),
-      style: TextStyle(
-          color: _textMute,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.4)));
+    ArabicTextUtils.isRtl(context) ? s : s.toUpperCase(),
+    style: TextStyle(
+      color: context.sukoonColors.textMuted,
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.4),
+    ),
+  );
 
   // ── Time range ──
   Widget _timeRangeCard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18),
       decoration: BoxDecoration(
-        color: _card,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _border),
+        border: Border.all(color: context.sukoonColors.border),
       ),
       child: Row(
         children: [
-          Expanded(child: _timeBlock(l10n, l10n.scheduleStartLabel, _start, true)),
+          Expanded(
+            child: _timeBlock(l10n, l10n.scheduleStartLabel, _start, true),
+          ),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.arrow_forward_rounded,
-                  size: 18, color: _textMute.withAlpha(200)),
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 18,
+                color: context.sukoonColors.textMuted.withAlpha(200),
+              ),
               const SizedBox(height: 4),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: _amber.withAlpha(28),
+                  color: context.sukoonColors.accent.withAlpha(28),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(_fmtSpan(l10n),
-                    style: const TextStyle(
-                        color: _amber,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700)),
+                child: Text(
+                  _fmtSpan(l10n),
+                  style: TextStyle(
+                    color: context.sukoonColors.accent,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -400,34 +449,54 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
     );
   }
 
-  Widget _timeBlock(AppLocalizations l10n, String label, TimeOfDay t, bool isStart) {
+  Widget _timeBlock(
+    AppLocalizations l10n,
+    String label,
+    TimeOfDay t,
+    bool isStart,
+  ) {
     return GestureDetector(
       onTap: () => _pickTime(isStart),
       behavior: HitTestBehavior.opaque,
       child: Column(
         children: [
-          Text(label,
-              style: TextStyle(
-                  color: _textMute,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.2))),
+          Text(
+            label,
+            style: TextStyle(
+              color: context.sukoonColors.textMuted,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.2),
+            ),
+          ),
           const SizedBox(height: 8),
-          Text(_fmtTime(context, t),
-              style: TextStyle(
-                  color: _text,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.5),
-                  fontFeatures: const [FontFeature.tabularFigures()])),
+          Text(
+            _fmtTime(context, t),
+            style: TextStyle(
+              color: context.sukoonColors.textPrimary,
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.5),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.edit_rounded, size: 11, color: _amber.withAlpha(180)),
+              Icon(
+                Icons.edit_rounded,
+                size: 11,
+                color: context.sukoonColors.accent.withAlpha(180),
+              ),
               const SizedBox(width: 4),
-              Text(l10n.scheduleTapToSet,
-                  style: TextStyle(color: _amber.withAlpha(180), fontSize: 11)),
+              Text(
+                l10n.scheduleTapToSet,
+                style: TextStyle(
+                  color: context.sukoonColors.accent.withAlpha(180),
+                  fontSize: 11,
+                ),
+              ),
             ],
           ),
         ],
@@ -469,16 +538,20 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: active ? _amber : Colors.transparent,
+              color: active ? context.sukoonColors.accent : Colors.transparent,
               border: Border.all(
-                color: active ? _amber : _border,
+                color: active
+                    ? context.sukoonColors.accent
+                    : context.sukoonColors.border,
                 width: 1.4,
               ),
             ),
             child: Text(
               labels[i],
               style: TextStyle(
-                color: active ? _amberInk : _textSoft,
+                color: active
+                    ? context.sukoonColors.onAccent
+                    : context.sukoonColors.textSecondary,
                 fontSize: ArabicTextUtils.isRtl(context) ? 12.5 : 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -498,15 +571,26 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.scheduleChooseApps,
-                  style: TextStyle(
-                      color: _text,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.3))),
+              Text(
+                l10n.scheduleChooseApps,
+                style: TextStyle(
+                  color: context.sukoonColors.textPrimary,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    -0.3,
+                  ),
+                ),
+              ),
               const SizedBox(height: 3),
-              Text(l10n.scheduleScreenTime7d,
-                  style: const TextStyle(color: _textSoft, fontSize: 12)),
+              Text(
+                l10n.scheduleScreenTime7d,
+                style: TextStyle(
+                  color: context.sukoonColors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
             ],
           ),
         ),
@@ -514,12 +598,17 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: _amber.withAlpha(28),
+              color: context.sukoonColors.accent.withAlpha(28),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Text(l10n.scheduleSelectedCount(_apps.length),
-                style: const TextStyle(
-                    color: _amber, fontSize: 11, fontWeight: FontWeight.w700)),
+            child: Text(
+              l10n.scheduleSelectedCount(_apps.length),
+              style: TextStyle(
+                color: context.sukoonColors.accent,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
       ],
     );
@@ -531,24 +620,35 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
         decoration: BoxDecoration(
-          color: _card,
+          color: context.sukoonColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _border),
+          border: Border.all(color: context.sukoonColors.border),
         ),
         child: Column(
           children: [
-            const Icon(Icons.bar_chart_rounded, size: 28, color: _textMute),
+            Icon(
+              Icons.bar_chart_rounded,
+              size: 28,
+              color: context.sukoonColors.textMuted,
+            ),
             const SizedBox(height: 10),
-            Text(l10n.scheduleNoUsageData,
-                style: const TextStyle(
-                    color: _textSoft,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              l10n.scheduleNoUsageData,
+              style: TextStyle(
+                color: context.sukoonColors.textSecondary,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: 4),
             Text(
               l10n.scheduleNoUsageDataSub,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: _textMute, fontSize: 11, height: 1.4),
+              style: TextStyle(
+                color: context.sukoonColors.textMuted,
+                fontSize: 11,
+                height: 1.4,
+              ),
             ),
           ],
         ),
@@ -588,29 +688,49 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: sel ? _amber : _card,
+          color: sel
+              ? context.sukoonColors.accent
+              : context.sukoonColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: sel ? _amber : _border),
+          border: Border.all(
+            color: sel
+                ? context.sukoonColors.accent
+                : context.sukoonColors.border,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (sel) ...[
-              const Icon(Icons.check_rounded, size: 15, color: _amberInk),
+              Icon(
+                Icons.check_rounded,
+                size: 15,
+                color: context.sukoonColors.onAccent,
+              ),
               const SizedBox(width: 6),
             ],
-            Text(name,
-                style: TextStyle(
-                    color: sel ? _amberInk : _text,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              name,
+              style: TextStyle(
+                color: sel
+                    ? context.sukoonColors.onAccent
+                    : context.sukoonColors.textPrimary,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(width: 7),
-            Text(usage,
-                style: TextStyle(
-                    color: sel ? _amberInk.withAlpha(170) : _textSoft,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    fontFeatures: const [FontFeature.tabularFigures()])),
+            Text(
+              usage,
+              style: TextStyle(
+                color: sel
+                    ? context.sukoonColors.onAccent.withAlpha(170)
+                    : context.sukoonColors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ],
         ),
       ),
@@ -621,9 +741,9 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
   Widget _bottomBar(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-      decoration: const BoxDecoration(
-        color: _bg,
-        border: Border(top: BorderSide(color: _border)),
+      decoration: BoxDecoration(
+        color: context.sukoonColors.background,
+        border: Border(top: BorderSide(color: context.sukoonColors.border)),
       ),
       child: SafeArea(
         top: false,
@@ -637,14 +757,17 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
                   height: 52,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: const Color(0x14FFFFFF),
+                    color: context.sukoonColors.background,
                     borderRadius: BorderRadius.circular(15),
                   ),
-                  child: Text(l10n.commonCancel,
-                      style: const TextStyle(
-                          color: _text,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600)),
+                  child: Text(
+                    l10n.commonCancel,
+                    style: TextStyle(
+                      color: context.sukoonColors.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -658,20 +781,30 @@ class _NewScheduleScreenState extends ConsumerState<NewScheduleScreen> {
                   height: 52,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: _canSave ? _amber : _amber.withAlpha(38),
+                    color: _canSave
+                        ? context.sukoonColors.accent
+                        : context.sukoonColors.accent.withAlpha(38),
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: _saving
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: _amberInk))
-                      : Text(l10n.commonSave,
+                            strokeWidth: 2,
+                            color: context.sukoonColors.onAccent,
+                          ),
+                        )
+                      : Text(
+                          l10n.commonSave,
                           style: TextStyle(
-                              color: _canSave ? _amberInk : _textMute,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700)),
+                            color: _canSave
+                                ? context.sukoonColors.onAccent
+                                : context.sukoonColors.textMuted,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                 ),
               ),
             ),

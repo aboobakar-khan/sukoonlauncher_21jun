@@ -1,3 +1,4 @@
+import '../utils/date_time_format.dart';
 import '../l10n/dashboard_labels.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -87,15 +88,20 @@ class _FastingWidgetContent extends ConsumerWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFF0D1B2A).withValues(alpha: 0.85),
-            const Color(0xFF0A1628).withValues(alpha: 0.70),
-          ],
+          colors: context.sukoonColors.isLight
+              ? [
+                  context.sukoonColors.surfaceRaised,
+                  context.sukoonColors.accentSoft,
+                ]
+              : [
+                  const Color(0xFF0D1B2A).withValues(alpha: 0.85),
+                  const Color(0xFF0A1628).withValues(alpha: 0.70),
+                ],
         ),
         border: Border.all(color: accent.withValues(alpha: 0.15), width: 0.8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.30),
+            color: context.sukoonColors.background.withValues(alpha: 0.30),
             blurRadius: 18,
             offset: const Offset(0, 4),
           ),
@@ -149,14 +155,17 @@ class _FastingWidgetContent extends ConsumerWidget {
                   child: Icon(
                     Icons.refresh_rounded,
                     size: 15,
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: context.sukoonColors.textSecondary,
                   ),
                 ),
             ],
           ),
 
           const SizedBox(height: 11),
-          Container(height: 0.4, color: Colors.white.withValues(alpha: 0.06)),
+          Container(
+            height: 0.4,
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
+          ),
           const SizedBox(height: 11),
 
           // ── Next Prayer row ──────────────────────────────────────────────
@@ -210,7 +219,7 @@ class _FastingWidgetContent extends ConsumerWidget {
           'name': prayer,
           'time': DateFormat.jm(
             Localizations.localeOf(context).toLanguageTag(),
-          ).format(target),
+          ).formatWithEnglishDayPeriod(target),
           'countdown': _formatCountdown(context, diff),
         };
       }
@@ -267,7 +276,7 @@ class _NextPrayerRow extends StatelessWidget {
                 ? 0
                 : 1.5,
             fontWeight: FontWeight.w600,
-            color: Colors.white.withValues(alpha: 0.3),
+            color: context.sukoonColors.textSecondary,
           ),
         ),
         const SizedBox(width: 7),
@@ -279,7 +288,7 @@ class _NextPrayerRow extends StatelessWidget {
             letterSpacing: Localizations.localeOf(context).languageCode == 'ar'
                 ? 0
                 : 0.5,
-            color: Colors.white.withValues(alpha: 0.88),
+            color: context.sukoonColors.textPrimary,
           ),
         ),
         const Spacer(),
@@ -296,7 +305,7 @@ class _NextPrayerRow extends StatelessWidget {
           countdown,
           style: TextStyle(
             fontSize: 11,
-            color: Colors.white.withValues(alpha: 0.28),
+            color: context.sukoonColors.textSecondary,
           ),
         ),
       ],
@@ -317,7 +326,7 @@ class _SuhoorIftarRows extends StatelessWidget {
     final iftarTime = _parse12h(times.iftar, now);
 
     final activeColor = accent;
-    final dimColor = Colors.white.withValues(alpha: 0.22);
+    final dimColor = context.sukoonColors.textPrimary.withValues(alpha: 0.22);
 
     // Determine which is active / approaching
     // Before sahur end → Suhoor is active/approaching
@@ -349,7 +358,7 @@ class _SuhoorIftarRows extends StatelessWidget {
               ? times.sahur
               : DateFormat.jm(
                   Localizations.localeOf(context).toLanguageTag(),
-                ).format(sahurTime),
+                ).formatWithEnglishDayPeriod(sahurTime),
           countdown: sahurLeft != null
               ? _fmt(context, sahurLeft)
               : (sahurPassed ? context.l10n.dashboardFastingDone : '—'),
@@ -365,7 +374,7 @@ class _SuhoorIftarRows extends StatelessWidget {
               ? times.iftar
               : DateFormat.jm(
                   Localizations.localeOf(context).toLanguageTag(),
-                ).format(iftarTime),
+                ).formatWithEnglishDayPeriod(iftarTime),
           countdown: iftarLeft != null
               ? _fmt(context, iftarLeft)
               : (isFasting ? '—' : context.l10n.dashboardFastingDone),
@@ -434,7 +443,7 @@ class _FastingRow extends StatelessWidget {
             fontWeight: FontWeight.w600,
             color: isActive
                 ? accentColor.withValues(alpha: 0.6)
-                : Colors.white.withValues(alpha: 0.22),
+                : context.sukoonColors.textSecondary,
           ),
         ),
         const Spacer(),
@@ -444,8 +453,8 @@ class _FastingRow extends StatelessWidget {
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: isActive
-                ? Colors.white.withValues(alpha: 0.88)
-                : Colors.white.withValues(alpha: 0.3),
+                ? context.sukoonColors.textPrimary
+                : context.sukoonColors.textSecondary,
           ),
         ),
         const SizedBox(width: 8),
@@ -458,7 +467,7 @@ class _FastingRow extends StatelessWidget {
               fontSize: 11,
               color: isActive
                   ? accentColor.withValues(alpha: 0.55)
-                  : Colors.white.withValues(alpha: 0.18),
+                  : context.sukoonColors.textSecondary,
             ),
           ),
         ),
@@ -488,7 +497,7 @@ class _LoadingRow extends StatelessWidget {
           context.l10n.dashboardLoadingFasting,
           style: TextStyle(
             fontSize: 11,
-            color: Colors.white.withValues(alpha: 0.3),
+            color: context.sukoonColors.textSecondary,
           ),
         ),
       ],
@@ -504,10 +513,7 @@ class _ErrorRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       message,
-      style: TextStyle(
-        fontSize: 11,
-        color: Colors.white.withValues(alpha: 0.25),
-      ),
+      style: TextStyle(fontSize: 11, color: context.sukoonColors.textSecondary),
     );
   }
 }

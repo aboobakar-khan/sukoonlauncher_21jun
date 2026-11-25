@@ -1,3 +1,4 @@
+import '../../../theme/app_palette.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ class DuaListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tc = ref.watch(islamicThemeColorsProvider);
+    final tc = IslamicThemeColors.fromPalette(context.sukoonColors);
     final allDuas = ref.watch(allDuasProvider);
     final filteredDuas = _filterDuas(allDuas);
 

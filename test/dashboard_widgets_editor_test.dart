@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sukoon_launcher/l10n/dashboard_labels.dart';
 import 'package:sukoon_launcher/providers/arabic_font_provider.dart';
 import 'package:sukoon_launcher/providers/widget_visibility_provider.dart';
+import 'package:sukoon_launcher/providers/theme_provider.dart';
+import 'package:sukoon_launcher/widgets/widget_card.dart';
 import 'package:sukoon_launcher/screens/widget_dashboard_screen.dart';
 
 // The editor does not use Quran typography. Avoid starting a font download
@@ -55,12 +57,19 @@ void main() {
     String locale = 'en',
     Size? size,
     double textScale = 1,
+    bool light = false,
   }) async {
     if (size != null) {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
       addTearDown(tester.view.reset);
     }
+    await tester.runAsync(
+      () => container
+          .read(appearanceProvider.notifier)
+          .setAppearance(light ? AppAppearance.light : AppAppearance.dark),
+    );
+    final palette = light ? SukoonPalette.light : SukoonPalette.dark;
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -68,7 +77,11 @@ void main() {
           locale: Locale(locale),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          theme: ThemeData.dark(),
+          theme: ThemeData(
+            brightness: light ? Brightness.light : Brightness.dark,
+            scaffoldBackgroundColor: palette.background,
+            extensions: [palette],
+          ),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(
               context,
@@ -141,4 +154,75 @@ void main() {
     expect(find.byType(Switch), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+  for (final light in [false, true]) {
+    testWidgets(
+      'dashboard editor follows ${light ? 'light' : 'dark'} appearance',
+      (tester) async {
+        await showDashboard(tester, light: light);
+        final palette = light ? SukoonPalette.light : SukoonPalette.dark;
+        final context = tester.element(find.byType(WidgetDashboardScreen));
+        final l10n = AppLocalizations.of(context);
+        await tester.tap(find.text(l10n.dashboardWidgets));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text(l10n.dashboardEditWidgets), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(BottomSheet),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Container &&
+                  widget.decoration is BoxDecoration &&
+                  (widget.decoration as BoxDecoration).color == palette.surface,
+            ),
+          ),
+          findsWidgets,
+        );
+        final hint = tester.widget<Text>(find.text(l10n.dashboardWidgetsHint));
+        expect(hint.style?.color, palette.textSecondary);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'shared cards keep readable surfaces in ${light ? 'light' : 'dark'} mode',
+      (tester) async {
+        final palette = light ? SukoonPalette.light : SukoonPalette.dark;
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: ThemeData(
+                brightness: light ? Brightness.light : Brightness.dark,
+                extensions: [palette],
+              ),
+              home: const Scaffold(
+                body: WidgetCard(
+                  title: 'Notes',
+                  child: Text('A quiet place to think'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final decoration = tester
+            .widgetList<Container>(
+              find.descendant(
+                of: find.byType(WidgetCard),
+                matching: find.byType(Container),
+              ),
+            )
+            .map((container) => container.decoration)
+            .whereType<BoxDecoration>()
+            .firstWhere((decoration) => decoration.gradient != null);
+        expect(decoration.gradient!.colors, [
+          palette.surfaceRaised,
+          palette.surface,
+        ]);
+        expect((decoration.border as Border).top.color, palette.border);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }

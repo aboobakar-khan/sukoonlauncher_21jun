@@ -43,9 +43,17 @@ class ZenModeState {
   }
 
   bool get hasExpired {
-    if (!isActive || startTime == null) return false;
+    if (!isActive) return false;
+    // Incomplete restored sessions must never leave the phone locked forever.
+    if (startTime == null || durationMinutes < 5 || durationMinutes > 775) {
+      return true;
+    }
     return remainingTime <= Duration.zero;
   }
+
+  bool get isLocked => isActive && !hasExpired;
+
+  DateTime? get endTime => startTime?.add(Duration(minutes: durationMinutes));
 
   double get progress {
     if (!isActive || startTime == null) return 0.0;
@@ -112,6 +120,7 @@ class ZenModeNotifier extends StateNotifier<ZenModeState> {
 
   Future<void> _init() async {
     _box = await HiveBoxManager.get(_boxName);
+    if (!mounted) return;
 
     final isActive = _box!.get('isActive', defaultValue: false) as bool;
     final startMillis = _box!.get('startTime') as int?;
@@ -133,6 +142,19 @@ class ZenModeNotifier extends StateNotifier<ZenModeState> {
     if (isActive && state.hasExpired) {
       await endZenMode();
     } else if (isActive) {
+      // Restore the same deadline after process recreation, rather than
+      // starting a new native lock with a fresh duration.
+      try {
+        await _blockerChannel.invokeMethod('setZenMode', {
+          'active': true,
+          'endTimeMillis': state.endTime!.millisecondsSinceEpoch,
+        });
+      } on PlatformException {
+        // Keep the original local countdown if access changed while away.
+      } on MissingPluginException {
+        // The on-screen countdown still works without an Android bridge.
+      }
+      if (!mounted) return;
       // Still active and not expired — start the safety-net auto-end timer
       _scheduleAutoEndTimer();
     }
@@ -141,7 +163,10 @@ class ZenModeNotifier extends StateNotifier<ZenModeState> {
   /// Start Zen Mode — blocks ALL apps, enables DND
   Future<void> startZenMode(int durationMinutes) async {
     await ready;
-    if (state.isActive || _starting) return;
+    if (!mounted || state.isActive || _starting) return;
+    if (durationMinutes < 5 || durationMinutes > 775) {
+      throw RangeError.range(durationMinutes, 5, 775, 'durationMinutes');
+    }
     _starting = true;
     final now = DateTime.now();
     try {
@@ -151,7 +176,12 @@ class ZenModeNotifier extends StateNotifier<ZenModeState> {
         'durationMinutes': durationMinutes,
       });
       try {
-        await _blockerChannel.invokeMethod('setZenMode', {'active': true});
+        await _blockerChannel.invokeMethod('setZenMode', {
+          'active': true,
+          'endTimeMillis': now
+              .add(Duration(minutes: durationMinutes))
+              .millisecondsSinceEpoch,
+        });
       } catch (_) {
         try {
           await _blockerChannel.invokeMethod('setZenMode', {'active': false});
@@ -160,6 +190,7 @@ class ZenModeNotifier extends StateNotifier<ZenModeState> {
         }
         rethrow;
       }
+      if (!mounted) return;
       state = state.copyWith(
         isActive: true,
         startTime: now,
@@ -172,14 +203,23 @@ class ZenModeNotifier extends StateNotifier<ZenModeState> {
   }
 
   Future<void> endZenMode() async {
-    if (!state.isActive || _ending) return;
+    if (!mounted || !state.isActive || state.isLocked || _ending) return;
     _ending = true;
     try {
-      await _blockerChannel.invokeMethod('setZenMode', {'active': false});
+      try {
+        await _blockerChannel.invokeMethod('setZenMode', {'active': false});
+      } on PlatformException {
+        // Native also owns the deadline. An expired local session must not
+        // become an in-app trap if the platform channel is temporarily down.
+      } on MissingPluginException {
+        // Allow a restored expired session to close on unsupported platforms.
+      }
       final sessions = state.sessionsCompleted + 1;
       await _box!.putAll({'isActive': false, 'sessionsCompleted': sessions});
       _autoEndTimer?.cancel();
-      state = state.copyWith(isActive: false, sessionsCompleted: sessions);
+      if (mounted) {
+        state = state.copyWith(isActive: false, sessionsCompleted: sessions);
+      }
     } finally {
       _ending = false;
     }
@@ -190,6 +230,7 @@ class ZenModeNotifier extends StateNotifier<ZenModeState> {
 
   /// Set duration for next session
   void setDuration(int minutes) {
+    if (state.isActive) return;
     state = state.copyWith(durationMinutes: minutes);
     _box?.put('durationMinutes', minutes);
   }

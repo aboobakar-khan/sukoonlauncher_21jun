@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import '../l10n/locale_formats.dart';
 import 'package:intl/intl.dart';
 import '../l10n/dashboard_labels.dart';
@@ -32,11 +33,6 @@ class _DhikrHistoryProDashboardState
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  // Minimalist color palette - gold accent only
-  static const _gold = Color(0xFFC2A366);
-  static const _bg = Color(0xFF000000);
-  static const _cardBg = Color(0xFF0D0D0D);
-
   @override
   void initState() {
     super.initState();
@@ -62,7 +58,7 @@ class _DhikrHistoryProDashboardState
 
     return SwipeBackWrapper(
       child: Scaffold(
-        backgroundColor: _bg,
+        backgroundColor: context.sukoonColors.background,
         body: SafeArea(
           child: Column(
             children: [
@@ -89,7 +85,7 @@ class _DhikrHistoryProDashboardState
 
   Widget _buildLockedScreen(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.sukoonColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -105,16 +101,22 @@ class _DhikrHistoryProDashboardState
                         width: 80,
                         height: 80,
                         decoration: BoxDecoration(
-                          color: _gold.withValues(alpha: 0.08),
+                          color: context.sukoonColors.accent.withValues(
+                            alpha: 0.08,
+                          ),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.lock_outline, color: _gold, size: 36),
+                        child: Icon(
+                          Icons.lock_outline,
+                          color: context.sukoonColors.accent,
+                          size: 36,
+                        ),
                       ),
                       const SizedBox(height: 24),
                       Text(
                         context.l10n.dhikrAnalyticsTitle,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: context.sukoonColors.textPrimary,
                           fontSize: 22,
                           fontWeight: FontWeight.w600,
                         ),
@@ -124,7 +126,7 @@ class _DhikrHistoryProDashboardState
                         context.l10n.dashboardDhikrAnalyticsIntro,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.4),
+                          color: context.sukoonColors.textSecondary,
                           fontSize: 14,
                           height: 1.6,
                         ),
@@ -145,13 +147,13 @@ class _DhikrHistoryProDashboardState
                             vertical: 15,
                           ),
                           decoration: BoxDecoration(
-                            color: _gold,
+                            color: context.sukoonColors.accent,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             context.l10n.prayerAnalyticsUpgrade,
                             style: TextStyle(
-                              color: Colors.black,
+                              color: context.sukoonColors.onAccent,
                               fontWeight: FontWeight.w600,
                               fontSize: 15,
                             ),
@@ -181,12 +183,12 @@ class _DhikrHistoryProDashboardState
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 Icons.arrow_back_ios_new,
-                color: Colors.white.withValues(alpha: 0.7),
+                color: context.sukoonColors.textPrimary,
                 size: 18,
               ),
             ),
@@ -199,14 +201,17 @@ class _DhikrHistoryProDashboardState
                 Text(
                   context.l10n.dhikrAnalyticsTitle,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.sukoonColors.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   context.l10n.dashboardRememberAllah,
-                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(
+                    color: context.sukoonColors.textSecondary,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -214,19 +219,26 @@ class _DhikrHistoryProDashboardState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: _gold.withValues(alpha: 0.12),
+              color: context.sukoonColors.accent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: _gold.withValues(alpha: 0.3), width: 1),
+              border: Border.all(
+                color: context.sukoonColors.accent.withValues(alpha: 0.3),
+                width: 1,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.workspace_premium_rounded, color: _gold, size: 14),
+                Icon(
+                  Icons.workspace_premium_rounded,
+                  color: context.sukoonColors.accent,
+                  size: 14,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   context.l10n.badgePro,
                   style: TextStyle(
-                    color: _gold,
+                    color: context.sukoonColors.accent,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
@@ -245,19 +257,21 @@ class _DhikrHistoryProDashboardState
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
+        ),
       ),
       child: TabBar(
         controller: _tabController,
         indicator: BoxDecoration(
-          color: _gold.withValues(alpha: 0.12),
+          color: context.sukoonColors.accent.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(8),
         ),
         dividerColor: Colors.transparent,
-        labelColor: _gold,
-        unselectedLabelColor: Colors.white38,
+        labelColor: context.sukoonColors.accent,
+        unselectedLabelColor: context.sukoonColors.textSecondary,
         labelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         tabs: [
           Tab(text: context.l10n.prayerAnalyticsTabOverview),
@@ -277,9 +291,6 @@ class _OverviewTab extends StatelessWidget {
   final TasbihState state;
 
   const _OverviewTab({required this.state});
-
-  static const _gold = Color(0xFFC2A366);
-  static const _cardBg = Color(0xFF0D0D0D);
 
   @override
   Widget build(BuildContext context) {
@@ -313,9 +324,11 @@ class _OverviewTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _gold.withValues(alpha: 0.1)),
+        border: Border.all(
+          color: context.sukoonColors.accent.withValues(alpha: 0.1),
+        ),
       ),
       child: Column(
         children: [
@@ -330,7 +343,7 @@ class _OverviewTab extends StatelessWidget {
               Container(
                 width: 1,
                 height: 48,
-                color: Colors.white.withValues(alpha: 0.06),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
               ),
               _buildMetric(
                 context,
@@ -341,7 +354,10 @@ class _OverviewTab extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          Container(height: 1, color: Colors.white.withValues(alpha: 0.05)),
+          Container(
+            height: 1,
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
+          ),
           const SizedBox(height: 20),
           Row(
             children: [
@@ -354,7 +370,7 @@ class _OverviewTab extends StatelessWidget {
               Container(
                 width: 1,
                 height: 48,
-                color: Colors.white.withValues(alpha: 0.06),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
               ),
               _buildMetric(
                 context,
@@ -382,12 +398,16 @@ class _OverviewTab extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: _gold.withValues(alpha: 0.5), size: 14),
+              Icon(
+                icon,
+                color: context.sukoonColors.accent.withValues(alpha: 0.5),
+                size: 14,
+              ),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: context.sukoonColors.textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   letterSpacing:
@@ -402,7 +422,7 @@ class _OverviewTab extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              color: Colors.white,
+              color: context.sukoonColors.textPrimary,
               fontSize: 28,
               fontWeight: FontWeight.w800,
               letterSpacing:
@@ -420,19 +440,23 @@ class _OverviewTab extends StatelessWidget {
     final streak = state.streakDays;
     final atRisk = state.todayCount == 0 && streak > 0;
 
+    final warning = context.sukoonColors.isLight
+        ? const Color(0xFF9A431E)
+        : const Color(0xFFFF6B35);
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: atRisk
-            ? const Color(0xFFFF6B35).withValues(alpha: 0.04)
-            : _cardBg,
+            ? warning.withValues(alpha: 0.04)
+            : context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: atRisk
-              ? const Color(0xFFFF6B35).withValues(alpha: 0.2)
+              ? warning.withValues(alpha: 0.2)
               : streak > 0
-              ? _gold.withValues(alpha: 0.15)
-              : Colors.white.withValues(alpha: 0.05),
+              ? context.sukoonColors.accent.withValues(alpha: 0.15)
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.05),
         ),
       ),
       child: Row(
@@ -442,17 +466,16 @@ class _OverviewTab extends StatelessWidget {
             height: 60,
             decoration: BoxDecoration(
               color: streak > 0
-                  ? (atRisk ? const Color(0xFFFF6B35) : _gold).withValues(
+                  ? (atRisk ? warning : context.sukoonColors.accent).withValues(
                       alpha: 0.1,
                     )
-                  : Colors.white.withValues(alpha: 0.03),
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: streak > 0
-                    ? (atRisk ? const Color(0xFFFF6B35) : _gold).withValues(
-                        alpha: 0.2,
-                      )
-                    : Colors.white.withValues(alpha: 0.05),
+                    ? (atRisk ? warning : context.sukoonColors.accent)
+                          .withValues(alpha: 0.2)
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.05),
               ),
             ),
             child: Stack(
@@ -463,8 +486,8 @@ class _OverviewTab extends StatelessWidget {
                       ? Icons.local_fire_department_rounded
                       : Icons.star_outline_rounded,
                   color: streak > 0
-                      ? (atRisk ? const Color(0xFFFF6B35) : _gold)
-                      : Colors.white.withValues(alpha: 0.3),
+                      ? (atRisk ? warning : context.sukoonColors.accent)
+                      : context.sukoonColors.textSecondary,
                   size: 28,
                 ),
               ],
@@ -480,7 +503,7 @@ class _OverviewTab extends StatelessWidget {
                     Text(
                       '$streak',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: context.sukoonColors.textPrimary,
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
                         letterSpacing:
@@ -493,7 +516,7 @@ class _OverviewTab extends StatelessWidget {
                     Text(
                       context.l10n.prayerAchSubDayStreak,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing:
@@ -509,7 +532,7 @@ class _OverviewTab extends StatelessWidget {
                   Text(
                     context.l10n.dashboardDhikrSaveStreak,
                     style: TextStyle(
-                      color: const Color(0xFFFF6B35).withValues(alpha: 0.9),
+                      color: warning,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -532,12 +555,14 @@ class _OverviewTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: isComplete ? _gold.withValues(alpha: 0.04) : _cardBg,
+        color: isComplete
+            ? context.sukoonColors.accent.withValues(alpha: 0.04)
+            : context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isComplete
-              ? _gold.withValues(alpha: 0.15)
-              : Colors.white.withValues(alpha: 0.05),
+              ? context.sukoonColors.accent.withValues(alpha: 0.15)
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.05),
         ),
       ),
       child: Row(
@@ -552,8 +577,8 @@ class _OverviewTab extends StatelessWidget {
                       : context.l10n.prayerAnalyticsDailyGoal,
                   style: TextStyle(
                     color: isComplete
-                        ? _gold
-                        : Colors.white.withValues(alpha: 0.4),
+                        ? context.sukoonColors.accent
+                        : context.sukoonColors.textSecondary,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing:
@@ -570,7 +595,9 @@ class _OverviewTab extends StatelessWidget {
                     Text(
                       '${state.todayCount}',
                       style: TextStyle(
-                        color: isComplete ? _gold : Colors.white,
+                        color: isComplete
+                            ? context.sukoonColors.accent
+                            : context.sukoonColors.textPrimary,
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
                         letterSpacing:
@@ -582,7 +609,7 @@ class _OverviewTab extends StatelessWidget {
                     Text(
                       ' / ${state.targetCount}',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.4),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
@@ -596,7 +623,7 @@ class _OverviewTab extends StatelessWidget {
                       state.targetCount - state.todayCount,
                     ),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -615,7 +642,7 @@ class _OverviewTab extends StatelessWidget {
                   value: 1.0,
                   strokeWidth: 4,
                   valueColor: AlwaysStoppedAnimation(
-                    Colors.white.withValues(alpha: 0.05),
+                    context.sukoonColors.textPrimary.withValues(alpha: 0.05),
                   ),
                 ),
                 CircularProgressIndicator(
@@ -624,16 +651,22 @@ class _OverviewTab extends StatelessWidget {
                   strokeCap: StrokeCap.round,
                   backgroundColor: Colors.transparent,
                   valueColor: AlwaysStoppedAnimation(
-                    isComplete ? _gold : _gold.withValues(alpha: 0.8),
+                    isComplete
+                        ? context.sukoonColors.accent
+                        : context.sukoonColors.accent.withValues(alpha: 0.8),
                   ),
                 ),
                 if (isComplete)
-                  const Icon(Icons.check_rounded, color: _gold, size: 24)
+                  Icon(
+                    Icons.check_rounded,
+                    color: context.sukoonColors.accent,
+                    size: 24,
+                  )
                 else
                   Text(
                     '${(progress * 100).toInt()}%',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: context.sukoonColors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
@@ -657,9 +690,11 @@ class _OverviewTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _gold.withValues(alpha: 0.1)),
+        border: Border.all(
+          color: context.sukoonColors.accent.withValues(alpha: 0.1),
+        ),
       ),
       child: Row(
         children: [
@@ -672,7 +707,7 @@ class _OverviewTab extends StatelessWidget {
           Container(
             width: 1,
             height: 48,
-            color: Colors.white.withValues(alpha: 0.06),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
           ),
           _buildWeeklyStat(
             context,
@@ -683,7 +718,7 @@ class _OverviewTab extends StatelessWidget {
           Container(
             width: 1,
             height: 48,
-            color: Colors.white.withValues(alpha: 0.06),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
           ),
           _buildWeeklyStat(
             context,
@@ -708,7 +743,9 @@ class _OverviewTab extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              color: isPrimary ? _gold : Colors.white,
+              color: isPrimary
+                  ? context.sukoonColors.accent
+                  : context.sukoonColors.textPrimary,
               fontSize: 24,
               fontWeight: FontWeight.w800,
               letterSpacing:
@@ -721,7 +758,7 @@ class _OverviewTab extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: context.sukoonColors.textSecondary,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing:
@@ -757,9 +794,11 @@ class _OverviewTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _gold.withValues(alpha: 0.1)),
+        border: Border.all(
+          color: context.sukoonColors.accent.withValues(alpha: 0.1),
+        ),
       ),
       child: Column(
         children: sorted.take(6).map((entry) {
@@ -780,7 +819,7 @@ class _OverviewTab extends StatelessWidget {
                   child: Text(
                     name,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.8),
+                      color: context.sukoonColors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -793,7 +832,9 @@ class _OverviewTab extends StatelessWidget {
                   child: Container(
                     height: 8,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.04),
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.04,
+                      ),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Row(
@@ -803,12 +844,19 @@ class _OverviewTab extends StatelessWidget {
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
-                                colors: [_gold.withValues(alpha: 0.4), _gold],
+                                colors: [
+                                  context.sukoonColors.accent.withValues(
+                                    alpha: 0.4,
+                                  ),
+                                  context.sukoonColors.accent,
+                                ],
                               ),
                               borderRadius: BorderRadius.circular(4),
                               boxShadow: [
                                 BoxShadow(
-                                  color: _gold.withValues(alpha: 0.2),
+                                  color: context.sukoonColors.accent.withValues(
+                                    alpha: 0.2,
+                                  ),
                                   blurRadius: 4,
                                   offset: const Offset(0, 2),
                                 ),
@@ -831,7 +879,7 @@ class _OverviewTab extends StatelessWidget {
                     '${entry.value}',
                     textAlign: TextAlign.end,
                     style: TextStyle(
-                      color: Colors.white,
+                      color: context.sukoonColors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -874,12 +922,14 @@ class _OverviewTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: isComplete ? _gold.withValues(alpha: 0.04) : _cardBg,
+        color: isComplete
+            ? context.sukoonColors.accent.withValues(alpha: 0.04)
+            : context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isComplete
-              ? _gold.withValues(alpha: 0.15)
-              : Colors.white.withValues(alpha: 0.05),
+              ? context.sukoonColors.accent.withValues(alpha: 0.15)
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.05),
         ),
       ),
       child: Row(
@@ -894,8 +944,8 @@ class _OverviewTab extends StatelessWidget {
                       : context.l10n.dashboardNextMilestoneUpper,
                   style: TextStyle(
                     color: isComplete
-                        ? _gold
-                        : Colors.white.withValues(alpha: 0.4),
+                        ? context.sukoonColors.accent
+                        : context.sukoonColors.textSecondary,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing:
@@ -912,7 +962,9 @@ class _OverviewTab extends StatelessWidget {
                     Text(
                       _formatNumber(context, state.totalAllTime),
                       style: TextStyle(
-                        color: isComplete ? _gold : Colors.white,
+                        color: isComplete
+                            ? context.sukoonColors.accent
+                            : context.sukoonColors.textPrimary,
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
                         letterSpacing:
@@ -924,7 +976,7 @@ class _OverviewTab extends StatelessWidget {
                     Text(
                       ' / ${_formatNumber(context, next)}',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.4),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
@@ -934,11 +986,9 @@ class _OverviewTab extends StatelessWidget {
                 if (!isComplete && remaining > 0) ...[
                   const SizedBox(height: 6),
                   Text(
-                    context.l10n.qadhaCountRemaining(
-                      remaining,
-                    ),
+                    context.l10n.qadhaCountRemaining(remaining),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -957,7 +1007,7 @@ class _OverviewTab extends StatelessWidget {
                   value: 1.0,
                   strokeWidth: 4,
                   valueColor: AlwaysStoppedAnimation(
-                    Colors.white.withValues(alpha: 0.05),
+                    context.sukoonColors.textPrimary.withValues(alpha: 0.05),
                   ),
                 ),
                 CircularProgressIndicator(
@@ -966,16 +1016,22 @@ class _OverviewTab extends StatelessWidget {
                   strokeCap: StrokeCap.round,
                   backgroundColor: Colors.transparent,
                   valueColor: AlwaysStoppedAnimation(
-                    isComplete ? _gold : _gold.withValues(alpha: 0.8),
+                    isComplete
+                        ? context.sukoonColors.accent
+                        : context.sukoonColors.accent.withValues(alpha: 0.8),
                   ),
                 ),
                 if (isComplete)
-                  const Icon(Icons.check_rounded, color: _gold, size: 24)
+                  Icon(
+                    Icons.check_rounded,
+                    color: context.sukoonColors.accent,
+                    size: 24,
+                  )
                 else
                   Text(
                     '${(progress * 100).toInt()}%',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: context.sukoonColors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
@@ -994,7 +1050,7 @@ class _OverviewTab extends StatelessWidget {
       child: Text(
         text.toUpperCase(),
         style: TextStyle(
-          color: Colors.white.withValues(alpha: 0.4),
+          color: context.sukoonColors.textSecondary,
           fontSize: 10,
           fontWeight: FontWeight.w800,
           letterSpacing: Localizations.localeOf(context).languageCode == 'ar'
@@ -1022,8 +1078,6 @@ class _DhikrCalendarTab extends StatefulWidget {
 }
 
 class _DhikrCalendarTabState extends State<_DhikrCalendarTab> {
-  static const _gold = Color(0xFFC2A366);
-  static const _cardBg = Color(0xFF0D0D0D);
   static const _hiveKey = 'dhikr_dots_color';
 
   DotsColorTheme _colorTheme = DotsColorTheme.emerald;
@@ -1089,10 +1143,12 @@ class _DhikrCalendarTabState extends State<_DhikrCalendarTab> {
     });
 
     return Container(
-      color: Colors.black, // High contrast pure black background
+      color: context
+          .sukoonColors
+          .background, // High contrast pure black background
       child: CustomPaint(
         painter: _PremiumGridPainter(
-          color: Colors.white.withValues(alpha: 0.03),
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
           spacing: 24,
         ),
         child: ListView(
@@ -1103,12 +1159,18 @@ class _DhikrCalendarTabState extends State<_DhikrCalendarTab> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: _cardBg.withValues(alpha: 0.8),
+                color: context.sukoonColors.surface.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                border: Border.all(
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.06,
+                  ),
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.4),
+                    color: context.sukoonColors.background.withValues(
+                      alpha: 0.4,
+                    ),
                     blurRadius: 30,
                     offset: const Offset(0, 15),
                   ),
@@ -1138,14 +1200,18 @@ class _DhikrCalendarTabState extends State<_DhikrCalendarTab> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Divider(color: Colors.white.withValues(alpha: 0.06)),
+                    child: Divider(
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.06,
+                      ),
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
                       context.l10n.dashboardYearStats,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.18),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                         letterSpacing:
@@ -1156,7 +1222,11 @@ class _DhikrCalendarTabState extends State<_DhikrCalendarTab> {
                     ),
                   ),
                   Expanded(
-                    child: Divider(color: Colors.white.withValues(alpha: 0.06)),
+                    child: Divider(
+                      color: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.06,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -1166,9 +1236,13 @@ class _DhikrCalendarTabState extends State<_DhikrCalendarTab> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: _cardBg,
+                color: context.sukoonColors.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
+                border: Border.all(
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.04,
+                  ),
+                ),
               ),
               child: Row(
                 children: [
@@ -1179,7 +1253,9 @@ class _DhikrCalendarTabState extends State<_DhikrCalendarTab> {
                   Container(
                     width: 1,
                     height: 40,
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.06,
+                    ),
                   ),
                   _buildStatItem(
                     _formatNumber(yearTotal),
@@ -1188,7 +1264,9 @@ class _DhikrCalendarTabState extends State<_DhikrCalendarTab> {
                   Container(
                     width: 1,
                     height: 40,
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.06,
+                    ),
                   ),
                   _buildStatItem(
                     _formatNumber(bestDay),
@@ -1221,7 +1299,7 @@ class _DhikrCalendarTabState extends State<_DhikrCalendarTab> {
                     child: Text(
                       context.l10n.dashboardDhikrYearHint,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.32),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 11,
                         height: 1.5,
                       ),
@@ -1243,7 +1321,7 @@ class _DhikrCalendarTabState extends State<_DhikrCalendarTab> {
           Text(
             value,
             style: TextStyle(
-              color: _gold,
+              color: context.sukoonColors.accent,
               fontSize: 20,
               fontWeight: FontWeight.w600,
             ),
@@ -1252,7 +1330,7 @@ class _DhikrCalendarTabState extends State<_DhikrCalendarTab> {
           Text(
             label,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: context.sukoonColors.textSecondary,
               fontSize: 10,
             ),
           ),
@@ -1282,9 +1360,6 @@ class _AdhkarTabState extends State<_AdhkarTab> {
   int _selectedSection = 0;
   Map<String, int> _adhkarProgress = {};
   int _namesLearned = 0;
-
-  static const _gold = Color(0xFFC2A366);
-  static const _cardBg = Color(0xFF0D0D0D);
 
   @override
   void initState() {
@@ -1348,9 +1423,11 @@ class _AdhkarTabState extends State<_AdhkarTab> {
       margin: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
+        ),
       ),
       child: Row(
         children: List.generate(sections.length, (i) {
@@ -1365,7 +1442,7 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: sel
-                      ? _gold.withValues(alpha: 0.12)
+                      ? context.sukoonColors.accent.withValues(alpha: 0.12)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -1374,15 +1451,17 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                     Icon(
                       icons[i],
                       size: 18,
-                      color: sel ? _gold : Colors.white.withValues(alpha: 0.3),
+                      color: sel
+                          ? context.sukoonColors.accent
+                          : context.sukoonColors.textSecondary,
                     ),
                     const SizedBox(height: 3),
                     Text(
                       sections[i],
                       style: TextStyle(
                         color: sel
-                            ? _gold
-                            : Colors.white.withValues(alpha: 0.3),
+                            ? context.sukoonColors.accent
+                            : context.sukoonColors.textSecondary,
                         fontSize: 10,
                         fontWeight: sel ? FontWeight.w600 : FontWeight.w400,
                       ),
@@ -1444,9 +1523,11 @@ class _AdhkarTabState extends State<_AdhkarTab> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: _gold.withValues(alpha: 0.06),
+            color: context.sukoonColors.accent.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _gold.withValues(alpha: 0.15)),
+            border: Border.all(
+              color: context.sukoonColors.accent.withValues(alpha: 0.15),
+            ),
           ),
           child: Row(
             children: [
@@ -1454,10 +1535,10 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: _gold.withValues(alpha: 0.12),
+                  color: context.sukoonColors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: _gold, size: 20),
+                child: Icon(icon, color: context.sukoonColors.accent, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1467,7 +1548,7 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                     Text(
                       title,
                       style: TextStyle(
-                        color: _gold,
+                        color: context.sukoonColors.accent,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1475,7 +1556,9 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                     Text(
                       arabic,
                       style: TextStyle(
-                        color: _gold.withValues(alpha: 0.5),
+                        color: context.sukoonColors.accent.withValues(
+                          alpha: 0.5,
+                        ),
                         fontSize: 12,
                       ),
                     ),
@@ -1485,13 +1568,13 @@ class _AdhkarTabState extends State<_AdhkarTab> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: _gold.withValues(alpha: 0.12),
+                  color: context.sukoonColors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   '$completed/${adhkar.length}',
                   style: TextStyle(
-                    color: _gold,
+                    color: context.sukoonColors.accent,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1514,17 +1597,17 @@ class _AdhkarTabState extends State<_AdhkarTab> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: isDone
-                  ? _gold.withValues(alpha: 0.04)
-                  : _cardBg.withValues(alpha: 0.8),
+                  ? context.sukoonColors.accent.withValues(alpha: 0.04)
+                  : context.sukoonColors.surface.withValues(alpha: 0.8),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isDone
-                    ? _gold.withValues(alpha: 0.2)
-                    : Colors.white.withValues(alpha: 0.06),
+                    ? context.sukoonColors.accent.withValues(alpha: 0.2)
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.06),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.4),
+                  color: context.sukoonColors.background.withValues(alpha: 0.4),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
@@ -1536,7 +1619,7 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                 Text(
                   dhikr['arabic'] as String,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.sukoonColors.textPrimary,
                     fontSize: 18,
                     fontFamily: 'Amiri',
                     height: 1.8,
@@ -1548,7 +1631,7 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                       ? ''
                       : dhikr['translation'] as String,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: context.sukoonColors.textSecondary,
                     fontSize: 12,
                     fontStyle: FontStyle.italic,
                   ),
@@ -1560,8 +1643,8 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                       '$current / $target',
                       style: TextStyle(
                         color: isDone
-                            ? _gold
-                            : Colors.white.withValues(alpha: 0.4),
+                            ? context.sukoonColors.accent
+                            : context.sukoonColors.textSecondary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1584,16 +1667,20 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: _gold.withValues(alpha: 0.12),
+                            color: context.sukoonColors.accent.withValues(
+                              alpha: 0.12,
+                            ),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: _gold.withValues(alpha: 0.2),
+                              color: context.sukoonColors.accent.withValues(
+                                alpha: 0.2,
+                              ),
                             ),
                           ),
                           child: Text(
                             context.l10n.dashboardTapIncrement,
                             style: TextStyle(
-                              color: _gold,
+                              color: context.sukoonColors.accent,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -1604,12 +1691,14 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: _gold.withValues(alpha: 0.15),
+                          color: context.sukoonColors.accent.withValues(
+                            alpha: 0.15,
+                          ),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.check_rounded,
-                          color: _gold,
+                          color: context.sukoonColors.accent,
                           size: 16,
                         ),
                       ),
@@ -1632,9 +1721,11 @@ class _AdhkarTabState extends State<_AdhkarTab> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: _gold.withValues(alpha: 0.06),
+            color: context.sukoonColors.accent.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _gold.withValues(alpha: 0.15)),
+            border: Border.all(
+              color: context.sukoonColors.accent.withValues(alpha: 0.15),
+            ),
           ),
           child: Row(
             children: [
@@ -1642,12 +1733,12 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: _gold.withValues(alpha: 0.12),
+                  color: context.sukoonColors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   Icons.auto_awesome_outlined,
-                  color: _gold,
+                  color: context.sukoonColors.accent,
                   size: 20,
                 ),
               ),
@@ -1659,7 +1750,7 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                     Text(
                       context.l10n.dashboardAsmaHusna,
                       style: TextStyle(
-                        color: _gold,
+                        color: context.sukoonColors.accent,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1667,7 +1758,9 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                     Text(
                       '\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u0644\u0647 \u0627\u0644\u062D\u0633\u0646\u0649',
                       style: TextStyle(
-                        color: _gold.withValues(alpha: 0.5),
+                        color: context.sukoonColors.accent.withValues(
+                          alpha: 0.5,
+                        ),
                         fontSize: 12,
                       ),
                     ),
@@ -1677,7 +1770,7 @@ class _AdhkarTabState extends State<_AdhkarTab> {
               Text(
                 '$_namesLearned/${names.length}',
                 style: TextStyle(
-                  color: _gold.withValues(alpha: 0.7),
+                  color: context.sukoonColors.accent.withValues(alpha: 0.7),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1704,17 +1797,21 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: learned
-                      ? _gold.withValues(alpha: 0.08)
-                      : _cardBg.withValues(alpha: 0.8),
+                      ? context.sukoonColors.accent.withValues(alpha: 0.08)
+                      : context.sukoonColors.surface.withValues(alpha: 0.8),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: learned
-                        ? _gold.withValues(alpha: 0.25)
-                        : Colors.white.withValues(alpha: 0.06),
+                        ? context.sukoonColors.accent.withValues(alpha: 0.25)
+                        : context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.06,
+                          ),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
+                      color: context.sukoonColors.background.withValues(
+                        alpha: 0.2,
+                      ),
                       blurRadius: 10,
                       offset: const Offset(0, 5),
                     ),
@@ -1726,8 +1823,8 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                       e.value['arabic']!,
                       style: TextStyle(
                         color: learned
-                            ? _gold
-                            : Colors.white.withValues(alpha: 0.5),
+                            ? context.sukoonColors.accent
+                            : context.sukoonColors.textSecondary,
                         fontSize: 16,
                         fontFamily: 'Amiri',
                       ),
@@ -1739,8 +1836,8 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                           : e.value['english']!,
                       style: TextStyle(
                         color: learned
-                            ? Colors.white.withValues(alpha: 0.7)
-                            : Colors.white.withValues(alpha: 0.3),
+                            ? context.sukoonColors.textPrimary
+                            : context.sukoonColors.textSecondary,
                         fontSize: 9,
                       ),
                       textAlign: TextAlign.center,
@@ -1764,9 +1861,11 @@ class _AdhkarTabState extends State<_AdhkarTab> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: _gold.withValues(alpha: 0.06),
+            color: context.sukoonColors.accent.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _gold.withValues(alpha: 0.15)),
+            border: Border.all(
+              color: context.sukoonColors.accent.withValues(alpha: 0.15),
+            ),
           ),
           child: Row(
             children: [
@@ -1774,10 +1873,14 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: _gold.withValues(alpha: 0.12),
+                  color: context.sukoonColors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(Icons.favorite_outline, color: _gold, size: 20),
+                child: Icon(
+                  Icons.favorite_outline,
+                  color: context.sukoonColors.accent,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1787,7 +1890,7 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                     Text(
                       context.l10n.dashboardPropheticDuas,
                       style: TextStyle(
-                        color: _gold,
+                        color: context.sukoonColors.accent,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1795,7 +1898,9 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                     Text(
                       context.l10n.dashboardAuthenticSupplications,
                       style: TextStyle(
-                        color: _gold.withValues(alpha: 0.5),
+                        color: context.sukoonColors.accent.withValues(
+                          alpha: 0.5,
+                        ),
                         fontSize: 12,
                       ),
                     ),
@@ -1812,9 +1917,11 @@ class _AdhkarTabState extends State<_AdhkarTab> {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: _cardBg,
+              color: context.sukoonColors.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
+              border: Border.all(
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1822,7 +1929,7 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                 Text(
                   d['arabic']!,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.sukoonColors.textPrimary,
                     fontSize: 18,
                     fontFamily: 'Amiri',
                     height: 1.8,
@@ -1834,7 +1941,7 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                       ? ''
                       : d['translation']!,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: context.sukoonColors.textSecondary,
                     fontSize: 12,
                     fontStyle: FontStyle.italic,
                     height: 1.5,
@@ -1844,7 +1951,7 @@ class _AdhkarTabState extends State<_AdhkarTab> {
                 Text(
                   d['source']!,
                   style: TextStyle(
-                    color: _gold.withValues(alpha: 0.4),
+                    color: context.sukoonColors.accent.withValues(alpha: 0.4),
                     fontSize: 10,
                   ),
                 ),
@@ -2140,9 +2247,6 @@ class _AchievementsTab extends StatelessWidget {
 
   const _AchievementsTab({required this.state});
 
-  static const _gold = Color(0xFFC2A366);
-  static const _cardBg = Color(0xFF0D0D0D);
-
   @override
   Widget build(BuildContext context) {
     final achievements = _calculateAchievements();
@@ -2154,9 +2258,11 @@ class _AchievementsTab extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: _cardBg,
+            color: context.sukoonColors.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: _gold.withValues(alpha: 0.15)),
+            border: Border.all(
+              color: context.sukoonColors.accent.withValues(alpha: 0.15),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2167,14 +2273,18 @@ class _AchievementsTab extends StatelessWidget {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: _gold.withValues(alpha: 0.1),
+                      color: context.sukoonColors.accent.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: _gold.withValues(alpha: 0.2)),
+                      border: Border.all(
+                        color: context.sukoonColors.accent.withValues(
+                          alpha: 0.2,
+                        ),
+                      ),
                     ),
                     child: Center(
                       child: Icon(
                         Icons.emoji_events_rounded,
-                        color: _gold,
+                        color: context.sukoonColors.accent,
                         size: 28,
                       ),
                     ),
@@ -2190,7 +2300,7 @@ class _AchievementsTab extends StatelessWidget {
                             achievements.length,
                           ),
                           style: TextStyle(
-                            color: Colors.white,
+                            color: context.sukoonColors.textPrimary,
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
                             letterSpacing:
@@ -2204,7 +2314,7 @@ class _AchievementsTab extends StatelessWidget {
                         Text(
                           context.l10n.prayerAchievementsUnlockedLabel,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: context.sukoonColors.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             letterSpacing:
@@ -2224,8 +2334,12 @@ class _AchievementsTab extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(
                   value: unlocked / achievements.length,
-                  backgroundColor: Colors.white.withValues(alpha: 0.05),
-                  valueColor: const AlwaysStoppedAnimation(_gold),
+                  backgroundColor: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.05,
+                  ),
+                  valueColor: AlwaysStoppedAnimation(
+                    context.sukoonColors.accent,
+                  ),
                   minHeight: 8,
                 ),
               ),
@@ -2238,7 +2352,7 @@ class _AchievementsTab extends StatelessWidget {
           child: Text(
             context.l10n.prayerMilestonesUpper,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: context.sukoonColors.textSecondary,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing:
@@ -2277,12 +2391,14 @@ class _AchievementsTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: unlocked ? tierColor.withValues(alpha: 0.05) : _cardBg,
+        color: unlocked
+            ? tierColor.withValues(alpha: 0.05)
+            : context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: unlocked
               ? tierColor.withValues(alpha: 0.25)
-              : Colors.white.withValues(alpha: 0.04),
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.04),
         ),
       ),
       child: Column(
@@ -2296,14 +2412,16 @@ class _AchievementsTab extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: unlocked
                       ? tierColor.withValues(alpha: 0.15)
-                      : Colors.white.withValues(alpha: 0.03),
+                      : context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.03,
+                        ),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   achievement['icon'] as IconData,
                   color: unlocked
                       ? tierColor
-                      : Colors.white.withValues(alpha: 0.15),
+                      : context.sukoonColors.textSecondary,
                   size: 20,
                 ),
               ),
@@ -2337,8 +2455,8 @@ class _AchievementsTab extends StatelessWidget {
             context.l10n.dashboardLabel(achievement['title'] as String),
             style: TextStyle(
               color: unlocked
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.4),
+                  ? context.sukoonColors.textPrimary
+                  : context.sukoonColors.textSecondary,
               fontSize: 16,
               fontWeight: FontWeight.w800,
               letterSpacing:
@@ -2353,7 +2471,7 @@ class _AchievementsTab extends StatelessWidget {
             style: TextStyle(
               color: unlocked
                   ? tierColor.withValues(alpha: 0.8)
-                  : Colors.white.withValues(alpha: 0.2),
+                  : context.sukoonColors.textSecondary,
               fontSize: 9,
               fontWeight: FontWeight.w700,
               letterSpacing:
@@ -2366,7 +2484,7 @@ class _AchievementsTab extends StatelessWidget {
           Text(
             context.l10n.dashboardLabel(achievement['description'] as String),
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.3),
+              color: context.sukoonColors.textSecondary,
               fontSize: 10,
             ),
             maxLines: 2,
@@ -2378,7 +2496,9 @@ class _AchievementsTab extends StatelessWidget {
               borderRadius: BorderRadius.circular(3),
               child: LinearProgressIndicator(
                 value: progress,
-                backgroundColor: Colors.white.withValues(alpha: 0.05),
+                backgroundColor: context.sukoonColors.textPrimary.withValues(
+                  alpha: 0.05,
+                ),
                 valueColor: AlwaysStoppedAnimation(
                   tierColor.withValues(alpha: 0.4),
                 ),
@@ -2398,7 +2518,7 @@ class _AchievementsTab extends StatelessWidget {
                   style: TextStyle(
                     color: unlocked
                         ? tierColor
-                        : Colors.white.withValues(alpha: 0.2),
+                        : context.sukoonColors.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),

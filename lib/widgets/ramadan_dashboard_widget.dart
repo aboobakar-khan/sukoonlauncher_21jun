@@ -41,7 +41,7 @@ class _RamadanDashboardWidgetState
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: accent.withValues(alpha: 0.15)),
       ),
@@ -143,7 +143,7 @@ class _RamadanDashboardWidgetState
             Text(
               context.l10n.dashboardRamadanMubarak,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: context.sukoonColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 letterSpacing:
@@ -203,7 +203,10 @@ class _RamadanDashboardWidgetState
           borderRadius: BorderRadius.circular(6),
           child: Stack(
             children: [
-              Container(height: 6, color: Colors.white.withValues(alpha: 0.05)),
+              Container(
+                height: 6,
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
+              ),
               FractionallySizedBox(
                 widthFactor: progress.clamp(0.0, 1.0),
                 child: Container(
@@ -226,7 +229,7 @@ class _RamadanDashboardWidgetState
             Text(
               context.l10n.dashboardPercentComplete((progress * 100).toInt()),
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.3),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 10,
               ),
             ),
@@ -259,7 +262,7 @@ class _RamadanDashboardWidgetState
           Text(
             '"${hadith['text']}"',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.72),
+              color: context.sukoonColors.textPrimary,
               fontSize: 12,
               height: 1.55,
               fontStyle: FontStyle.italic,
@@ -296,12 +299,12 @@ class _RamadanDashboardWidgetState
         decoration: BoxDecoration(
           color: prayed
               ? accent.withValues(alpha: 0.12)
-              : Colors.white.withValues(alpha: 0.03),
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(13),
           border: Border.all(
             color: prayed
                 ? accent.withValues(alpha: 0.35)
-                : Colors.white.withValues(alpha: 0.07),
+                : context.sukoonColors.textPrimary.withValues(alpha: 0.07),
           ),
         ),
         child: Row(
@@ -310,7 +313,7 @@ class _RamadanDashboardWidgetState
               prayed
                   ? Icons.check_circle_rounded
                   : Icons.radio_button_unchecked_rounded,
-              color: prayed ? accent : Colors.white.withValues(alpha: 0.25),
+              color: prayed ? accent : context.sukoonColors.textSecondary,
               size: 18,
             ),
             const SizedBox(width: 8),
@@ -321,7 +324,7 @@ class _RamadanDashboardWidgetState
                   Text(
                     context.l10n.dashboardTaraweeh,
                     style: TextStyle(
-                      color: Colors.white.withValues(
+                      color: context.sukoonColors.textPrimary.withValues(
                         alpha: prayed ? 0.90 : 0.50,
                       ),
                       fontSize: 12,
@@ -335,7 +338,7 @@ class _RamadanDashboardWidgetState
                     style: TextStyle(
                       color: prayed
                           ? accent.withValues(alpha: 0.65)
-                          : Colors.white.withValues(alpha: 0.25),
+                          : context.sukoonColors.textSecondary,
                       fontSize: 10,
                     ),
                   ),
@@ -351,7 +354,11 @@ class _RamadanDashboardWidgetState
   // ── Fasting tile ───────────────────────────────────────────────────────
   Widget _buildFastingTile(RamadanState ramadan, Color accent) {
     final fasting = ramadan.isFastingToday;
-    final fastColor = Color.lerp(accent, Colors.white, 0.25)!;
+    final fastColor = Color.lerp(
+      accent,
+      context.sukoonColors.textPrimary,
+      0.25,
+    )!;
     return GestureDetector(
       onTap: () {
         ref.read(ramadanProvider.notifier).toggleFasting();
@@ -363,19 +370,19 @@ class _RamadanDashboardWidgetState
         decoration: BoxDecoration(
           color: fasting
               ? fastColor.withValues(alpha: 0.10)
-              : Colors.white.withValues(alpha: 0.03),
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(13),
           border: Border.all(
             color: fasting
                 ? fastColor.withValues(alpha: 0.30)
-                : Colors.white.withValues(alpha: 0.07),
+                : context.sukoonColors.textPrimary.withValues(alpha: 0.07),
           ),
         ),
         child: Row(
           children: [
             Icon(
               fasting ? Icons.water_drop_rounded : Icons.water_drop_outlined,
-              color: fasting ? fastColor : Colors.white.withValues(alpha: 0.25),
+              color: fasting ? fastColor : context.sukoonColors.textSecondary,
               size: 18,
             ),
             const SizedBox(width: 8),
@@ -386,7 +393,7 @@ class _RamadanDashboardWidgetState
                   Text(
                     context.l10n.dashboardFasting,
                     style: TextStyle(
-                      color: Colors.white.withValues(
+                      color: context.sukoonColors.textPrimary.withValues(
                         alpha: fasting ? 0.90 : 0.50,
                       ),
                       fontSize: 12,
@@ -400,7 +407,7 @@ class _RamadanDashboardWidgetState
                     style: TextStyle(
                       color: fasting
                           ? fastColor.withValues(alpha: 0.65)
-                          : Colors.white.withValues(alpha: 0.25),
+                          : context.sukoonColors.textSecondary,
                       fontSize: 10,
                     ),
                   ),
@@ -480,12 +487,14 @@ class _RamadanDashboardWidgetState
                   ],
                 )
               : null,
-          color: isQadr ? null : Colors.white.withValues(alpha: 0.025),
+          color: isQadr
+              ? null
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.025),
           borderRadius: BorderRadius.circular(13),
           border: Border.all(
             color: isQadr
                 ? accent.withValues(alpha: 0.30)
-                : Colors.white.withValues(alpha: 0.06),
+                : context.sukoonColors.textPrimary.withValues(alpha: 0.06),
           ),
         ),
         child: Row(
@@ -507,7 +516,7 @@ class _RamadanDashboardWidgetState
                     style: TextStyle(
                       color: isQadr
                           ? accent
-                          : Colors.white.withValues(alpha: 0.55),
+                          : context.sukoonColors.textSecondary,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -523,7 +532,7 @@ class _RamadanDashboardWidgetState
                     style: TextStyle(
                       color: isQadr
                           ? accent.withValues(alpha: 0.6)
-                          : Colors.white.withValues(alpha: 0.25),
+                          : context.sukoonColors.textSecondary,
                       fontSize: 10,
                     ),
                   ),
@@ -546,7 +555,9 @@ class _RamadanDashboardWidgetState
                           ? accent
                           : isPast
                           ? accent.withValues(alpha: 0.25)
-                          : Colors.white.withValues(alpha: 0.08),
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.08,
+                            ),
                     ),
                   ),
                 );
@@ -614,12 +625,14 @@ class _WeekStrip extends StatelessWidget {
               decoration: BoxDecoration(
                 color: isActive
                     ? accent.withValues(alpha: 0.14)
-                    : Colors.white.withValues(alpha: 0.04),
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(
                   color: isActive
                       ? accent.withValues(alpha: 0.45)
-                      : Colors.white.withValues(alpha: 0.08),
+                      : context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.08,
+                        ),
                   width: isActive ? 1.2 : 0.8,
                 ),
               ),
@@ -635,7 +648,7 @@ class _WeekStrip extends StatelessWidget {
                         style: TextStyle(
                           color: isActive
                               ? accent
-                              : Colors.white.withValues(alpha: 0.55),
+                              : context.sukoonColors.textSecondary,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -657,7 +670,7 @@ class _WeekStrip extends StatelessWidget {
                   Text(
                     _dateRange(context, week),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.28),
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 9.5,
                     ),
                   ),
@@ -699,7 +712,7 @@ class _MiniDotRow extends StatelessWidget {
               shape: BoxShape.circle,
               color: i < done
                   ? color.withValues(alpha: 0.80)
-                  : Colors.white.withValues(alpha: 0.12),
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.12),
             ),
           ),
         );
@@ -732,7 +745,11 @@ class _WeekHistoryPanel extends ConsumerWidget {
     final fastingDoneCount = ramadan.fastingDays
         .where((n) => n >= startNight && n <= endNight)
         .length;
-    final fastColor = Color.lerp(accent, Colors.white, 0.25)!;
+    final fastColor = Color.lerp(
+      accent,
+      context.sukoonColors.textPrimary,
+      0.25,
+    )!;
 
     return Container(
       margin: const EdgeInsets.only(top: 12),
@@ -803,7 +820,9 @@ class _WeekHistoryPanel extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: isToday
                           ? accent.withValues(alpha: 0.18)
-                          : Colors.white.withValues(alpha: 0.04),
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.04,
+                            ),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isToday
@@ -816,7 +835,7 @@ class _WeekHistoryPanel extends ConsumerWidget {
                       style: TextStyle(
                         color: isToday
                             ? accent
-                            : Colors.white.withValues(
+                            : context.sukoonColors.textPrimary.withValues(
                                 alpha: isFuture ? 0.18 : 0.55,
                               ),
                         fontSize: 10,
@@ -830,7 +849,7 @@ class _WeekHistoryPanel extends ConsumerWidget {
                     child: Text(
                       dateLabel,
                       style: TextStyle(
-                        color: Colors.white.withValues(
+                        color: context.sukoonColors.textPrimary.withValues(
                           alpha: isFuture ? 0.16 : 0.38,
                         ),
                         fontSize: 10,
@@ -938,7 +957,7 @@ class _HistoryCheckChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveColor = isFuture
-        ? Colors.white.withValues(alpha: 0.10)
+        ? context.sukoonColors.textPrimary.withValues(alpha: 0.10)
         : color;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
@@ -946,12 +965,12 @@ class _HistoryCheckChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: checked
             ? effectiveColor.withValues(alpha: 0.14)
-            : Colors.white.withValues(alpha: 0.03),
+            : context.sukoonColors.textPrimary.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: checked
               ? effectiveColor.withValues(alpha: 0.35)
-              : Colors.white.withValues(alpha: 0.06),
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.06),
         ),
       ),
       child: Row(
@@ -963,7 +982,7 @@ class _HistoryCheckChip extends StatelessWidget {
                 : Icons.radio_button_unchecked_rounded,
             color: checked
                 ? effectiveColor
-                : Colors.white.withValues(alpha: 0.20),
+                : context.sukoonColors.textSecondary,
             size: 11,
           ),
           const SizedBox(width: 4),
@@ -972,7 +991,7 @@ class _HistoryCheckChip extends StatelessWidget {
             style: TextStyle(
               color: checked
                   ? effectiveColor.withValues(alpha: 0.9)
-                  : Colors.white.withValues(alpha: 0.25),
+                  : context.sukoonColors.textSecondary,
               fontSize: 10,
               fontWeight: FontWeight.w600,
             ),

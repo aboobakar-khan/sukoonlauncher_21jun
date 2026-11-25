@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 import '../utils/smooth_page_route.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +18,6 @@ import '../providers/installed_apps_provider.dart';
 import '../providers/theme_provider.dart';
 import '../providers/recent_apps_provider.dart';
 import '../providers/productivity_provider.dart';
-import '../providers/wallpaper_provider.dart';
 import '../services/app_settings_service.dart';
 import '../widgets/blocked_app_screen.dart';
 import '../widgets/app_session_timer_sheet.dart';
@@ -479,13 +477,13 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         title: Text(
           l10n.appListRenameTitle,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.9),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.9),
             fontSize: 20,
             fontWeight: FontWeight.w500,
           ),
@@ -497,7 +495,9 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
             Text(
               l10n.appListOriginalName(app.appName),
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: (context.sukoonColors.isLight
+                    ? context.sukoonColors.textSecondary
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.35)),
                 fontSize: 12,
               ),
             ),
@@ -505,11 +505,18 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
             TextField(
               controller: controller,
               autofocus: true,
-              style: const TextStyle(color: Colors.white, fontSize: 16),
+              style: TextStyle(
+                color: context.sukoonColors.textPrimary,
+                fontSize: 16,
+              ),
               decoration: InputDecoration(
                 hintText: l10n.appListEnterNewName,
                 hintStyle: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.25),
+                  color: (context.sukoonColors.isLight
+                      ? context.sukoonColors.textSecondary
+                      : context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.25,
+                        )),
                 ),
                 enabledBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: accent.withValues(alpha: 0.25)),
@@ -534,14 +541,24 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
               },
               child: Text(
                 l10n.commonReset,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.45)),
+                style: TextStyle(
+                  color: (context.sukoonColors.isLight
+                      ? context.sukoonColors.textSecondary
+                      : context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.45,
+                        )),
+                ),
               ),
             ),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               l10n.commonCancel,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+              style: TextStyle(
+                color: (context.sukoonColors.isLight
+                    ? context.sukoonColors.textSecondary
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.6)),
+              ),
             ),
           ),
           TextButton(
@@ -584,10 +601,12 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1A),
+          color: context.sukoonColors.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           border: Border(
-            top: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
+            top: BorderSide(
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.10),
+            ),
           ),
         ),
         padding: const EdgeInsets.symmetric(vertical: 20),
@@ -600,7 +619,7 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
               height: 4,
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -615,7 +634,10 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                 ),
               ),
             ),
-            Divider(color: Colors.white.withValues(alpha: 0.06), height: 24),
+            Divider(
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
+              height: 24,
+            ),
 
             // Rename
             _optionTile(
@@ -671,7 +693,7 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(l10n.appListHiddenToast(app.displayName)),
-                    backgroundColor: const Color(0xFF2A2A2A),
+                    backgroundColor: context.sukoonColors.surface,
                     behavior: SnackBarBehavior.floating,
                     duration: const Duration(seconds: 3),
                   ),
@@ -722,7 +744,7 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
       title: Text(
         label,
         style: TextStyle(
-          color: Colors.white.withValues(alpha: 0.85),
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.85),
           fontSize: 15,
         ),
       ),
@@ -730,7 +752,9 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
           ? Text(
               subtitle,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.3),
+                color: (context.sukoonColors.isLight
+                    ? context.sukoonColors.textSecondary
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.3)),
                 fontSize: 11,
               ),
             )
@@ -764,11 +788,12 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
     _updateRows(allApps, folderState, installedAppsNotifier, folderNotifier);
     final filteredApps = _filtered;
 
-    // When used as overlay (swipe-up), show the actual wallpaper background
+    // Match the app drawer surface to the selected appearance.
     Widget overlayBg = const SizedBox.shrink();
     if (widget.isOverlay) {
-      final wallpaper = ref.watch(wallpaperProvider);
-      overlayBg = _buildOverlayBackground(wallpaper);
+      overlayBg = Positioned.fill(
+        child: ColoredBox(color: context.sukoonColors.background),
+      );
     }
 
     return PopScope(
@@ -1112,10 +1137,10 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
         child: Container(
           margin: const EdgeInsets.only(top: 4),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
               width: 0.5,
             ),
           ),
@@ -1130,7 +1155,7 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                     .read(appBlockRuleProvider.notifier)
                     .isAppBlocked(app.packageName);
                 final itemColor = isBlocked
-                    ? Colors.white.withValues(alpha: 0.10)
+                    ? context.sukoonColors.textPrimary.withValues(alpha: 0.10)
                     : accent.withValues(alpha: 0.85);
                 return Column(
                   children: [
@@ -1166,7 +1191,9 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         child: Container(
                           height: 0.5,
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.06,
+                          ),
                         ),
                       ),
                   ],
@@ -1186,64 +1213,6 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
         return _buildAppItem(_rows[index], themeColor);
       }, childCount: _rows.length),
     );
-  }
-
-  /// Renders the wallpaper background when AppListScreen is used as an overlay
-  /// route (swipe-up from home). Mirrors launcher_shell's _buildBackground.
-  Widget _buildOverlayBackground(WallpaperType wallpaper) {
-    if (wallpaper == WallpaperType.black) {
-      return const Positioned.fill(child: ColoredBox(color: Colors.black));
-    }
-    final assetPath = wallpaperAssetPath(wallpaper);
-    if (assetPath != null) {
-      return Positioned.fill(child: Image.asset(assetPath, fit: BoxFit.cover));
-    }
-    if (wallpaper == WallpaperType.customImage) {
-      final imagePath = ref.read(wallpaperProvider.notifier).customImagePath;
-      if (imagePath != null && File(imagePath).existsSync()) {
-        return Positioned.fill(
-          child: Image.file(File(imagePath), fit: BoxFit.cover),
-        );
-      }
-    }
-    // All gradient wallpapers → show their dominant dark color as solid bg
-    final bgColor = _wallpaperDominantColor(wallpaper);
-    return Positioned.fill(child: ColoredBox(color: bgColor));
-  }
-
-  Color _wallpaperDominantColor(WallpaperType wallpaper) {
-    switch (wallpaper) {
-      case WallpaperType.desertGradient:
-        return const Color(0xFF1A150D);
-      case WallpaperType.blueGradient:
-        return const Color(0xFF0d1b2a);
-      case WallpaperType.purpleGradient:
-        return const Color(0xFF1a0a2e);
-      case WallpaperType.redGradient:
-        return const Color(0xFF1a0a0a);
-      case WallpaperType.greenGradient:
-        return const Color(0xFF0a1a0f);
-      case WallpaperType.darkGradient:
-        return const Color(0xFF0a0a0a);
-      case WallpaperType.leafGreenGradient:
-        return const Color(0xFF0d1a0d);
-      case WallpaperType.beigeGradient:
-        return const Color(0xFF1a1610);
-      case WallpaperType.roseGoldGradient:
-        return const Color(0xFF1a0f0f);
-      case WallpaperType.lavenderGradient:
-        return const Color(0xFF110d1a);
-      case WallpaperType.oceanTealGradient:
-        return const Color(0xFF0a1515);
-      case WallpaperType.sunsetPeachGradient:
-        return const Color(0xFF1a0f08);
-      case WallpaperType.mintGradient:
-        return const Color(0xFF0a1510);
-      case WallpaperType.dustyRoseGradient:
-        return const Color(0xFF150d0f);
-      default:
-        return Colors.black;
-    }
   }
 
   Widget _buildFloatingSearchButton(Color accent) {
@@ -1285,11 +1254,13 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                   ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(28),
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.06,
+                    ),
                     border: Border.all(
                       color: hasText
                           ? accent.withValues(alpha: 0.35)
-                          : Colors.white.withValues(
+                          : context.sukoonColors.textPrimary.withValues(
                               alpha: isFocused ? 0.15 : 0.08,
                             ),
                       width: 1,
@@ -1302,7 +1273,9 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                           controller: _searchController,
                           focusNode: _searchFocusNode,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.90),
+                            color: context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.90,
+                            ),
                             fontSize: 16,
                             fontWeight: FontWeight.w300,
                             letterSpacing: ArabicTextUtils.safeLetterSpacing(
@@ -1317,9 +1290,11 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                           decoration: InputDecoration(
                             hintText: context.l10n.commonSearchApps,
                             hintStyle: TextStyle(
-                              color: Colors.white.withValues(
-                                alpha: isFocused ? 0.30 : 0.40,
-                              ),
+                              color: context.sukoonColors.isLight
+                                  ? context.sukoonColors.textSecondary
+                                  : context.sukoonColors.textPrimary.withValues(
+                                      alpha: isFocused ? 0.30 : 0.40,
+                                    ),
                               fontSize: 16,
                               fontWeight: FontWeight.w300,
                               letterSpacing: ArabicTextUtils.safeLetterSpacing(
@@ -1351,7 +1326,11 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                             child: Icon(
                               Icons.close_rounded,
                               size: 18,
-                              color: Colors.white.withValues(alpha: 0.40),
+                              color: (context.sukoonColors.isLight
+                                  ? context.sukoonColors.textSecondary
+                                  : context.sukoonColors.textPrimary.withValues(
+                                      alpha: 0.40,
+                                    )),
                             ),
                           ),
                         )
@@ -1363,7 +1342,11 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                             child: Icon(
                               Icons.keyboard_arrow_up_rounded,
                               size: 18,
-                              color: Colors.white.withValues(alpha: 0.30),
+                              color: (context.sukoonColors.isLight
+                                  ? context.sukoonColors.textSecondary
+                                  : context.sukoonColors.textPrimary.withValues(
+                                      alpha: 0.30,
+                                    )),
                             ),
                           ),
                         ),
@@ -1381,7 +1364,11 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                             child: Icon(
                               Icons.settings_outlined,
                               size: 18,
-                              color: Colors.white.withValues(alpha: 0.30),
+                              color: (context.sukoonColors.isLight
+                                  ? context.sukoonColors.textSecondary
+                                  : context.sukoonColors.textPrimary.withValues(
+                                      alpha: 0.30,
+                                    )),
                             ),
                           ),
                         ),
@@ -1414,8 +1401,10 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
         .read(appBlockRuleProvider.notifier)
         .isAppBlocked(app.packageName);
     final itemColor = isBlocked
-        ? Colors.white.withValues(alpha: 0.10)
-        : Colors.white.withValues(alpha: 0.88);
+        ? (context.sukoonColors.isLight
+              ? context.sukoonColors.textMuted
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.10))
+        : context.sukoonColors.textPrimary.withValues(alpha: 0.88);
 
     return RepaintBoundary(
       child: _ScaleTapAppItem(
@@ -1522,10 +1511,12 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1A),
+          color: context.sukoonColors.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           border: Border(
-            top: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
+            top: BorderSide(
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.10),
+            ),
           ),
         ),
         padding: const EdgeInsets.symmetric(vertical: 20),
@@ -1537,7 +1528,7 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
               height: 4,
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -1552,7 +1543,10 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                 ),
               ),
             ),
-            Divider(color: Colors.white.withValues(alpha: 0.06), height: 24),
+            Divider(
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
+              height: 24,
+            ),
             _optionTile(
               icon: Icons.edit_outlined,
               label: l10n.appListRenameFolder,
@@ -1590,12 +1584,12 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           l10n.appListRenameFolderTitle,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.9),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.9),
             fontSize: 20,
             fontWeight: FontWeight.w500,
           ),
@@ -1603,10 +1597,17 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
         content: TextField(
           controller: controller,
           autofocus: true,
-          style: const TextStyle(color: Colors.white, fontSize: 16),
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary,
+            fontSize: 16,
+          ),
           decoration: InputDecoration(
             hintText: l10n.appListFolderNameHint,
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.25)),
+            hintStyle: TextStyle(
+              color: (context.sukoonColors.isLight
+                  ? context.sukoonColors.textSecondary
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.25)),
+            ),
             enabledBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: accent.withValues(alpha: 0.25)),
             ),
@@ -1620,7 +1621,11 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               l10n.commonCancel,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+              style: TextStyle(
+                color: (context.sukoonColors.isLight
+                    ? context.sukoonColors.textSecondary
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.5)),
+              ),
             ),
           ),
           TextButton(
@@ -1659,10 +1664,12 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A1A),
+            color: context.sukoonColors.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
+              top: BorderSide(
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.10),
+              ),
             ),
           ),
           padding: const EdgeInsets.symmetric(vertical: 20),
@@ -1674,7 +1681,9 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.15,
+                  ),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1686,7 +1695,9 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                       child: Text(
                         l10n.appListMoveAppTo(app.displayName),
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
+                          color: context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.85,
+                          ),
                           fontSize: 16,
                           fontWeight: FontWeight.w400,
                         ),
@@ -1707,20 +1718,29 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                   ],
                 ),
               ),
-              Divider(color: Colors.white.withValues(alpha: 0.06), height: 20),
+              Divider(
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
+                height: 20,
+              ),
               // "None / Auto" option
               ListTile(
                 leading: Icon(
                   Icons.auto_awesome_outlined,
                   color: currentFolder == null
                       ? accent
-                      : Colors.white.withValues(alpha: 0.3),
+                      : (context.sukoonColors.isLight
+                            ? context.sukoonColors.textSecondary
+                            : context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.3,
+                              )),
                   size: 20,
                 ),
                 title: Text(
                   l10n.appListAutoNoOverride,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.85,
+                    ),
                     fontSize: 14,
                   ),
                 ),
@@ -1746,13 +1766,19 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
                         Icons.folder_outlined,
                         color: isSelected
                             ? accent
-                            : Colors.white.withValues(alpha: 0.3),
+                            : (context.sukoonColors.isLight
+                                  ? context.sukoonColors.textSecondary
+                                  : context.sukoonColors.textPrimary.withValues(
+                                      alpha: 0.3,
+                                    )),
                         size: 20,
                       ),
                       title: Text(
                         l10n.folderName(folder),
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
+                          color: context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.85,
+                          ),
                           fontSize: 14,
                         ),
                       ),
@@ -1789,12 +1815,12 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           l10n.foldersNewFolderTitle,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.9),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.9),
             fontSize: 20,
             fontWeight: FontWeight.w500,
           ),
@@ -1802,10 +1828,17 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
         content: TextField(
           controller: controller,
           autofocus: true,
-          style: const TextStyle(color: Colors.white, fontSize: 16),
+          style: TextStyle(
+            color: context.sukoonColors.textPrimary,
+            fontSize: 16,
+          ),
           decoration: InputDecoration(
             hintText: l10n.appListNewFolderExampleHint,
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.25)),
+            hintStyle: TextStyle(
+              color: (context.sukoonColors.isLight
+                  ? context.sukoonColors.textSecondary
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.25)),
+            ),
             enabledBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: accent.withValues(alpha: 0.25)),
             ),
@@ -1819,7 +1852,11 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               l10n.commonCancel,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+              style: TextStyle(
+                color: (context.sukoonColors.isLight
+                    ? context.sukoonColors.textSecondary
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.5)),
+              ),
             ),
           ),
           TextButton(
@@ -1851,12 +1888,16 @@ class _AppListScreenState extends ConsumerState<AppListScreen>
         padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 2),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: Colors.white.withValues(alpha: 0.88)),
+            Icon(
+              icon,
+              size: 18,
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.88),
+            ),
             const SizedBox(width: 12),
             Text(
               label,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.88),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.88),
                 fontSize: 16.5,
                 letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.1),
                 fontWeight: FontWeight.w300,
@@ -2185,7 +2226,11 @@ class _AlphabetSidebarState extends State<_AlphabetSidebar>
                                   : FontWeight.w400,
                               color: isSelected
                                   ? widget.accent
-                                  : Colors.white.withValues(alpha: alpha),
+                                  : context.sukoonColors.isLight && hasApps
+                                  ? context.sukoonColors.textSecondary
+                                  : context.sukoonColors.textPrimary.withValues(
+                                      alpha: alpha,
+                                    ),
                               height: isRtl ? 1.25 : 1.0,
                               decoration: TextDecoration.none,
                             ),
@@ -2293,9 +2338,11 @@ class _GlassSearchButtonState extends State<_GlassSearchButton> {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: _pressed ? 0.12 : 0.08),
+            color: context.sukoonColors.textPrimary.withValues(
+              alpha: _pressed ? 0.12 : 0.08,
+            ),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.18),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.18),
               width: 1,
             ),
           ),
@@ -2303,7 +2350,7 @@ class _GlassSearchButtonState extends State<_GlassSearchButton> {
             child: Icon(
               Icons.search_rounded,
               size: 28, // larger icon
-              color: Colors.white.withValues(alpha: 0.80),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.80),
             ),
           ),
         ),
@@ -2384,12 +2431,16 @@ class _FolderPillState extends State<_FolderPill>
             borderRadius: BorderRadius.circular(20),
             // Active: soft accent fill; Inactive: very subtle frosted
             color: isActive
-                ? Colors.white.withValues(alpha: 0.12)
+                ? context.sukoonColors.textPrimary.withValues(alpha: 0.12)
                 : Colors.transparent,
             border: Border.all(
               color: isActive
-                  ? Colors.white.withValues(alpha: 0.25)
-                  : Colors.white.withValues(alpha: 0.12),
+                  ? (context.sukoonColors.isLight
+                        ? context.sukoonColors.textSecondary
+                        : context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.25,
+                          ))
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.12),
               width: 1,
             ),
           ),
@@ -2398,8 +2449,12 @@ class _FolderPillState extends State<_FolderPill>
               widget.label,
               style: TextStyle(
                 color: isActive
-                    ? Colors.white
-                    : Colors.white.withValues(alpha: 0.45),
+                    ? context.sukoonColors.textPrimary
+                    : (context.sukoonColors.isLight
+                          ? context.sukoonColors.textSecondary
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.45,
+                            )),
                 fontSize: 12.5,
                 fontWeight: isActive ? FontWeight.w500 : FontWeight.w300,
                 letterSpacing: 0.3,
@@ -2512,7 +2567,11 @@ class _SearchOnStripState extends State<_SearchOnStrip>
                 Text(
                   l10n.searchOnTitle,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.40),
+                    color: (context.sukoonColors.isLight
+                        ? context.sukoonColors.textSecondary
+                        : context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.40,
+                          )),
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     letterSpacing: ArabicTextUtils.safeLetterSpacing(

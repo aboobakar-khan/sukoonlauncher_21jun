@@ -20,22 +20,24 @@ class ZenModeWidget extends ConsumerWidget {
     final zen = ref.watch(zenModeProvider);
     final accent = ref.watch(themeColorProvider).color;
 
-    final cardBg = const Color(0xFF111111);
+    final cardBg = context.sukoonColors.surface;
     final activeColor = accent;
 
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => zen.isActive ? const ZenModeActiveScreen() : const ZenModeEntryScreen()),
+          MaterialPageRoute(
+            builder: (_) => zen.isActive
+                ? const ZenModeActiveScreen()
+                : const ZenModeEntryScreen(),
+          ),
         );
       },
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: zen.isActive
-              ? accent.withValues(alpha: 0.08)
-              : cardBg,
+          color: zen.isActive ? accent.withValues(alpha: 0.08) : cardBg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: zen.isActive
@@ -84,21 +86,26 @@ class ZenModeWidget extends ConsumerWidget {
                       Text(
                         context.l10n.zenModeTitle,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: context.sukoonColors.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.3),
+                          letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                            context,
+                            -0.3,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         zen.isActive
-                            ? context.l10n.zenCardRemaining(zen.remainingFormatted)
+                            ? context.l10n.zenCardRemaining(
+                                zen.remainingFormatted,
+                              )
                             : context.l10n.zenCardSubtitle,
                         style: TextStyle(
                           color: zen.isActive
                               ? accent.withValues(alpha: 0.8)
-                              : Colors.white.withValues(alpha: 0.35),
+                              : context.sukoonColors.textSecondary,
                           fontSize: 12,
                         ),
                       ),
@@ -108,7 +115,10 @@ class ZenModeWidget extends ConsumerWidget {
 
                 // CTA button
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 9,
+                  ),
                   decoration: BoxDecoration(
                     color: activeColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(14),
@@ -120,10 +130,16 @@ class ZenModeWidget extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (zen.isActive)
-                        Icon(Icons.timer_rounded, size: 14, color: accent.withValues(alpha: 0.9)),
+                        Icon(
+                          Icons.timer_rounded,
+                          size: 14,
+                          color: accent.withValues(alpha: 0.9),
+                        ),
                       if (zen.isActive) const SizedBox(width: 4),
                       Text(
-                        zen.isActive ? context.l10n.commonActive : context.l10n.zenCardStart,
+                        zen.isActive
+                            ? context.l10n.commonActive
+                            : context.l10n.zenCardStart,
                         style: TextStyle(
                           color: activeColor.withValues(alpha: 0.9),
                           fontSize: 12,
@@ -144,7 +160,9 @@ class ZenModeWidget extends ConsumerWidget {
                   value: zen.progress,
                   minHeight: 3,
                   backgroundColor: accent.withValues(alpha: 0.1),
-                  valueColor: AlwaysStoppedAnimation<Color>(accent.withValues(alpha: 0.6)),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    accent.withValues(alpha: 0.6),
+                  ),
                 ),
               ),
             ],
@@ -154,4 +172,3 @@ class ZenModeWidget extends ConsumerWidget {
     );
   }
 }
-

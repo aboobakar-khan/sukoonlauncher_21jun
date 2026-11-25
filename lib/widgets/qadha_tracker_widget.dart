@@ -20,11 +20,11 @@ class QadhaTrackerWidget extends ConsumerStatefulWidget {
 
 class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
   // Design tokens
-  static final Color _cardBg = Colors.white.withValues(alpha: 0.03);
-  static final Color _borderColor = Colors.white.withValues(alpha: 0.09);
-  static const Color _textPrimary = Color(0xFFE6EDF3);
-  static const Color _textSecondary = Color(0xFF8B949E);
-  static const Color _textMuted = Color(0xFF484F58);
+  Color get _cardBg => context.sukoonColors.surface;
+  Color get _borderColor => context.sukoonColors.border;
+  Color get _textPrimary => context.sukoonColors.textPrimary;
+  Color get _textSecondary => context.sukoonColors.textSecondary;
+  Color get _textMuted => context.sukoonColors.textMuted;
 
   // Setup state
   bool _isSettingUp = false;
@@ -83,7 +83,9 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
       decoration: BoxDecoration(
         color: _cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.12),
+        ),
       ),
       child: Column(
         children: [
@@ -159,7 +161,7 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
                       context.l10n.dashboardQadhaSetupHint,
                       style: TextStyle(
                         fontSize: 11,
-                        color: Colors.white.withValues(alpha: 0.45),
+                        color: context.sukoonColors.textSecondary,
                         height: 1.4,
                       ),
                     ),
@@ -328,7 +330,7 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: _borderColor),
               ),
@@ -356,7 +358,9 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
               decoration: InputDecoration(
                 contentPadding: EdgeInsets.zero,
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.04),
+                fillColor: context.sukoonColors.textPrimary.withValues(
+                  alpha: 0.04,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(color: _borderColor),
@@ -419,8 +423,8 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Color(0xFF101010),
+        decoration: BoxDecoration(
+          color: ctx.sukoonColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -430,7 +434,7 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
+                color: ctx.sukoonColors.textPrimary.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -444,7 +448,7 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
             Text(
               context.l10n.dashboardLockQadhaTitle(total),
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: ctx.sukoonColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
@@ -460,7 +464,7 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
               ),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.45),
+                color: ctx.sukoonColors.textSecondary,
                 fontSize: 13,
                 height: 1.5,
               ),
@@ -469,7 +473,7 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
             Text(
               context.l10n.dashboardQadhaResetHint,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.25),
+                color: ctx.sukoonColors.textSecondary,
                 fontSize: 11,
               ),
             ),
@@ -482,14 +486,16 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: ctx.sukoonColors.textPrimary.withValues(
+                          alpha: 0.05,
+                        ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Center(
                         child: Text(
                           context.l10n.calTaskCancel,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: ctx.sukoonColors.textSecondary,
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),
@@ -674,7 +680,8 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: progress,
-                    backgroundColor: Colors.white.withValues(alpha: 0.05),
+                    backgroundColor: context.sukoonColors.textPrimary
+                        .withValues(alpha: 0.05),
                     valueColor: AlwaysStoppedAnimation(
                       accent.withValues(alpha: 0.7),
                     ),
@@ -729,7 +736,7 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
         decoration: BoxDecoration(
           color: isDone
               ? accent.withValues(alpha: 0.06)
-              : Colors.white.withValues(alpha: 0.02),
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.02),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isDone ? accent.withValues(alpha: 0.20) : _borderColor,
@@ -764,7 +771,8 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
                   borderRadius: BorderRadius.circular(2),
                   child: LinearProgressIndicator(
                     value: pct,
-                    backgroundColor: Colors.white.withValues(alpha: 0.04),
+                    backgroundColor: context.sukoonColors.textPrimary
+                        .withValues(alpha: 0.04),
                     valueColor: AlwaysStoppedAnimation(
                       isDone
                           ? accent.withValues(alpha: 0.5)
@@ -801,7 +809,7 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
                 height: 30,
                 decoration: BoxDecoration(
                   color: isDone
-                      ? Colors.white.withValues(alpha: 0.02)
+                      ? context.sukoonColors.textPrimary.withValues(alpha: 0.02)
                       : accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
@@ -829,7 +837,9 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
                 width: 30,
                 height: 30,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.03),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.03,
+                  ),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: _borderColor),
                 ),
@@ -854,8 +864,8 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Color(0xFF101010),
+        decoration: BoxDecoration(
+          color: ctx.sukoonColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -865,7 +875,7 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
+                color: ctx.sukoonColors.textPrimary.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -879,7 +889,7 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
             Text(
               context.l10n.qadhaResetDialogTitle,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: ctx.sukoonColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
@@ -889,7 +899,7 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
               context.l10n.dashboardQadhaClearWarning,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.45),
+                color: ctx.sukoonColors.textSecondary,
                 fontSize: 13,
                 height: 1.5,
               ),
@@ -903,14 +913,16 @@ class _QadhaTrackerWidgetState extends ConsumerState<QadhaTrackerWidget> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: ctx.sukoonColors.textPrimary.withValues(
+                          alpha: 0.05,
+                        ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Center(
                         child: Text(
                           context.l10n.calTaskCancel,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: ctx.sukoonColors.textSecondary,
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),

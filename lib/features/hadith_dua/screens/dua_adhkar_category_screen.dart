@@ -1,3 +1,4 @@
+import '../../../theme/app_palette.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
 import 'dart:convert';
@@ -208,7 +209,7 @@ class DuaAdhkarCategoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = DuaTheme.from(ref.watch(islamicThemeColorsProvider));
+    final t = DuaTheme.from(IslamicThemeColors.fromPalette(context.sukoonColors));
     final dataAsync = ref.watch(entriesByCategoryProvider);
     final savedCount = ref.watch(
       duaBookmarkIdsProvider.select((ids) => ids.length),

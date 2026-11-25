@@ -128,7 +128,7 @@ class CharityLogWidget extends ConsumerWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: accent.withValues(alpha: 0.18)),
       ),
@@ -174,7 +174,7 @@ class CharityLogWidget extends ConsumerWidget {
                         'الصدقة تطفئ الخطيئة',
                         style: TextStyle(
                           fontSize: 10,
-                          color: Colors.white.withValues(alpha: 0.25),
+                          color: context.sukoonColors.textSecondary,
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -241,7 +241,7 @@ class CharityLogWidget extends ConsumerWidget {
                     context.l10n.dashboardCharityHint,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.white.withValues(alpha: 0.3),
+                      color: context.sukoonColors.textSecondary,
                     ),
                   ),
                 ],
@@ -299,15 +299,15 @@ class CharityLogWidget extends ConsumerWidget {
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: dim
-                    ? Colors.white.withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.9),
+                    ? context.sukoonColors.textSecondary
+                    : context.sukoonColors.textPrimary,
               ),
             ),
             Text(
               label,
               style: TextStyle(
                 fontSize: 9,
-                color: Colors.white.withValues(alpha: 0.3),
+                color: context.sukoonColors.textSecondary,
                 letterSpacing:
                     Localizations.localeOf(context).languageCode == 'ar'
                     ? 0
@@ -354,7 +354,7 @@ class CharityLogWidget extends ConsumerWidget {
                   entry.description,
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.75),
+                    color: context.sukoonColors.textPrimary,
                     fontWeight: FontWeight.w500,
                   ),
                   maxLines: 1,
@@ -364,7 +364,7 @@ class CharityLogWidget extends ConsumerWidget {
                   '${context.l10n.dashboardLabel(entry.category)} · ${_formatDate(context, entry.date)}',
                   style: TextStyle(
                     fontSize: 10,
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: context.sukoonColors.textSecondary,
                   ),
                 ),
               ],
@@ -497,8 +497,8 @@ class _AddCharitySheetState extends State<_AddCharitySheet> {
       ),
       child: Container(
         padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 32),
-        decoration: const BoxDecoration(
-          color: Color(0xFF111111),
+        decoration: BoxDecoration(
+          color: context.sukoonColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
@@ -511,7 +511,9 @@ class _AddCharitySheetState extends State<_AddCharitySheet> {
                 width: 36,
                 height: 3,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.12,
+                  ),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -521,7 +523,7 @@ class _AddCharitySheetState extends State<_AddCharitySheet> {
             Text(
               context.l10n.dashboardLogCharity,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: context.sukoonColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
@@ -529,7 +531,7 @@ class _AddCharitySheetState extends State<_AddCharitySheet> {
             Text(
               'الصدقة تطفئ غضب الرب',
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.25),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 11,
                 fontStyle: FontStyle.italic,
               ),
@@ -582,7 +584,7 @@ class _AddCharitySheetState extends State<_AddCharitySheet> {
                     Localizations.localeOf(context).languageCode == 'ar'
                     ? 0
                     : 1.4,
-                color: Colors.white.withValues(alpha: 0.3),
+                color: context.sukoonColors.textSecondary,
               ),
             ),
             const SizedBox(height: 8),
@@ -604,7 +606,9 @@ class _AddCharitySheetState extends State<_AddCharitySheet> {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? accent.withValues(alpha: 0.15)
-                          : Colors.white.withValues(alpha: 0.04),
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.04,
+                            ),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isSelected
@@ -618,7 +622,7 @@ class _AddCharitySheetState extends State<_AddCharitySheet> {
                         fontSize: 12,
                         color: isSelected
                             ? accent.withValues(alpha: 0.9)
-                            : Colors.white.withValues(alpha: 0.4),
+                            : context.sukoonColors.textSecondary,
                         fontWeight: isSelected
                             ? FontWeight.w600
                             : FontWeight.w400,
@@ -737,30 +741,31 @@ class _AddCharitySheetState extends State<_AddCharitySheet> {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
-      style: TextStyle(
-        color: Colors.white.withValues(alpha: 0.85),
-        fontSize: 14,
-      ),
+      style: TextStyle(color: context.sukoonColors.textPrimary, fontSize: 14),
       cursorColor: accent,
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: TextStyle(
-          color: Colors.white.withValues(alpha: 0.25),
+          color: context.sukoonColors.textSecondary,
           fontSize: 13,
         ),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.04),
+        fillColor: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 13,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          borderSide: BorderSide(
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.08),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          borderSide: BorderSide(
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.08),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -779,22 +784,24 @@ class _AddCharitySheetState extends State<_AddCharitySheet> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.08),
+        ),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
           value: value,
-          dropdownColor: const Color(0xFF1A1A1A),
+          dropdownColor: context.sukoonColors.surface,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.75),
+            color: context.sukoonColors.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
           icon: Icon(
             Icons.keyboard_arrow_down_rounded,
-            color: Colors.white.withValues(alpha: 0.3),
+            color: context.sukoonColors.textSecondary,
             size: 18,
           ),
           items: items
@@ -829,8 +836,8 @@ class _AllEntriesSheet extends ConsumerWidget {
       minChildSize: 0.4,
       maxChildSize: 0.95,
       builder: (_, ctrl) => Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF111111),
+        decoration: BoxDecoration(
+          color: context.sukoonColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
@@ -844,7 +851,9 @@ class _AllEntriesSheet extends ConsumerWidget {
                       width: 36,
                       height: 3,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.12,
+                        ),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -861,7 +870,7 @@ class _AllEntriesSheet extends ConsumerWidget {
                       Text(
                         context.l10n.dashboardAllCharityEntries,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
+                          color: context.sukoonColors.textPrimary,
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                         ),
@@ -870,7 +879,7 @@ class _AllEntriesSheet extends ConsumerWidget {
                       Text(
                         context.l10n.dashboardTotalCount(entries.length),
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.3),
+                          color: context.sukoonColors.textSecondary,
                           fontSize: 12,
                         ),
                       ),
@@ -886,7 +895,9 @@ class _AllEntriesSheet extends ConsumerWidget {
                 itemCount: entries.length,
                 separatorBuilder: (_, _) => Divider(
                   height: 1,
-                  color: Colors.white.withValues(alpha: 0.05),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.05,
+                  ),
                 ),
                 itemBuilder: (_, i) {
                   final entry = entries[i];
@@ -913,7 +924,7 @@ class _AllEntriesSheet extends ConsumerWidget {
                     title: Text(
                       entry.description,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.8),
+                        color: context.sukoonColors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
@@ -921,7 +932,7 @@ class _AllEntriesSheet extends ConsumerWidget {
                     subtitle: Text(
                       '${context.l10n.dashboardLabel(entry.category)} · ${DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).format(entry.date)}',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.3),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 11,
                       ),
                     ),
@@ -946,7 +957,7 @@ class _AllEntriesSheet extends ConsumerWidget {
                           child: Icon(
                             Icons.delete_outline_rounded,
                             size: 16,
-                            color: Colors.white.withValues(alpha: 0.2),
+                            color: context.sukoonColors.textSecondary,
                           ),
                         ),
                       ],

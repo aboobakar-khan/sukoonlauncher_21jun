@@ -1,5 +1,5 @@
+import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
 import '../providers/usage_stats_provider.dart';
@@ -7,20 +7,20 @@ import '../utils/arabic_text_utils.dart';
 import '../utils/hive_box_manager.dart';
 
 /// Addiction Interrupt System - THE KILLER FEATURE
-/// 
-/// When user tries to open Instagram/TikTok/etc., intercept with a 
+///
+/// When user tries to open Instagram/TikTok/etc., intercept with a
 /// beautiful "Pause Portal" offering:
 /// - Breathing exercise
 /// - Quick dhikr challenge (33 SubhanAllah to unlock)
 /// - Time balance comparison
 /// - Gentle escalation (1st = soft, 5th = harder)
-/// 
+///
 /// Design Science:
 /// - Friction Design: Add healthy friction to unhealthy choices
 /// - Mindfulness Intervention: Break automatic behavior loops
 /// - Choice Architecture: Make Islamic choice the easy choice
 /// - Loss Aversion: Show what they're losing by scrolling
-/// 
+///
 /// UI/UX Pro Max Guidelines:
 /// - Dark Mode OLED optimized
 /// - Smooth 300ms transitions
@@ -49,18 +49,18 @@ class _AddictionInterruptScreenState
     extends ConsumerState<AddictionInterruptScreen>
     with TickerProviderStateMixin {
   // Professional color system
-  static const Color _primaryGreen = Color(0xFFC2A366);
+  Color get _primaryGreen => context.sukoonColors.accent;
   static const Color _spiritualGold = Color(0xFFFFD93D);
   static const Color _warningRed = Color(0xFFDA3633);
   static const Color _calmTeal = Color(0xFF26A69A);
-  static const Color _deepBlack = Color(0xFF0D1117);
-  static const Color _cardBg = Color(0xFF161B22);
-  static const Color _borderSubtle = Color(0xFF21262D);
+  Color get _deepBlack => context.sukoonColors.background;
+  Color get _cardBg => context.sukoonColors.surface;
+  Color get _borderSubtle => context.sukoonColors.border;
 
   late AnimationController _breathController;
   late AnimationController _pulseController;
   late Animation<double> _breathAnimation;
-  
+
   int _dhikrCount = 0;
   int _requiredDhikr = 33;
   bool _isBreathing = false;
@@ -68,7 +68,7 @@ class _AddictionInterruptScreenState
   int _todayInterrupts = 0;
   int _todayTimeWasted = 0;
   int _todayIslamicTime = 0;
-  
+
   // Escalation levels
   InterruptLevel _level = InterruptLevel.gentle;
 
@@ -79,7 +79,7 @@ class _AddictionInterruptScreenState
       duration: const Duration(seconds: 4),
       vsync: this,
     );
-    
+
     _pulseController = AnimationController(
       duration: const Duration(milliseconds: 1500),
       vsync: this,
@@ -109,7 +109,7 @@ class _AddictionInterruptScreenState
     try {
       final box = await HiveBoxManager.get('addiction_interrupt');
       final today = DateTime.now().toIso8601String().substring(0, 10);
-      
+
       setState(() {
         _todayInterrupts = box.get('interrupts_$today', defaultValue: 0);
         _level = _getInterruptLevel(_todayInterrupts);
@@ -124,7 +124,8 @@ class _AddictionInterruptScreenState
       final summary = usageState.todaySummary;
       if (summary != null) {
         setState(() {
-          _todayTimeWasted = summary.socialMinutes + summary.entertainmentMinutes;
+          _todayTimeWasted =
+              summary.socialMinutes + summary.entertainmentMinutes;
           _todayIslamicTime = summary.islamicMinutes;
         });
       }
@@ -171,22 +172,21 @@ class _AddictionInterruptScreenState
   }
 
   Future<void> _onDhikrComplete() async {
-    
     // Save dhikr to tasbih counter
     final box = await HiveBoxManager.get('tasbih_data');
     final today = DateTime.now().toIso8601String().substring(0, 10);
     final lastDate = box.get('lastDate', defaultValue: '');
-    final currentTotal = (lastDate == today) 
+    final currentTotal = (lastDate == today)
         ? (box.get('todayCount', defaultValue: 0) as int)
         : 0;
-    
+
     await box.put('todayCount', currentTotal + _dhikrCount);
     await box.put('lastDate', today);
-    
+
     // Record that user earned access through dhikr
     final interruptBox = await HiveBoxManager.get('addiction_interrupt');
     await interruptBox.put('earned_through_dhikr_$today', true);
-    
+
     // Show success and proceed
     if (mounted) {
       showDialog(
@@ -221,31 +221,30 @@ class _AddictionInterruptScreenState
           child: Column(
             children: [
               const SizedBox(height: 20),
-              
+
               // Header with app info
               _buildHeader(),
-              
+
               const SizedBox(height: 32),
-              
+
               // Time comparison card
               _buildTimeComparisonCard(),
-              
+
               const SizedBox(height: 24),
-              
+
               // Dhikr challenge card
               _buildDhikrChallengeCard(),
-              
+
               const SizedBox(height: 24),
-              
+
               // Breathing exercise card
-              if (_level != InterruptLevel.gentle)
-                _buildBreathingCard(),
-              
+              if (_level != InterruptLevel.gentle) _buildBreathingCard(),
+
               const SizedBox(height: 32),
-              
+
               // Action buttons
               _buildActionButtons(),
-              
+
               const SizedBox(height: 20),
             ],
           ),
@@ -288,21 +287,21 @@ class _AddictionInterruptScreenState
             );
           },
         ),
-        
+
         const SizedBox(height: 20),
-        
+
         // Title
         Text(
           context.l10n.interruptPauseReflect,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.sukoonColors.textPrimary,
           ),
         ),
-        
+
         const SizedBox(height: 8),
-        
+
         // App being opened
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -314,8 +313,11 @@ class _AddictionInterruptScreenState
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.warning_amber_rounded, 
-                color: _warningRed.withValues(alpha: 0.7), size: 16),
+              Icon(
+                Icons.warning_amber_rounded,
+                color: _warningRed.withValues(alpha: 0.7),
+                size: 16,
+              ),
               const SizedBox(width: 8),
               Text(
                 context.l10n.interruptOpeningApp(widget.appName),
@@ -328,15 +330,15 @@ class _AddictionInterruptScreenState
             ],
           ),
         ),
-        
+
         const SizedBox(height: 12),
-        
+
         // Interrupt level indicator
         Text(
           _getLevelMessage(context),
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.5),
+            color: context.sukoonColors.textSecondary,
             fontSize: 13,
             height: 1.4,
           ),
@@ -379,16 +381,18 @@ class _AddictionInterruptScreenState
               Text(
                 context.l10n.interruptTimeBalance,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.8),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.8,
+                  ),
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           Row(
             children: [
               Expanded(
@@ -399,11 +403,7 @@ class _AddictionInterruptScreenState
                   color: _primaryGreen,
                 ),
               ),
-              Container(
-                width: 1,
-                height: 50,
-                color: _borderSubtle,
-              ),
+              Container(width: 1, height: 50, color: _borderSubtle),
               Expanded(
                 child: _buildTimeColumn(
                   icon: Icons.phone_android,
@@ -414,14 +414,14 @@ class _AddictionInterruptScreenState
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Balance indicator
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: isPositive 
+              color: isPositive
                   ? _primaryGreen.withValues(alpha: 0.1)
                   : _warningRed.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
@@ -436,7 +436,7 @@ class _AddictionInterruptScreenState
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  isPositive 
+                  isPositive
                       ? context.l10n.interruptAheadOnDeen(timeDiff)
                       : context.l10n.interruptBehindOnDeen(timeDiff.abs()),
                   style: TextStyle(
@@ -480,10 +480,7 @@ class _AddictionInterruptScreenState
         ),
         Text(
           label,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.4),
-            fontSize: 11,
-          ),
+          style: TextStyle(color: context.sukoonColors.textMuted, fontSize: 11),
         ),
       ],
     );
@@ -506,7 +503,7 @@ class _AddictionInterruptScreenState
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isComplete 
+          color: isComplete
               ? _primaryGreen.withValues(alpha: 0.4)
               : _primaryGreen.withValues(alpha: 0.2),
           width: isComplete ? 2 : 1,
@@ -523,11 +520,7 @@ class _AddictionInterruptScreenState
                   color: _primaryGreen.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  Icons.favorite,
-                  color: _primaryGreen,
-                  size: 20,
-                ),
+                child: Icon(Icons.favorite, color: _primaryGreen, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -536,8 +529,8 @@ class _AddictionInterruptScreenState
                   children: [
                     Text(
                       context.l10n.interruptDhikrToUnlock,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: context.sukoonColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -545,7 +538,7 @@ class _AddictionInterruptScreenState
                     Text(
                       context.l10n.interruptTapSubhanAllah,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.4),
+                        color: context.sukoonColors.textMuted,
                         fontSize: 11,
                       ),
                     ),
@@ -554,9 +547,12 @@ class _AddictionInterruptScreenState
               ),
               // Progress badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: isComplete 
+                  color: isComplete
                       ? _primaryGreen.withValues(alpha: 0.2)
                       : _spiritualGold.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
@@ -575,9 +571,9 @@ class _AddictionInterruptScreenState
               ),
             ],
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // Tap area
           GestureDetector(
             onTap: isComplete ? null : _incrementDhikr,
@@ -588,18 +584,25 @@ class _AddictionInterruptScreenState
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: isComplete
-                      ? [_primaryGreen.withValues(alpha: 0.3), _primaryGreen.withValues(alpha: 0.1)]
-                      : [_spiritualGold.withValues(alpha: 0.2), _spiritualGold.withValues(alpha: 0.05)],
+                      ? [
+                          _primaryGreen.withValues(alpha: 0.3),
+                          _primaryGreen.withValues(alpha: 0.1),
+                        ]
+                      : [
+                          _spiritualGold.withValues(alpha: 0.2),
+                          _spiritualGold.withValues(alpha: 0.05),
+                        ],
                 ),
                 border: Border.all(
-                  color: isComplete 
+                  color: isComplete
                       ? _primaryGreen.withValues(alpha: 0.5)
                       : _spiritualGold.withValues(alpha: 0.3),
                   width: 2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: (isComplete ? _primaryGreen : _spiritualGold).withValues(alpha: 0.2),
+                    color: (isComplete ? _primaryGreen : _spiritualGold)
+                        .withValues(alpha: 0.2),
                     blurRadius: 20,
                     spreadRadius: 5,
                   ),
@@ -623,8 +626,11 @@ class _AddictionInterruptScreenState
                       context.l10n.interruptTapLabel,
                       style: TextStyle(
                         fontSize: 10,
-                        color: Colors.white.withValues(alpha: 0.4),
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 2),
+                        color: context.sukoonColors.textMuted,
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          2,
+                        ),
                       ),
                     ),
                   ],
@@ -632,14 +638,14 @@ class _AddictionInterruptScreenState
               ),
             ),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Progress bar
           Container(
             height: 6,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(3),
             ),
             child: FractionallySizedBox(
@@ -647,9 +653,7 @@ class _AddictionInterruptScreenState
               widthFactor: progress.clamp(0.0, 1.0),
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [_primaryGreen, _calmTeal],
-                  ),
+                  gradient: LinearGradient(colors: [_primaryGreen, _calmTeal]),
                   borderRadius: BorderRadius.circular(3),
                   boxShadow: [
                     BoxShadow(
@@ -661,7 +665,7 @@ class _AddictionInterruptScreenState
               ),
             ),
           ),
-          
+
           if (isComplete) ...[
             const SizedBox(height: 12),
             Text(
@@ -695,16 +699,18 @@ class _AddictionInterruptScreenState
               Text(
                 context.l10n.interruptBreathingTitle,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.8),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.8,
+                  ),
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           if (_isBreathing) ...[
             AnimatedBuilder(
               animation: _breathAnimation,
@@ -743,7 +749,7 @@ class _AddictionInterruptScreenState
             Text(
               context.l10n.interruptCycleProgress(_breathCycle + 1, 3),
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.4),
+                color: context.sukoonColors.textMuted,
                 fontSize: 12,
               ),
             ),
@@ -751,7 +757,10 @@ class _AddictionInterruptScreenState
             GestureDetector(
               onTap: _startBreathing,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: _calmTeal.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(25),
@@ -788,7 +797,7 @@ class _AddictionInterruptScreenState
             onPressed: widget.onCancel,
             style: ElevatedButton.styleFrom(
               backgroundColor: _primaryGreen,
-              foregroundColor: Colors.white,
+              foregroundColor: context.sukoonColors.textPrimary,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -796,37 +805,34 @@ class _AddictionInterruptScreenState
             ),
             child: Text(
               l10n.commonGoBack,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
         ),
-        
+
         const SizedBox(height: 12),
-        
+
         // Proceed button (secondary, requires dhikr)
         SizedBox(
           width: double.infinity,
           child: TextButton(
             onPressed: canProceed ? widget.onProceed : null,
             style: TextButton.styleFrom(
-              foregroundColor: canProceed 
-                  ? Colors.white.withValues(alpha: 0.6)
-                  : Colors.white.withValues(alpha: 0.2),
+              foregroundColor: canProceed
+                  ? context.sukoonColors.textPrimary.withValues(alpha: 0.6)
+                  : context.sukoonColors.textPrimary.withValues(alpha: 0.2),
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
                 side: BorderSide(
-                  color: canProceed 
-                      ? Colors.white.withValues(alpha: 0.2)
-                      : Colors.white.withValues(alpha: 0.1),
+                  color: canProceed
+                      ? context.sukoonColors.textPrimary.withValues(alpha: 0.2)
+                      : context.sukoonColors.textPrimary.withValues(alpha: 0.1),
                 ),
               ),
             ),
             child: Text(
-              canProceed 
+              canProceed
                   ? l10n.interruptContinueToApp(widget.appName)
                   : l10n.interruptCompleteDhikrFirst,
               style: const TextStyle(fontSize: 14),
@@ -840,10 +846,10 @@ class _AddictionInterruptScreenState
 
 /// Interrupt level enum
 enum InterruptLevel {
-  gentle,   // 1-2 interrupts: Soft reminder
+  gentle, // 1-2 interrupts: Soft reminder
   moderate, // 3-5 interrupts: Requires dhikr
-  firm,     // 6-10 interrupts: More dhikr + breathing
-  strong,   // 10+ interrupts: Maximum friction
+  firm, // 6-10 interrupts: More dhikr + breathing
+  strong, // 10+ interrupts: Maximum friction
 }
 
 /// Dialog shown when dhikr is complete
@@ -859,7 +865,7 @@ class _DhikrCompleteDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: const Color(0xFF161B22),
+      backgroundColor: context.sukoonColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -884,9 +890,9 @@ class _DhikrCompleteDialog extends StatelessWidget {
                 size: 48,
               ),
             ),
-            
+
             const SizedBox(height: 20),
-            
+
             Text(
               context.l10n.interruptMashaAllahExclaim,
               style: const TextStyle(
@@ -895,36 +901,36 @@ class _DhikrCompleteDialog extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            
+
             const SizedBox(height: 8),
-            
+
             Text(
               context.l10n.interruptCompletedDhikrCount(dhikrCount),
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.7),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.7),
                 fontSize: 14,
               ),
             ),
-            
+
             const SizedBox(height: 8),
-            
+
             Text(
               context.l10n.interruptEarnedMindfully,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 12,
               ),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: onContinue,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFC2A366),
-                  foregroundColor: Colors.white,
+                  foregroundColor: context.sukoonColors.textPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -949,7 +955,7 @@ class _DhikrCompleteDialog extends StatelessWidget {
 /// Service to manage addiction interrupt settings
 class AddictionInterruptService {
   static const String _boxName = 'addiction_interrupt';
-  
+
   /// Apps that should trigger the interrupt screen
   static const Set<String> defaultBlockedApps = {
     'com.instagram.android',
@@ -969,7 +975,10 @@ class AddictionInterruptService {
       final isEnabled = box.get('enabled', defaultValue: true);
       if (!isEnabled) return false;
 
-      final blockedApps = box.get('blocked_apps', defaultValue: defaultBlockedApps.toList());
+      final blockedApps = box.get(
+        'blocked_apps',
+        defaultValue: defaultBlockedApps.toList(),
+      );
       return (blockedApps as List).contains(packageName);
     } catch (e) {
       return defaultBlockedApps.contains(packageName);
@@ -989,7 +998,7 @@ class AddictionInterruptService {
   static Future<List<String>> getBlockedApps() async {
     final box = await HiveBoxManager.get(_boxName);
     return List<String>.from(
-      box.get('blocked_apps', defaultValue: defaultBlockedApps.toList())
+      box.get('blocked_apps', defaultValue: defaultBlockedApps.toList()),
     );
   }
 

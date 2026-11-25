@@ -1,15 +1,16 @@
+import '../theme/app_palette.dart';
 import '../utils/arabic_text_utils.dart';
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import '../utils/hive_box_manager.dart';
 
 /// Bismillah Overlay - Shows بِسْمِ ٱللَّٰهِ before every app launch
-/// 
+///
 /// Design Science:
 /// - Creates spiritual awareness at every app launch
 /// - Tiny friction (0.5s) but massive mindfulness impact
 /// - Beautiful Islamic calligraphy animation
-/// 
+///
 /// UI/UX Pro Max Guidelines Applied:
 /// - Dark Mode OLED optimized
 /// - Smooth 300ms fade animation
@@ -19,7 +20,7 @@ class BismillahOverlay extends StatefulWidget {
   final Widget child;
   final VoidCallback? onComplete;
   final Duration displayDuration;
-  
+
   const BismillahOverlay({
     super.key,
     required this.child,
@@ -39,9 +40,9 @@ class _BismillahOverlayState extends State<BismillahOverlay>
   bool _showOverlay = true;
 
   // Professional Islamic color palette
-  static const Color _primaryGreen = Color(0xFFC2A366);
-  static const Color _spiritualGold = Color(0xFFFFD93D);
-  static const Color _deepBlack = Color(0xFF0D1117);
+  Color get _primaryGreen => context.sukoonColors.accent;
+  Color get _spiritualGold => context.sukoonColors.accent;
+  Color get _deepBlack => context.sukoonColors.background;
 
   @override
   void initState() {
@@ -111,10 +112,7 @@ class _BismillahOverlayState extends State<BismillahOverlay>
                   gradient: RadialGradient(
                     center: Alignment.center,
                     radius: 1.2,
-                    colors: [
-                      _deepBlack,
-                      _deepBlack.withValues(alpha: 0.95),
-                    ],
+                    colors: [_deepBlack, _deepBlack.withValues(alpha: 0.95)],
                   ),
                 ),
                 child: Center(
@@ -134,7 +132,7 @@ class _BismillahOverlayState extends State<BismillahOverlay>
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ).createShader(bounds),
-                          child:  Text(
+                          child: Text(
                             'بِسْمِ ٱللَّٰهِ',
                             style: TextStyle(
                               fontSize: 48,
@@ -153,8 +151,15 @@ class _BismillahOverlayState extends State<BismillahOverlay>
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w300,
-                            color: Colors.white.withValues(alpha: 0.5),
-                            letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 6),
+                            color: (context.sukoonColors.isLight
+                                ? context.sukoonColors.textSecondary
+                                : context.sukoonColors.textPrimary.withValues(
+                                    alpha: 0.5,
+                                  )),
+                            letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                              context,
+                              6,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -220,7 +225,7 @@ class QuickBismillahPopup {
 
   static void show(BuildContext context, {VoidCallback? onComplete}) {
     _overlayEntry?.remove();
-    
+
     _overlayEntry = OverlayEntry(
       builder: (context) => _QuickBismillahWidget(
         onComplete: () {
@@ -300,14 +305,18 @@ class _QuickBismillahWidgetState extends State<_QuickBismillahWidget>
                         vertical: 24,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF161B22),
+                        color: context.sukoonColors.surface,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: const Color(0xFFC2A366).withValues(alpha: 0.3),
+                          color: context.sukoonColors.accent.withValues(
+                            alpha: 0.3,
+                          ),
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFC2A366).withValues(alpha: 0.2),
+                            color: const Color(
+                              0xFFC2A366,
+                            ).withValues(alpha: 0.2),
                             blurRadius: 30,
                             spreadRadius: 5,
                           ),
@@ -317,13 +326,13 @@ class _QuickBismillahWidgetState extends State<_QuickBismillahWidget>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           ShaderMask(
-                            shaderCallback: (bounds) => const LinearGradient(
+                            shaderCallback: (bounds) => LinearGradient(
                               colors: [
-                                Color(0xFFFFD93D),
-                                Color(0xFFC2A366),
+                                context.sukoonColors.accent,
+                                context.sukoonColors.accent,
                               ],
                             ).createShader(bounds),
-                            child: const Text(
+                            child: Text(
                               'بِسْمِ ٱللَّٰهِ',
                               style: TextStyle(
                                 fontSize: 36,
@@ -338,8 +347,15 @@ class _QuickBismillahWidgetState extends State<_QuickBismillahWidget>
                             context.l10n.bismillahMeaning,
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.white.withValues(alpha: 0.5),
-                              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 2),
+                              color: (context.sukoonColors.isLight
+                                  ? context.sukoonColors.textSecondary
+                                  : context.sukoonColors.textPrimary.withValues(
+                                      alpha: 0.5,
+                                    )),
+                              letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                                context,
+                                2,
+                              ),
                             ),
                           ),
                         ],

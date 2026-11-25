@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
 import '../providers/clock_style_provider.dart';
@@ -51,8 +50,8 @@ class _ClockStylePickerScreenState
     final themeColor = ref.watch(themeColorProvider);
     final timeFormat = ref.watch(timeFormatProvider);
     final isLight = themeColor.isLight;
-    final bgColor = isLight ? const Color(0xFFF5F5F5) : Colors.black;
-    final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
+    final bgColor = context.sukoonColors.background;
+    final primaryText = context.sukoonColors.textPrimary;
 
     return SwipeBackWrapper(
       child: Scaffold(
@@ -68,7 +67,8 @@ class _ClockStylePickerScreenState
                   itemBuilder: (context, index) {
                     final style = ClockStyle.values[index];
                     final isSelected = style == currentStyle;
-                    final isLocked = !isPremium &&
+                    final isLocked =
+                        !isPremium &&
                         index >= ClockStylePickerScreen.freeClockCount;
 
                     return _ClockPreviewCard(
@@ -82,8 +82,10 @@ class _ClockStylePickerScreenState
                       primaryText: primaryText,
                       onTap: () {
                         if (isLocked) {
-                          showPremiumPaywall(context,
-                              triggerFeature: 'Clock: ${style.name}');
+                          showPremiumPaywall(
+                            context,
+                            triggerFeature: 'Clock: ${style.name}',
+                          );
                           return;
                         }
                         ref
@@ -157,7 +159,7 @@ class _ClockPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = themeColor.color;
-    final neutralColor = isLight ? Colors.black : Colors.white;
+    final neutralColor = context.sukoonColors.textPrimary;
 
     return GestureDetector(
       onTap: onTap,
@@ -185,9 +187,7 @@ class _ClockPreviewCard extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: IgnorePointer(
-                  child: _buildMiniClock(),
-                ),
+                child: IgnorePointer(child: _buildMiniClock()),
               ),
             ),
             // ── Divider ──
@@ -214,18 +214,25 @@ class _ClockPreviewCard extends StatelessWidget {
                                 ? accent.withValues(alpha: 0.9)
                                 : primaryText.withValues(alpha: 0.75),
                             fontSize: 15,
-                            fontWeight:
-                                isSelected ? FontWeight.w500 : FontWeight.w400,
-                            letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.3),
+                            fontWeight: isSelected
+                                ? FontWeight.w500
+                                : FontWeight.w400,
+                            letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                              context,
+                              0.3,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           context.l10n.clockStyleDescription(style),
                           style: TextStyle(
-                            color: primaryText.withValues(alpha: 0.3),
+                            color: context.sukoonColors.textMuted,
                             fontSize: 12,
-                            letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.3),
+                            letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                              context,
+                              0.3,
+                            ),
                           ),
                         ),
                       ],
@@ -240,28 +247,36 @@ class _ClockPreviewCard extends StatelessWidget {
                   else if (isLocked)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
-                        color:
-                            const Color(0xFFC2A366).withValues(alpha: 0.12),
+                        color: const Color(0xFFC2A366).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.lock_rounded,
-                              color: const Color(0xFFC2A366)
-                                  .withValues(alpha: 0.7),
-                              size: 12),
+                          Icon(
+                            Icons.lock_rounded,
+                            color: const Color(
+                              0xFFC2A366,
+                            ).withValues(alpha: 0.7),
+                            size: 12,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             context.l10n.badgePro,
                             style: TextStyle(
-                              color: const Color(0xFFC2A366)
-                                  .withValues(alpha: 0.8),
+                              color: const Color(
+                                0xFFC2A366,
+                              ).withValues(alpha: 0.8),
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                              letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                                context,
+                                0.5,
+                              ),
                             ),
                           ),
                         ],
@@ -280,51 +295,96 @@ class _ClockPreviewCard extends StatelessWidget {
     switch (style) {
       case ClockStyle.digital:
         return DigitalClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.analog:
         return AnalogClockWidget(time: time, themeColor: themeColor);
       case ClockStyle.minimalist:
         return MinimalistClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.bold:
         return BoldClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.compact:
         return CompactClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.modern:
         return ModernClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.retro:
         return RetroClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.elegant:
         return ElegantClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.binary:
         return BinaryClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.progress:
         return ProgressClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.vertical:
         return VerticalClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.word:
         return WordClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.dotMatrix:
         return DotMatrixClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.zen:
         return ZenClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.typewriter:
         return TypewriterClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
       case ClockStyle.arc:
         return ArcClockWidget(
-            time: time, themeColor: themeColor, timeFormat: timeFormat);
+          time: time,
+          themeColor: themeColor,
+          timeFormat: timeFormat,
+        );
     }
   }
 }

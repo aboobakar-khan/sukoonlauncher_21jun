@@ -1,3 +1,4 @@
+import '../utils/date_time_format.dart';
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -56,7 +57,7 @@ _PeriodTheme _themeForPeriod(
           accentColor.withValues(alpha: 0.08),
         ],
         gradientStops: const [0.0, 0.55, 1.0],
-        accentOverlay: const Color(0xFFFDB347),   // warm sunrise gold
+        accentOverlay: const Color(0xFFFDB347), // warm sunrise gold
         icon: Icons.wb_twilight_rounded,
         label: l10n.prayerPeriodMorning,
       );
@@ -68,19 +69,19 @@ _PeriodTheme _themeForPeriod(
           accentColor.withValues(alpha: 0.07),
         ],
         gradientStops: const [0.0, 0.55, 1.0],
-        accentOverlay: const Color(0xFF6FB86A),   // midday green
+        accentOverlay: const Color(0xFF6FB86A), // midday green
         icon: Icons.wb_sunny_rounded,
         label: l10n.prayerPeriodAfternoon,
       );
     case _DayPeriod.evening:
       return _PeriodTheme(
         gradientColors: [
-          const Color(0xFF1A0D1A),
+          context.sukoonColors.surface,
           const Color(0xFF260D26),
           accentColor.withValues(alpha: 0.07),
         ],
         gradientStops: const [0.0, 0.55, 1.0],
-        accentOverlay: const Color(0xFFE87B40),   // sunset orange
+        accentOverlay: const Color(0xFFE87B40), // sunset orange
         icon: Icons.wb_sunny_outlined,
         label: l10n.prayerPeriodEvening,
       );
@@ -92,7 +93,7 @@ _PeriodTheme _themeForPeriod(
           accentColor.withValues(alpha: 0.06),
         ],
         gradientStops: const [0.0, 0.55, 1.0],
-        accentOverlay: const Color(0xFF7896E2),   // midnight blue
+        accentOverlay: const Color(0xFF7896E2), // midnight blue
         icon: Icons.nights_stay_rounded,
         label: l10n.prayerPeriodNight,
       );
@@ -152,7 +153,10 @@ class _PrayerTimeWidgetState extends ConsumerState<PrayerTimeWidget> {
     final now = DateTime.now();
     // Seconds until the next :00 of the next minute
     final secondsUntilNextMinute = 60 - now.second;
-    _minuteTimer = Timer(Duration(seconds: secondsUntilNextMinute), _onMinuteTick);
+    _minuteTimer = Timer(
+      Duration(seconds: secondsUntilNextMinute),
+      _onMinuteTick,
+    );
   }
 
   void _onMinuteTick() {
@@ -196,7 +200,10 @@ class _PrayerTimeWidgetState extends ConsumerState<PrayerTimeWidget> {
     //
     // The _minuteKey forces Flutter to treat this as a new widget each minute,
     // guaranteeing the ConsumerWidget's build() re-runs with fresh time data.
-    return _PrayerTimeWidgetContent(key: ValueKey(_lastMinute), forceHidePrayer: widget.forceHidePrayer);
+    return _PrayerTimeWidgetContent(
+      key: ValueKey(_lastMinute),
+      forceHidePrayer: widget.forceHidePrayer,
+    );
   }
 }
 
@@ -212,7 +219,8 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final display = ref.watch(displaySettingsProvider);
-    if ((!display.showPrayerWidget || forceHidePrayer) && !display.showFastingWidget) {
+    if ((!display.showPrayerWidget || forceHidePrayer) &&
+        !display.showFastingWidget) {
       return const SizedBox.shrink();
     }
 
@@ -230,14 +238,19 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
     // Ramadan day: Hijri month 9 = Ramadan
     final hijri = HijriCalendar.fromDate(DateTime.now());
     final isRamadan = hijri.hMonth == 9;
-    final ramadanDay = isRamadan ? (hijri.hDay + display.ramadanDayOffset).clamp(1, 30) : 0;
+    final ramadanDay = isRamadan
+        ? (hijri.hDay + display.ramadanDayOffset).clamp(1, 30)
+        : 0;
 
-    if (nextPrayer == null && fastingRow == null) return const SizedBox.shrink();
+    if (nextPrayer == null && fastingRow == null)
+      return const SizedBox.shrink();
 
     // ── Time-of-day theming ──
     final period = _getDayPeriod();
     final periodTheme = _themeForPeriod(context, period, accent);
-    final overlayColor = periodTheme.accentOverlay;
+    final overlayColor = context.sukoonColors.isLight
+        ? context.sukoonColors.accent
+        : periodTheme.accentOverlay;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -246,7 +259,13 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: periodTheme.gradientColors,
+          colors: context.sukoonColors.isLight
+              ? [
+                  context.sukoonColors.surfaceRaised,
+                  context.sukoonColors.surface,
+                  context.sukoonColors.accentSoft,
+                ]
+              : periodTheme.gradientColors,
           stops: periodTheme.gradientStops,
         ),
         border: Border.all(
@@ -260,7 +279,7 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
+            color: context.sukoonColors.background.withValues(alpha: 0.3),
             blurRadius: 12,
             offset: const Offset(0, 2),
           ),
@@ -296,7 +315,11 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(periodTheme.icon, size: 9, color: overlayColor.withValues(alpha: 0.8)),
+                  Icon(
+                    periodTheme.icon,
+                    size: 9,
+                    color: overlayColor.withValues(alpha: 0.8),
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     ArabicTextUtils.isRtl(context)
@@ -305,7 +328,10 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 8,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.2),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        1.2,
+                      ),
                       color: overlayColor.withValues(alpha: 0.8),
                     ),
                   ),
@@ -323,23 +349,36 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
               child: Center(
                 child: Container(
                   margin: const EdgeInsets.only(top: 10),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: accent.withValues(alpha: 0.22), width: 0.8),
+                    border: Border.all(
+                      color: accent.withValues(alpha: 0.22),
+                      width: 0.8,
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.nights_stay_rounded, size: 9, color: accent.withValues(alpha: 0.7)),
+                      Icon(
+                        Icons.nights_stay_rounded,
+                        size: 9,
+                        color: accent.withValues(alpha: 0.7),
+                      ),
                       const SizedBox(width: 5),
                       Text(
                         context.l10n.ramadanDayBadge(ramadanDay),
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.4),
+                          letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                            context,
+                            1.4,
+                          ),
                           color: accent.withValues(alpha: 0.80),
                         ),
                       ),
@@ -350,7 +389,12 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
             ),
 
           Padding(
-            padding: EdgeInsets.fromLTRB(18, isRamadan && display.showFastingWidget ? 34 : 30, 18, 14),
+            padding: EdgeInsets.fromLTRB(
+              18,
+              isRamadan && display.showFastingWidget ? 34 : 30,
+              18,
+              14,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -382,7 +426,10 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
   // ─── Next Prayer ──────────────────────────────────────────────────────────
 
   _PrayerData? _getNextPrayer(
-      BuildContext context, PrayerAlarmState alarmState, bool use24h) {
+    BuildContext context,
+    PrayerAlarmState alarmState,
+    bool use24h,
+  ) {
     if (alarmState.todayTimes == null) return null;
     // Include Sunrise between Fajr and Dhuhr so users see countdown to sunrise
     const prayers = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -403,7 +450,7 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
         final diff = target.difference(now);
         return _PrayerData(
           name: name,
-          time: DateFormat(fmt, localeTag).format(target),
+          time: DateFormat(fmt, localeTag).formatWithEnglishDayPeriod(target),
           countdown: _fmtDiff(context, diff),
           progress: 1.0 - (diff.inMinutes / 1440.0).clamp(0.0, 1.0),
         );
@@ -419,11 +466,17 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
       if (parts.length == 2) {
         final h = int.tryParse(parts[0]) ?? 0;
         final m = int.tryParse(parts[1]) ?? 0;
-        final target = DateTime(tomorrow.year, tomorrow.month, tomorrow.day, h, m);
+        final target = DateTime(
+          tomorrow.year,
+          tomorrow.month,
+          tomorrow.day,
+          h,
+          m,
+        );
         final diff = target.difference(now);
         return _PrayerData(
           name: 'Fajr',
-          time: DateFormat(fmt, localeTag).format(target),
+          time: DateFormat(fmt, localeTag).formatWithEnglishDayPeriod(target),
           countdown: _fmtDiff(context, diff),
           progress: 1.0 - (diff.inMinutes / 1440.0).clamp(0.0, 1.0),
         );
@@ -436,7 +489,10 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
   // ─── Fasting row ──────────────────────────────────────────────────────────
 
   _FastingData? _getFastingRow(
-      BuildContext context, FastingState state, bool use24h) {
+    BuildContext context,
+    FastingState state,
+    bool use24h,
+  ) {
     final l10n = context.l10n;
     final localeTag = Localizations.localeOf(context).toLanguageTag();
     final fmt = use24h ? 'HH:mm' : 'h:mm a';
@@ -468,8 +524,8 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
     final iftar = _parse12h(state.times!.iftar, now);
     if (sahur == null || iftar == null) return null;
 
-    final sahurDisplay = DateFormat(fmt, localeTag).format(sahur);
-    final iftarDisplay = DateFormat(fmt, localeTag).format(iftar);
+    final sahurDisplay = DateFormat(fmt, localeTag).formatWithEnglishDayPeriod(sahur);
+    final iftarDisplay = DateFormat(fmt, localeTag).formatWithEnglishDayPeriod(iftar);
 
     if (now.isBefore(sahur)) {
       return _FastingData(
@@ -503,8 +559,13 @@ class _PrayerTimeWidgetContent extends ConsumerWidget {
     try {
       final parts = str.split(':');
       if (parts.length == 2 && !str.contains(' ')) {
-        return DateTime(base.year, base.month, base.day,
-            int.parse(parts[0]), int.parse(parts[1]));
+        return DateTime(
+          base.year,
+          base.month,
+          base.day,
+          int.parse(parts[0]),
+          int.parse(parts[1]),
+        );
       }
       final dt = DateFormat('h:mm a', 'en_US').parse(str);
       return DateTime(base.year, base.month, base.day, dt.hour, dt.minute);
@@ -571,12 +632,12 @@ class _PrayerRow extends StatelessWidget {
   const _PrayerRow({required this.prayer, required this.accent});
 
   static const _prayerIcons = <String, IconData>{
-    'Fajr':    Icons.wb_twilight_rounded,
+    'Fajr': Icons.wb_twilight_rounded,
     'Sunrise': Icons.wb_sunny_rounded,
-    'Dhuhr':   Icons.light_mode_rounded,
-    'Asr':     Icons.filter_drama_rounded,
+    'Dhuhr': Icons.light_mode_rounded,
+    'Asr': Icons.filter_drama_rounded,
     'Maghrib': Icons.nights_stay_rounded,
-    'Isha':    Icons.nightlight_round,
+    'Isha': Icons.nightlight_round,
   };
 
   @override
@@ -592,7 +653,11 @@ class _PrayerRow extends StatelessWidget {
             shape: BoxShape.circle,
             color: accent.withValues(alpha: 0.1),
           ),
-          child: Icon(iconData, size: 15, color: accent.withValues(alpha: 0.65)),
+          child: Icon(
+            iconData,
+            size: 15,
+            color: accent.withValues(alpha: 0.65),
+          ),
         ),
         const SizedBox(width: 10),
         Column(
@@ -604,7 +669,7 @@ class _PrayerRow extends StatelessWidget {
                 fontSize: 8.5,
                 letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.8),
                 fontWeight: FontWeight.w700,
-                color: Colors.white.withValues(alpha: 0.3),
+                color: context.sukoonColors.textSecondary,
               ),
             ),
             Text(
@@ -615,7 +680,7 @@ class _PrayerRow extends StatelessWidget {
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.4),
-                color: Colors.white,
+                color: context.sukoonColors.textPrimary,
               ),
             ),
           ],
@@ -639,7 +704,7 @@ class _PrayerRow extends StatelessWidget {
               prayer.countdown,
               style: TextStyle(
                 fontSize: 10.5,
-                color: Colors.white.withValues(alpha: 0.3),
+                color: context.sukoonColors.textSecondary,
               ),
             ),
           ],
@@ -664,7 +729,7 @@ class _Divider extends StatelessWidget {
         Expanded(
           child: Container(
             height: 0.4,
-            color: Colors.white.withValues(alpha: 0.07),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.07),
           ),
         ),
         Container(
@@ -679,7 +744,7 @@ class _Divider extends StatelessWidget {
         Expanded(
           child: Container(
             height: 0.4,
-            color: Colors.white.withValues(alpha: 0.07),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.07),
           ),
         ),
       ],
@@ -708,7 +773,7 @@ class _FastingRow extends StatelessWidget {
             data.label,
             style: TextStyle(
               fontSize: 12,
-              color: Colors.white.withValues(alpha: 0.25),
+              color: context.sukoonColors.textSecondary,
             ),
           ),
           const SizedBox(width: 8),
@@ -725,14 +790,14 @@ class _FastingRow extends StatelessWidget {
     }
 
     final timeColor = data.isActive
-        ? Colors.white.withValues(alpha: 0.88)
-        : Colors.white.withValues(alpha: 0.25);
+        ? context.sukoonColors.textPrimary.withValues(alpha: 0.88)
+        : context.sukoonColors.textPrimary.withValues(alpha: 0.25);
     final labelColor = data.isActive
         ? accent.withValues(alpha: 0.65)
-        : Colors.white.withValues(alpha: 0.2);
+        : context.sukoonColors.textPrimary.withValues(alpha: 0.2);
     final countdownColor = data.isActive
         ? accent.withValues(alpha: 0.55)
-        : Colors.white.withValues(alpha: 0.18);
+        : context.sukoonColors.textPrimary.withValues(alpha: 0.18);
 
     return GestureDetector(
       onTap: onRetry,
@@ -768,7 +833,10 @@ class _FastingRow extends StatelessWidget {
                 data.label,
                 style: TextStyle(
                   fontSize: 8.5,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.8),
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    1.8,
+                  ),
                   fontWeight: FontWeight.w700,
                   color: labelColor,
                 ),
@@ -776,10 +844,7 @@ class _FastingRow extends StatelessWidget {
               if (data.countdown.isNotEmpty && data.label != data.countdown)
                 Text(
                   data.countdown,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: countdownColor,
-                  ),
+                  style: TextStyle(fontSize: 10, color: countdownColor),
                 ),
             ],
           ),
@@ -849,7 +914,11 @@ class _PeriodPainter extends CustomPainter {
       path.addOval(Rect.fromCircle(center: Offset(cx, cy), radius: r));
       final cutPath = Path();
       cutPath.addOval(
-          Rect.fromCircle(center: Offset(cx + r * 0.5, cy - r * 0.1), radius: r * 0.78));
+        Rect.fromCircle(
+          center: Offset(cx + r * 0.5, cy - r * 0.1),
+          radius: r * 0.78,
+        ),
+      );
       final crescent = Path.combine(PathOperation.difference, path, cutPath);
       canvas.drawPath(crescent, paint);
     } else if (period == _DayPeriod.morning) {
@@ -860,16 +929,27 @@ class _PeriodPainter extends CustomPainter {
         ..strokeWidth = 3.5
         ..strokeCap = StrokeCap.round;
       canvas.drawArc(
-        Rect.fromCircle(center: Offset(size.width * 0.55, size.height * 0.65), radius: size.width * 0.28),
+        Rect.fromCircle(
+          center: Offset(size.width * 0.55, size.height * 0.65),
+          radius: size.width * 0.28,
+        ),
         3.14,
         3.14,
         false,
         arcPaint,
       );
-      canvas.drawCircle(Offset(size.width * 0.55, size.height * 0.65), size.width * 0.08, paint);
+      canvas.drawCircle(
+        Offset(size.width * 0.55, size.height * 0.65),
+        size.width * 0.08,
+        paint,
+      );
     } else if (period == _DayPeriod.afternoon) {
       // Afternoon: full circle sun with rays
-      canvas.drawCircle(Offset(size.width * 0.55, size.height * 0.45), size.width * 0.15, paint);
+      canvas.drawCircle(
+        Offset(size.width * 0.55, size.height * 0.45),
+        size.width * 0.15,
+        paint,
+      );
       final rayPaint = Paint()
         ..color = color.withValues(alpha: 0.09)
         ..style = PaintingStyle.stroke
@@ -895,7 +975,10 @@ class _PeriodPainter extends CustomPainter {
         ..strokeWidth = 2.5
         ..strokeCap = StrokeCap.round;
       canvas.drawArc(
-        Rect.fromCircle(center: Offset(size.width * 0.55, size.height * 0.6), radius: size.width * 0.22),
+        Rect.fromCircle(
+          center: Offset(size.width * 0.55, size.height * 0.6),
+          radius: size.width * 0.22,
+        ),
         3.14,
         3.14,
         false,
@@ -907,7 +990,10 @@ class _PeriodPainter extends CustomPainter {
         ..strokeWidth = 1.5
         ..strokeCap = StrokeCap.round;
       canvas.drawArc(
-        Rect.fromCircle(center: Offset(size.width * 0.55, size.height * 0.6), radius: size.width * 0.34),
+        Rect.fromCircle(
+          center: Offset(size.width * 0.55, size.height * 0.6),
+          radius: size.width * 0.34,
+        ),
         3.14,
         3.14,
         false,
@@ -919,13 +1005,26 @@ class _PeriodPainter extends CustomPainter {
     final dotPaint = Paint()
       ..color = color.withValues(alpha: 0.18)
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(size.width * 0.15, size.height * 0.25), 1.2, dotPaint);
-    canvas.drawCircle(Offset(size.width * 0.3, size.height * 0.72), 0.9, dotPaint);
-    canvas.drawCircle(Offset(size.width * 0.08, size.height * 0.65), 0.7, dotPaint);
+    canvas.drawCircle(
+      Offset(size.width * 0.15, size.height * 0.25),
+      1.2,
+      dotPaint,
+    );
+    canvas.drawCircle(
+      Offset(size.width * 0.3, size.height * 0.72),
+      0.9,
+      dotPaint,
+    );
+    canvas.drawCircle(
+      Offset(size.width * 0.08, size.height * 0.65),
+      0.7,
+      dotPaint,
+    );
   }
 
   @override
-  bool shouldRepaint(_PeriodPainter old) => old.color != color || old.period != period;
+  bool shouldRepaint(_PeriodPainter old) =>
+      old.color != color || old.period != period;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

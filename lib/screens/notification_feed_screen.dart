@@ -1,9 +1,9 @@
+import '../utils/date_time_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../l10n/l10n.dart';
-import '../providers/hub_theme_provider.dart';
 import '../providers/installed_apps_provider.dart';
 import '../providers/notification_filter_provider.dart';
 import '../services/native_app_blocker_service.dart';
@@ -29,8 +29,6 @@ class _NotificationFeedScreenState extends ConsumerState<NotificationFeedScreen>
   String _searchQuery = '';
   bool _recheckPending = false;
 
-  static const _seed = Color(0xff698068);
-
   @override
   void initState() {
     super.initState();
@@ -38,7 +36,9 @@ class _NotificationFeedScreenState extends ConsumerState<NotificationFeedScreen>
     _tabController = TabController(length: 2, vsync: this, initialIndex: 0);
     _searchController.addListener(() {
       setState(
-        () => _searchQuery = ArabicTextUtils.normalizeForSearch(_searchController.text),
+        () => _searchQuery = ArabicTextUtils.normalizeForSearch(
+          _searchController.text,
+        ),
       );
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -66,18 +66,7 @@ class _NotificationFeedScreenState extends ConsumerState<NotificationFeedScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final light = ref.watch(hubThemeLightModeProvider);
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final theme = ArabicTextUtils.applyLocalizedTypography(
-      ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _seed,
-          brightness: light ? Brightness.light : Brightness.dark,
-        ),
-      ),
-      isArabic: isArabic,
-    );
+    final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
     return Theme(
@@ -134,10 +123,7 @@ class _FeedTab extends ConsumerStatefulWidget {
   final VoidCallback onGoToSettings;
   final VoidCallback onRequestAccess;
 
-  const _FeedTab({
-    required this.onGoToSettings,
-    required this.onRequestAccess,
-  });
+  const _FeedTab({required this.onGoToSettings, required this.onRequestAccess});
 
   @override
   ConsumerState<_FeedTab> createState() => _FeedTabState();
@@ -271,7 +257,9 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                   onPressed: () async {
                     final confirmed = await _confirmClearAll();
                     if (confirmed == true && mounted) {
-                      ref.read(notificationFilterProvider.notifier).dismissAll();
+                      ref
+                          .read(notificationFilterProvider.notifier)
+                          .dismissAll();
                     }
                   },
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
@@ -346,16 +334,20 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
     final visibleApps = searchQuery.isEmpty
         ? allApps
         : allApps
-            .where((a) =>
-                ArabicTextUtils.normalizeForSearch(a.appName).contains(searchQuery))
-            .toList();
+              .where(
+                (a) => ArabicTextUtils.normalizeForSearch(
+                  a.appName,
+                ).contains(searchQuery),
+              )
+              .toList();
 
-    final sortedApps = [...visibleApps]..sort((a, b) {
-      final aAllowed = state.allowedPackages.contains(a.packageName);
-      final bAllowed = state.allowedPackages.contains(b.packageName);
-      if (aAllowed != bAllowed) return aAllowed ? -1 : 1;
-      return a.appName.toLowerCase().compareTo(b.appName.toLowerCase());
-    });
+    final sortedApps = [...visibleApps]
+      ..sort((a, b) {
+        final aAllowed = state.allowedPackages.contains(a.packageName);
+        final bAllowed = state.allowedPackages.contains(b.packageName);
+        if (aAllowed != bAllowed) return aAllowed ? -1 : 1;
+        return a.appName.toLowerCase().compareTo(b.appName.toLowerCase());
+      });
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 36),
@@ -428,7 +420,11 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.lock_outline, size: 18, color: cs.onSurfaceVariant),
+                    Icon(
+                      Icons.lock_outline,
+                      size: 18,
+                      color: cs.onSurfaceVariant,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -489,10 +485,14 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                     ),
                   ),
                   IconButton(
-                    tooltip: _searchVisible ? l10n.notifCloseSearch : l10n.notifSearchApps,
+                    tooltip: _searchVisible
+                        ? l10n.notifCloseSearch
+                        : l10n.notifSearchApps,
                     onPressed: _searchVisible ? _closeSearch : _openSearch,
                     icon: Icon(
-                      _searchVisible ? Icons.close_rounded : Icons.search_rounded,
+                      _searchVisible
+                          ? Icons.close_rounded
+                          : Icons.search_rounded,
                     ),
                   ),
                 ],
@@ -546,10 +546,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
             for (final app in sortedApps) ...[
               SwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                title: Text(
-                  app.appName,
-                  style: theme.textTheme.bodyLarge,
-                ),
+                title: Text(app.appName, style: theme.textTheme.bodyLarge),
                 value: state.allowedPackages.contains(app.packageName),
                 onChanged: (_) {
                   HapticFeedback.selectionClick();
@@ -600,7 +597,11 @@ class _CenteredMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 40, color: cs.onSurfaceVariant.withValues(alpha: 0.55)),
+            Icon(
+              icon,
+              size: 40,
+              color: cs.onSurfaceVariant.withValues(alpha: 0.55),
+            ),
             const SizedBox(height: 14),
             Text(
               title,
@@ -620,10 +621,7 @@ class _CenteredMessage extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 20),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),
@@ -723,15 +721,16 @@ class _NotifTile extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final notifDay = DateTime(time.year, time.month, time.day);
     final timePattern = MediaQuery.alwaysUse24HourFormatOf(context)
-        ? 'HH:mm' : 'h:mm a';
+        ? 'HH:mm'
+        : 'h:mm a';
     final hhmm = DateFormat(timePattern, localeTag);
 
     if (notifDay == today) {
-      return hhmm.format(time);
+      return hhmm.formatWithEnglishDayPeriod(time);
     } else if (notifDay == today.subtract(const Duration(days: 1))) {
-      return context.l10n.notifYesterdayTime(hhmm.format(time));
+      return context.l10n.notifYesterdayTime(hhmm.formatWithEnglishDayPeriod(time));
     } else {
-      return DateFormat('d MMM $timePattern', localeTag).format(time);
+      return DateFormat('d MMM $timePattern', localeTag).formatWithEnglishDayPeriod(time);
     }
   }
 }

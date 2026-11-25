@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import '../utils/arabic_text_utils.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -25,32 +26,92 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
   //    One Dark) × light/dark as the Quran. Each maps to its semantic tier so
   //    the palette's contrast hierarchy is preserved across every theme.
   IslamicThemeColors get _tc => ref.watch(islamicThemeColorsProvider);
-  Color get _darkBg => _tc.background;                       // base surface
-  Color get _cardBg => _tc.surface;                          // raised cards
-  Color get _gold => _tc.accent;                             // signature/emphasis
-  Color get _green => _tc.green;                             // primary / progress
-  Color get _textPrimary => _tc.text;                        // primary text
-  Color get _textSecondary => _tc.textSecondary;             // secondary text
-  Color get _textTertiary => _tc.textTertiary;               // muted text
-  Color get _border => _tc.border;                           // hairlines
+  Color get _darkBg => _tc.background; // base surface
+  Color get _cardBg => _tc.surface; // raised cards
+  Color get _gold => _tc.accent; // signature/emphasis
+  Color get _green => _tc.green; // primary / progress
+  Color get _textPrimary => _tc.text; // primary text
+  Color get _textSecondary => _tc.textSecondary; // secondary text
+  Color get _textTertiary => _tc.textTertiary; // muted text
+  Color get _border => _tc.border; // hairlines
 
   late AnimationController _tapCtrl;
   late Animation<double> _scaleAnim;
 
   // Dhikr list with Arabic and virtues — authentic from Hadith
   static const List<Map<String, String>> _dhikrList = [
-    {'arabic': 'سُبْحَانَ اللهِ', 'trans': 'SubhanAllah', 'meaning': 'Glory be to Allah', 'virtue': 'A tree planted in Jannah'},
-    {'arabic': 'الْحَمْدُ لِلَّهِ', 'trans': 'Alhamdulillah', 'meaning': 'All praise is for Allah', 'virtue': 'Fills the scales'},
-    {'arabic': 'اللهُ أَكْبَرُ', 'trans': 'Allahu Akbar', 'meaning': 'Allah is the Greatest', 'virtue': 'Fills the heavens'},
-    {'arabic': 'لَا إِلَٰهَ إِلَّا اللهُ', 'trans': 'La ilaha illallah', 'meaning': 'None worthy of worship but Allah', 'virtue': 'Best of all dhikr'},
-    {'arabic': 'أَسْتَغْفِرُ اللهَ', 'trans': 'Astaghfirullah', 'meaning': 'I seek forgiveness from Allah', 'virtue': 'Sins forgiven like sea foam'},
-    {'arabic': 'سُبْحَانَ اللهِ وَبِحَمْدِهِ', 'trans': 'SubhanAllahi wa bihamdihi', 'meaning': 'Glory and praise be to Allah', 'virtue': 'Beloved words to Allah'},
-    {'arabic': 'سُبْحَانَ اللهِ الْعَظِيمِ', 'trans': 'SubhanAllahil Azeem', 'meaning': 'Glory be to Allah, the Almighty', 'virtue': 'Heavy on the scales'},
-    {'arabic': 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ', 'trans': 'La hawla wa la quwwata illa billah', 'meaning': 'No power except with Allah', 'virtue': 'A treasure of Jannah'},
-    {'arabic': 'حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ', 'trans': 'HasbunAllahu wa ni\'mal wakeel', 'meaning': 'Allah is sufficient for us', 'virtue': 'Said by Ibrahim (AS)'},
-    {'arabic': 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', 'trans': 'Allahumma salli ala Muhammad', 'meaning': 'O Allah, send blessings upon Muhammad ﷺ', 'virtue': '10 blessings for each one'},
-    {'arabic': 'لَا إِلَٰهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ', 'trans': 'La ilaha illallahu wahdahu...', 'meaning': 'None worthy of worship but Allah alone', 'virtue': '100x = freeing 10 slaves'},
-    {'arabic': 'رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ', 'trans': 'Rabbighfirli wa tub alayya', 'meaning': 'My Lord, forgive me', 'virtue': 'Prophet ﷺ said it 100x daily'},
+    {
+      'arabic': 'سُبْحَانَ اللهِ',
+      'trans': 'SubhanAllah',
+      'meaning': 'Glory be to Allah',
+      'virtue': 'A tree planted in Jannah',
+    },
+    {
+      'arabic': 'الْحَمْدُ لِلَّهِ',
+      'trans': 'Alhamdulillah',
+      'meaning': 'All praise is for Allah',
+      'virtue': 'Fills the scales',
+    },
+    {
+      'arabic': 'اللهُ أَكْبَرُ',
+      'trans': 'Allahu Akbar',
+      'meaning': 'Allah is the Greatest',
+      'virtue': 'Fills the heavens',
+    },
+    {
+      'arabic': 'لَا إِلَٰهَ إِلَّا اللهُ',
+      'trans': 'La ilaha illallah',
+      'meaning': 'None worthy of worship but Allah',
+      'virtue': 'Best of all dhikr',
+    },
+    {
+      'arabic': 'أَسْتَغْفِرُ اللهَ',
+      'trans': 'Astaghfirullah',
+      'meaning': 'I seek forgiveness from Allah',
+      'virtue': 'Sins forgiven like sea foam',
+    },
+    {
+      'arabic': 'سُبْحَانَ اللهِ وَبِحَمْدِهِ',
+      'trans': 'SubhanAllahi wa bihamdihi',
+      'meaning': 'Glory and praise be to Allah',
+      'virtue': 'Beloved words to Allah',
+    },
+    {
+      'arabic': 'سُبْحَانَ اللهِ الْعَظِيمِ',
+      'trans': 'SubhanAllahil Azeem',
+      'meaning': 'Glory be to Allah, the Almighty',
+      'virtue': 'Heavy on the scales',
+    },
+    {
+      'arabic': 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ',
+      'trans': 'La hawla wa la quwwata illa billah',
+      'meaning': 'No power except with Allah',
+      'virtue': 'A treasure of Jannah',
+    },
+    {
+      'arabic': 'حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ',
+      'trans': 'HasbunAllahu wa ni\'mal wakeel',
+      'meaning': 'Allah is sufficient for us',
+      'virtue': 'Said by Ibrahim (AS)',
+    },
+    {
+      'arabic': 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ',
+      'trans': 'Allahumma salli ala Muhammad',
+      'meaning': 'O Allah, send blessings upon Muhammad ﷺ',
+      'virtue': '10 blessings for each one',
+    },
+    {
+      'arabic': 'لَا إِلَٰهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ',
+      'trans': 'La ilaha illallahu wahdahu...',
+      'meaning': 'None worthy of worship but Allah alone',
+      'virtue': '100x = freeing 10 slaves',
+    },
+    {
+      'arabic': 'رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ',
+      'trans': 'Rabbighfirli wa tub alayya',
+      'meaning': 'My Lord, forgive me',
+      'virtue': 'Prophet ﷺ said it 100x daily',
+    },
   ];
 
   @override
@@ -60,9 +121,10 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
       vsync: this,
       duration: const Duration(milliseconds: 120),
     );
-    _scaleAnim = Tween<double>(begin: 1.0, end: 0.93).animate(
-      CurvedAnimation(parent: _tapCtrl, curve: Curves.easeInOut),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 1.0,
+      end: 0.93,
+    ).animate(CurvedAnimation(parent: _tapCtrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -110,7 +172,7 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                     _buildDhikrPills(tasbih.selectedDhikrIndex),
 
                     const Spacer(flex: 1),
-                    
+
                     // 7-Day Streak Section
                     _buildWeekStreak(tasbih),
 
@@ -146,7 +208,10 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                               color: _textTertiary.withAlpha(220),
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
-                              letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.3),
+                              letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                                context,
+                                0.3,
+                              ),
                             ),
                           ),
                         ],
@@ -156,7 +221,7 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                     const Spacer(flex: 1),
 
                     // Giant counter circle — TAP AREA
-                      GestureDetector(
+                    GestureDetector(
                       onTap: _incrementCount,
                       child: ScaleTransition(
                         scale: _scaleAnim,
@@ -168,7 +233,9 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                             color: _cardBg.withValues(alpha: 0.7),
                             gradient: RadialGradient(
                               colors: [
-                                Colors.white.withValues(alpha: 0.05),
+                                context.sukoonColors.textPrimary.withValues(
+                                  alpha: 0.05,
+                                ),
                                 Colors.transparent,
                               ],
                               stops: const [0.4, 1.0],
@@ -176,13 +243,16 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                             border: Border.all(
                               color: done
                                   ? _green.withValues(alpha: 0.3)
-                                  : Colors.white.withValues(alpha: 0.05),
+                                  : context.sukoonColors.textPrimary.withValues(
+                                      alpha: 0.05,
+                                    ),
                               width: 1.0,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: (done ? _green : _gold)
-                                    .withValues(alpha: 0.1),
+                                color: (done ? _green : _gold).withValues(
+                                  alpha: 0.1,
+                                ),
                                 blurRadius: 40,
                                 spreadRadius: -5,
                               ),
@@ -204,7 +274,9 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                                       size: const Size(190, 190),
                                       painter: _RingPainter(
                                         progress: val,
-                                        bgColor: _border.withValues(alpha: 0.35),
+                                        bgColor: _border.withValues(
+                                          alpha: 0.35,
+                                        ),
                                         fgColor: done ? _green : _gold,
                                         stroke: 4.0,
                                       ),
@@ -219,7 +291,10 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                                   AnimatedSwitcher(
                                     duration: const Duration(milliseconds: 120),
                                     transitionBuilder: (child, anim) =>
-                                        ScaleTransition(scale: anim, child: child),
+                                        ScaleTransition(
+                                          scale: anim,
+                                          child: child,
+                                        ),
                                     child: Text(
                                       '${tasbih.currentCount}',
                                       key: ValueKey(tasbih.currentCount),
@@ -227,18 +302,30 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                                         color: done ? _green : _textPrimary,
                                         fontSize: 64,
                                         fontWeight: FontWeight.w700,
-                                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -2.0),
-                                        fontFeatures: const [FontFeature.tabularFigures()],
+                                        letterSpacing:
+                                            ArabicTextUtils.safeLetterSpacing(
+                                              context,
+                                              -2.0,
+                                            ),
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
                                     ),
                                   ),
                                   Text(
                                     '/ ${tasbih.targetCount}',
                                     style: TextStyle(
-                                      color: _textSecondary.withValues(alpha: 0.6),
+                                      color: _textSecondary.withValues(
+                                        alpha: 0.6,
+                                      ),
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
-                                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.0),
+                                      letterSpacing:
+                                          ArabicTextUtils.safeLetterSpacing(
+                                            context,
+                                            1.0,
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -253,12 +340,17 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
 
                     // Virtue text
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: (done ? _green : _gold).withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: (done ? _green : _gold).withValues(alpha: 0.12),
+                          color: (done ? _green : _gold).withValues(
+                            alpha: 0.12,
+                          ),
                           width: 0.8,
                         ),
                       ),
@@ -270,7 +362,10 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                               : _gold.withValues(alpha: 0.85),
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.3),
+                          letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                            context,
+                            0.3,
+                          ),
                         ),
                       ),
                     ),
@@ -279,7 +374,7 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
 
                     // Consolidated Action & Stats Bar
                     _buildCompactBottomDock(tasbih),
-                    
+
                     const SizedBox(height: 10),
                   ],
                 ),
@@ -302,7 +397,7 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
         final dayName = ['M', 'T', 'W', 'T', 'F', 'S', 'S'][date.weekday - 1];
         final isToday = index == 6;
         final hasCount = (state.dailyHistory[dateKey] ?? 0) > 0;
-        
+
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Column(
@@ -320,17 +415,30 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: hasCount ? _green.withValues(alpha: 0.2) : _cardBg.withValues(alpha: 0.5),
+                  color: hasCount
+                      ? _green.withValues(alpha: 0.2)
+                      : _cardBg.withValues(alpha: 0.5),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: hasCount ? _green : (isToday ? _gold.withValues(alpha: 0.3) : _border),
+                    color: hasCount
+                        ? _green
+                        : (isToday ? _gold.withValues(alpha: 0.3) : _border),
                     width: isToday ? 1.5 : 1,
                   ),
                 ),
                 child: Center(
-                  child: hasCount 
-                    ? Icon(Icons.check_rounded, color: _green, size: 12)
-                    : (isToday ? Container(width: 4, height: 4, decoration: BoxDecoration(color: _gold, shape: BoxShape.circle)) : null),
+                  child: hasCount
+                      ? Icon(Icons.check_rounded, color: _green, size: 12)
+                      : (isToday
+                            ? Container(
+                                width: 4,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  color: _gold,
+                                  shape: BoxShape.circle,
+                                ),
+                              )
+                            : null),
                 ),
               ),
             ],
@@ -359,7 +467,11 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                 color: _gold.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(11),
               ),
-              child: Icon(Icons.arrow_back_rounded, color: _textPrimary, size: 20),
+              child: Icon(
+                Icons.arrow_back_rounded,
+                color: _textPrimary,
+                size: 20,
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -373,7 +485,10 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                   color: _textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.3),
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    -0.3,
+                  ),
                 ),
               ),
               if (tasbih.streakDays > 0)
@@ -398,10 +513,16 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                     return FadeTransition(
                       opacity: anim,
                       child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.04),
-                          end: Offset.zero,
-                        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+                        position:
+                            Tween<Offset>(
+                              begin: const Offset(0, 0.04),
+                              end: Offset.zero,
+                            ).animate(
+                              CurvedAnimation(
+                                parent: anim,
+                                curve: Curves.easeOutCubic,
+                              ),
+                            ),
                         child: child,
                       ),
                     );
@@ -415,7 +536,10 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
               decoration: BoxDecoration(
                 color: _gold.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: _gold.withValues(alpha: 0.6), width: 1.5),
+                border: Border.all(
+                  color: _gold.withValues(alpha: 0.6),
+                  width: 1.5,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: _gold.withValues(alpha: 0.15),
@@ -435,7 +559,10 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                       color: _gold,
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.3),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        0.3,
+                      ),
                     ),
                   ),
                 ],
@@ -502,7 +629,9 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
       decoration: BoxDecoration(
         color: _cardBg.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.03)),
+        border: Border.all(
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
+        ),
       ),
       child: Column(
         children: [
@@ -512,26 +641,51 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
               _buildMiniActionBtn(Icons.refresh_rounded, 'Reset', () {
                 ref.read(tasbihProvider.notifier).reset();
               }),
-              Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.1)),
-              _buildMiniActionBtn(Icons.flag_rounded, 'Target: ${tasbih.targetCount}', () {
-                _showTargetPicker(context, tasbih.targetCount);
-              }, highlight: true),
-              Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.1)),
+              Container(
+                width: 1,
+                height: 16,
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.1),
+              ),
+              _buildMiniActionBtn(
+                Icons.flag_rounded,
+                'Target: ${tasbih.targetCount}',
+                () {
+                  _showTargetPicker(context, tasbih.targetCount);
+                },
+                highlight: true,
+              ),
+              Container(
+                width: 1,
+                height: 16,
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.1),
+              ),
               _buildMiniActionBtn(Icons.skip_next_rounded, 'Next', () {
-                final next = (tasbih.selectedDhikrIndex + 1) % _dhikrList.length;
+                final next =
+                    (tasbih.selectedDhikrIndex + 1) % _dhikrList.length;
                 ref.read(tasbihProvider.notifier).selectDhikr(next);
               }),
             ],
           ),
           const SizedBox(height: 12),
-          Container(height: 1, color: Colors.white.withValues(alpha: 0.03)),
+          Container(
+            height: 1,
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
+          ),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildMiniStat('Today', '${tasbih.todayCount}', _gold),
-              _buildMiniStat('Total', _fmtNum(tasbih.totalAllTime), _textSecondary),
-              _buildMiniStat('Goals', '${tasbih.completedTargets}', _textSecondary),
+              _buildMiniStat(
+                'Total',
+                _fmtNum(tasbih.totalAllTime),
+                _textSecondary,
+              ),
+              _buildMiniStat(
+                'Goals',
+                '${tasbih.completedTargets}',
+                _textSecondary,
+              ),
             ],
           ),
         ],
@@ -539,16 +693,23 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
     );
   }
 
-  Widget _buildMiniActionBtn(IconData icon, String label, VoidCallback onTap, {bool highlight = false}) {
+  Widget _buildMiniActionBtn(
+    IconData icon,
+    String label,
+    VoidCallback onTap, {
+    bool highlight = false,
+  }) {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: highlight ? BoxDecoration(
-          color: _gold.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(10),
-        ) : null,
+        decoration: highlight
+            ? BoxDecoration(
+                color: _gold.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              )
+            : null,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -612,7 +773,8 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
           children: [
             Center(
               child: Container(
-                width: 36, height: 4,
+                width: 36,
+                height: 4,
                 decoration: BoxDecoration(
                   color: _border,
                   borderRadius: BorderRadius.circular(2),
@@ -620,11 +782,22 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
               ),
             ),
             const SizedBox(height: 16),
-            Text(ctx.l10n.dhikrSetTarget,
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: _textPrimary)),
+            Text(
+              ctx.l10n.dhikrSetTarget,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: _textPrimary,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text(ctx.l10n.dhikrHowManyPerRound,
-              style: TextStyle(fontSize: 12, color: _textSecondary.withValues(alpha: 0.8))),
+            Text(
+              ctx.l10n.dhikrHowManyPerRound,
+              style: TextStyle(
+                fontSize: 12,
+                color: _textSecondary.withValues(alpha: 0.8),
+              ),
+            ),
             const SizedBox(height: 18),
             Wrap(
               spacing: 10,
@@ -638,7 +811,10 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: sel ? _gold.withValues(alpha: 0.2) : _cardBg,
                       borderRadius: BorderRadius.circular(14),
@@ -647,10 +823,14 @@ class _DhikrCounterScreenState extends ConsumerState<DhikrCounterScreen>
                         width: sel ? 1.5 : 1,
                       ),
                     ),
-                    child: Text('$t',
+                    child: Text(
+                      '$t',
                       style: TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700,
-                        color: sel ? _gold : _textSecondary)),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: sel ? _gold : _textSecondary,
+                      ),
+                    ),
                   ),
                 );
               }).toList(),
@@ -675,15 +855,26 @@ class _RingPainter extends CustomPainter {
   final Color fgColor;
   final double stroke;
 
-  _RingPainter({required this.progress, required this.bgColor, required this.fgColor, required this.stroke});
+  _RingPainter({
+    required this.progress,
+    required this.bgColor,
+    required this.fgColor,
+    required this.stroke,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (size.width - stroke) / 2;
 
-    canvas.drawCircle(center, radius, Paint()
-      ..color = bgColor..style = PaintingStyle.stroke..strokeWidth = stroke);
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = bgColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke,
+    );
 
     if (progress > 0) {
       canvas.drawArc(

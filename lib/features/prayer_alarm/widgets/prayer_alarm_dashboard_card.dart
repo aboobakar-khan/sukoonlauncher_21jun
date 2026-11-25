@@ -47,8 +47,7 @@ class _PrayerAlarmDashboardCardState
   Widget build(BuildContext context) {
     final accent = ref.watch(themeColorProvider).color;
     final alarmState = ref.watch(prayerAlarmProvider);
-    final isPremium =
-        ref.watch(hasFeatureProvider(PremiumFeature.prayerAlarm));
+    final isPremium = ref.watch(hasFeatureProvider(PremiumFeature.prayerAlarm));
     final isSetup = alarmState.isSetupComplete;
 
     return GestureDetector(
@@ -63,11 +62,13 @@ class _PrayerAlarmDashboardCardState
         Navigator.push(
           context,
           PageRouteBuilder(
-            pageBuilder: (_, __, ___) => configured ? const PrayerAlarmSettingsScreen() : const SalahWakeOnboardingScreen(),
+            pageBuilder: (_, __, ___) => configured
+                ? const PrayerAlarmSettingsScreen()
+                : const SalahWakeOnboardingScreen(),
             transitionsBuilder: (_, anim, __, child) => FadeTransition(
-                opacity:
-                    CurvedAnimation(parent: anim, curve: Curves.easeOut),
-                child: child),
+              opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+              child: child,
+            ),
             transitionDuration: const Duration(milliseconds: 300),
           ),
         );
@@ -91,32 +92,35 @@ class _PrayerAlarmDashboardCardState
               top: 10,
               end: 12,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color:
-                      const Color(0xFFC2A366).withValues(alpha: 0.12),
+                  color: const Color(0xFFC2A366).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                      color:
-                          const Color(0xFFC2A366).withValues(alpha: 0.25)),
+                    color: const Color(0xFFC2A366).withValues(alpha: 0.25),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.lock_rounded,
-                        size: 9,
-                        color: const Color(0xFFC2A366)
-                            .withValues(alpha: 0.75)),
+                    Icon(
+                      Icons.lock_rounded,
+                      size: 9,
+                      color: const Color(0xFFC2A366).withValues(alpha: 0.75),
+                    ),
                     const SizedBox(width: 4),
-                    Text(context.l10n.badgePro,
-                        style: TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFFC2A366)
-                              .withValues(alpha: 0.75),
-                          letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
-                        )),
+                    Text(
+                      context.l10n.badgePro,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFFC2A366).withValues(alpha: 0.75),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          0.5,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -131,29 +135,44 @@ class _PrayerAlarmDashboardCardState
     final l10n = context.l10n;
     return Row(
       children: [
-        Icon(Icons.mosque_rounded,
-            size: 18, color: accent.withValues(alpha: 0.50)),
+        Icon(
+          Icons.mosque_rounded,
+          size: 18,
+          color: accent.withValues(alpha: 0.50),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.salahWakeTitle,
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, -0.2))),
+              Text(
+                l10n.salahWakeTitle,
+                style: TextStyle(
+                  color: context.sukoonColors.textPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                    context,
+                    -0.2,
+                  ),
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(l10n.salahWakeSetLocation,
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.22),
-                      fontSize: 11)),
+              Text(
+                l10n.salahWakeSetLocation,
+                style: TextStyle(
+                  color: context.sukoonColors.textSecondary,
+                  fontSize: 11,
+                ),
+              ),
             ],
           ),
         ),
-        Icon(Icons.arrow_forward_ios_rounded,
-            size: 11, color: Colors.white.withValues(alpha: 0.15)),
+        Icon(
+          Icons.arrow_forward_ios_rounded,
+          size: 11,
+          color: context.sukoonColors.textSecondary,
+        ),
       ],
     );
   }
@@ -171,7 +190,12 @@ class _PrayerAlarmDashboardCardState
       final parsed = parseTimeStr(ts);
       if (parsed == null) continue;
       prayerDateTimes[name] = DateTime(
-          _now.year, _now.month, _now.day, parsed.hour, parsed.minute);
+        _now.year,
+        _now.month,
+        _now.day,
+        parsed.hour,
+        parsed.minute,
+      );
     }
 
     // Find current (last passed) and next (upcoming) prayer
@@ -275,9 +299,11 @@ class _PrayerAlarmDashboardCardState
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white.withValues(alpha: 0.92),
-                      letterSpacing:
-                          ArabicTextUtils.safeLetterSpacing(context, 1.5),
+                      color: context.sukoonColors.textPrimary,
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        1.5,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -285,7 +311,7 @@ class _PrayerAlarmDashboardCardState
                     TextSpan(
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.white.withValues(alpha: 0.40),
+                        color: context.sukoonColors.textSecondary,
                         fontWeight: FontWeight.w400,
                       ),
                       children: [
@@ -294,7 +320,7 @@ class _PrayerAlarmDashboardCardState
                           TextSpan(
                             text: _fmtCountdownLong(context, heroCountdown),
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.80),
+                              color: context.sukoonColors.textPrimary,
                               fontWeight: FontWeight.w600,
                             ),
                           )
@@ -351,7 +377,9 @@ class _PrayerAlarmDashboardCardState
                     child: Container(
                       height: 2,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.06,
+                        ),
                         borderRadius: BorderRadius.circular(1),
                       ),
                     ),
@@ -362,7 +390,10 @@ class _PrayerAlarmDashboardCardState
                       start: 0,
                       top: 6,
                       child: Container(
-                        width: (dotSpacing * currentIndex).clamp(0.0, totalWidth),
+                        width: (dotSpacing * currentIndex).clamp(
+                          0.0,
+                          totalWidth,
+                        ),
                         height: 2,
                         decoration: BoxDecoration(
                           color: accent.withValues(alpha: 0.35),
@@ -394,7 +425,9 @@ class _PrayerAlarmDashboardCardState
                       dotColor = accent.withValues(alpha: 0.40);
                       borderColor = null;
                     } else {
-                      dotColor = Colors.white.withValues(alpha: 0.10);
+                      dotColor = context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.10,
+                      );
                       borderColor = null;
                     }
 
@@ -440,13 +473,19 @@ class _PrayerAlarmDashboardCardState
                 Color labelColor;
                 FontWeight labelWeight;
                 if (isCurrent || isNext) {
-                  labelColor = Colors.white.withValues(alpha: 0.70);
+                  labelColor = context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.70,
+                  );
                   labelWeight = FontWeight.w600;
                 } else if (isPassed) {
-                  labelColor = Colors.white.withValues(alpha: 0.30);
+                  labelColor = context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.30,
+                  );
                   labelWeight = FontWeight.w400;
                 } else {
-                  labelColor = Colors.white.withValues(alpha: 0.18);
+                  labelColor = context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.18,
+                  );
                   labelWeight = FontWeight.w400;
                 }
 
@@ -456,7 +495,10 @@ class _PrayerAlarmDashboardCardState
                     fontSize: 10,
                     fontWeight: labelWeight,
                     color: labelColor,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.5),
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      0.5,
+                    ),
                   ),
                 );
               }),

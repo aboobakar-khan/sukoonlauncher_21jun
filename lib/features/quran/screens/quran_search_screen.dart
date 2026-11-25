@@ -1,3 +1,4 @@
+import '../../../theme/app_palette.dart';
 import '../../../utils/arabic_text_utils.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
@@ -71,7 +72,7 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tc = ref.watch(islamicThemeColorsProvider);
+    final tc = IslamicThemeColors.fromPalette(context.sukoonColors);
     final surahsAsync = ref.watch(surahsProvider);
     final recents = ref.watch(recentSearchesProvider);
 

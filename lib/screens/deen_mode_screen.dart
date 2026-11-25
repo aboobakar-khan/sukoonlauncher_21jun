@@ -34,17 +34,18 @@ class DeenModeScreen extends ConsumerStatefulWidget {
 class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
     with TickerProviderStateMixin {
   // ── Design Tokens — warm Islamic palette ──
-  static const _cream = Color(0xFFFDF6EC);
-  static const _warmWhite = Color(0xFFF8F2E8);
-  static const _gold = Color(0xFFC2A366);
-  static const _goldDark = Color(0xFFA68B5B);
-  Color get _green => ref.watch(themeColorProvider).color;
-  Color get _greenDark => Color.lerp(_green, const Color(0xFF000000), 0.25)!;
-  static const _brown = Color(0xFF2C1810);
-  static const _brownMed = Color(0xFF5C4033);
-  static const _brownLight = Color(0xFF8B7355);
-  static const _border = Color(0xFFE8DFD0);
-  static const _cardBg = Color(0xFFFFFFFF);
+  Color get _cream => context.sukoonColors.background;
+  Color get _warmWhite => context.sukoonColors.surface;
+  Color get _gold => context.sukoonColors.accent;
+  Color get _goldDark => context.sukoonColors.accent;
+  Color get _green => context.sukoonColors.accent;
+  Color get _greenDark =>
+      Color.lerp(_green, context.sukoonColors.background, 0.25)!;
+  Color get _brown => context.sukoonColors.textPrimary;
+  Color get _brownMed => context.sukoonColors.textSecondary;
+  Color get _brownLight => context.sukoonColors.textMuted;
+  Color get _border => context.sukoonColors.border;
+  Color get _cardBg => context.sukoonColors.surfaceRaised;
 
   late AnimationController _pulseCtrl;
   late AnimationController _countAnimCtrl;
@@ -173,7 +174,7 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                     child: Text(
                       context.l10n.dashboardGrantPermission,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: context.sukoonColors.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -278,9 +279,8 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
       builder: (ctx) {
         // Get theme colors based on current mode
         final themeMode = ref.read(islamicThemeProvider);
-        final isDark = themeMode == IslamicThemeMode.dark;
         final tc = IslamicThemeColors.fromMode(themeMode);
-        
+
         return Dialog(
           backgroundColor: tc.background,
           shape: RoundedRectangleBorder(
@@ -353,7 +353,7 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                       child: Text(
                         stayLabel,
                         style: TextStyle(
-                          color: isDark ? Colors.black87 : Colors.white,
+                          color: context.sukoonColors.onAccent,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
@@ -389,9 +389,9 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
     final isDark = themeMode == IslamicThemeMode.dark;
 
     // Dynamic colors based on theme toggle
-    final bgColor = isDark ? const Color(0xFF000000) : _cream;
-    final cardColor = isDark ? const Color(0xFF111111) : _cardBg;
-    final borderColor = isDark ? const Color(0xFF1A1A1A) : _border;
+    final bgColor = isDark ? context.sukoonColors.background : _cream;
+    final cardColor = isDark ? context.sukoonColors.surface : _cardBg;
+    final borderColor = isDark ? context.sukoonColors.surface : _border;
     final textPrimary = isDark ? const Color(0xFFE8E0D4) : _brown;
     final textSecondary = isDark ? const Color(0xFFA89880) : _brownMed;
     final statusBrightness = isDark ? Brightness.light : Brightness.dark;
@@ -431,24 +431,24 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                 // ── Content ──
                 Expanded(
                   child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
+                    physics: const BouncingScrollPhysics(),
                     padding: const EdgeInsetsDirectional.fromSTEB(
                       20,
                       8,
                       20,
                       24,
                     ),
-                  child: Column(
-                    children: [
-                      // Bismillah greeting
+                    child: Column(
+                      children: [
+                        // Bismillah greeting
                         _buildBismillah(
                           isDark: isDark,
                           cardColor: cardColor,
                           borderColor: borderColor,
                         ),
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 20),
 
-                      // Verse of the Moment
+                        // Verse of the Moment
                         _buildVerseCard(
                           ref,
                           arabicFont,
@@ -458,9 +458,9 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                           textPrimary: textPrimary,
                           textSecondary: textSecondary,
                         ),
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 20),
 
-                      // Dhikr Counter (inline)
+                        // Dhikr Counter (inline)
                         _buildDhikrCounter(
                           tasbih,
                           isDark: isDark,
@@ -469,9 +469,9 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                           textPrimary: textPrimary,
                           textSecondary: textSecondary,
                         ),
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 20),
 
-                      // Islamic Hub — Quran, Hadith, Dua
+                        // Islamic Hub — Quran, Hadith, Dua
                         _buildIslamicHub(
                           context,
                           isDark: isDark,
@@ -479,9 +479,9 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                           borderColor: borderColor,
                           textPrimary: textPrimary,
                         ),
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 20),
 
-                      // Quick Call
+                        // Quick Call
                         _buildCallCard(
                           context,
                           isDark: isDark,
@@ -490,15 +490,15 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                           textPrimary: textPrimary,
                           textSecondary: textSecondary,
                         ),
-                      const SizedBox(height: 16),
-                    ],
+                        const SizedBox(height: 16),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -669,34 +669,34 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                 shaderCallback: (bounds) => LinearGradient(
                   colors: [_gold, _goldDark, _gold],
                 ).createShader(bounds),
-                child: const Text(
+                child: Text(
                   'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w500,
-                    color: Colors.white,
+                    color: context.sukoonColors.textPrimary,
                     height: 1.6,
                   ),
                 ),
               ),
               const SizedBox(height: 8),
               if (Localizations.localeOf(context).languageCode != 'ar')
-              Text(
-                'In the name of Allah, the Most Gracious, the Most Merciful',
-                textAlign: TextAlign.center,
-                style: TextStyle(
+                Text(
+                  'In the name of Allah, the Most Gracious, the Most Merciful',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
                     color: isDark
                         ? const Color(0xFFA89880).withValues(alpha: 0.8)
                         : _brownLight.withValues(alpha: 0.6),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w400,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w400,
                     letterSpacing:
                         Localizations.localeOf(context).languageCode == 'ar'
                         ? 0
                         : 0.2,
+                  ),
                 ),
-              ),
             ],
           ),
         );
@@ -1150,13 +1150,13 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
           ),
           const SizedBox(height: 4),
           if (Localizations.localeOf(context).languageCode != 'ar')
-          Text(
-            current['meaning']!,
-            style: TextStyle(
-              color: textSecondary.withValues(alpha: 0.6),
-              fontSize: 12,
+            Text(
+              current['meaning']!,
+              style: TextStyle(
+                color: textSecondary.withValues(alpha: 0.6),
+                fontSize: 12,
+              ),
             ),
-          ),
           const SizedBox(height: 20),
 
           // Counter circle — tap to increment
@@ -1169,9 +1169,11 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                 height: 120,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isDark ? const Color(0xFF1A1A1A) : _warmWhite,
+                  color: isDark ? context.sukoonColors.surface : _warmWhite,
                   border: Border.all(
-                    color: isDark ? const Color(0xFF2A2A2A) : _border,
+                    color: isDark
+                        ? context.sukoonColors.surfaceRaised
+                        : _border,
                     width: 2,
                   ),
                   boxShadow: [
@@ -1239,7 +1241,7 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                 Icons.refresh_rounded,
                 context.l10n.commonReset,
                 () {
-                ref.read(tasbihProvider.notifier).reset();
+                  ref.read(tasbihProvider.notifier).reset();
                 },
               ),
               const SizedBox(width: 24),
@@ -1249,7 +1251,7 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
                 () {
                   final next =
                       (tasbih.selectedDhikrIndex + 1) % dhikrList.length;
-                ref.read(tasbihProvider.notifier).selectDhikr(next);
+                  ref.read(tasbihProvider.notifier).selectDhikr(next);
                 },
               ),
             ],
@@ -1263,10 +1265,10 @@ class _DeenModeScreenState extends ConsumerState<DeenModeScreen>
     // Read the current islamic theme so these buttons respect dark/light mode.
     final themeMode = ref.watch(islamicThemeProvider);
     final isDark = themeMode == IslamicThemeMode.dark;
-    final bgColor = isDark ? const Color(0xFF1A1A1A) : _warmWhite;
-    final borderColor = isDark ? const Color(0xFF2A2A2A) : _border;
+    final bgColor = isDark ? context.sukoonColors.surface : _warmWhite;
+    final borderColor = isDark ? context.sukoonColors.surfaceRaised : _border;
     final iconColor = isDark ? const Color(0xFFA89880) : _brownMed;
-    final labelColor = isDark ? const Color(0xFF6B6055) : _brownLight;
+    final labelColor = isDark ? context.sukoonColors.textMuted : _brownLight;
 
     return GestureDetector(
       onTap: onTap,
@@ -1619,8 +1621,6 @@ class _DeenSubScreen extends ConsumerWidget {
   final Widget child;
   const _DeenSubScreen({required this.title, required this.child});
 
-  static const _gold = Color(0xFFC2A366);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tc = ref.watch(islamicThemeColorsProvider);
@@ -1679,10 +1679,12 @@ class _DeenSubScreen extends ConsumerWidget {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: _gold.withValues(alpha: isDark ? 0.12 : 0.08),
+                          color: context.sukoonColors.accent.withValues(
+                            alpha: isDark ? 0.12 : 0.08,
+                          ),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                              color: _gold.withValues(
+                            color: context.sukoonColors.accent.withValues(
                               alpha: isDark ? 0.25 : 0.15,
                             ),
                           ),
@@ -1694,7 +1696,7 @@ class _DeenSubScreen extends ConsumerWidget {
                               isDark
                                   ? Icons.dark_mode_rounded
                                   : Icons.light_mode_rounded,
-                              color: _gold,
+                              color: context.sukoonColors.accent,
                               size: 14,
                             ),
                             const SizedBox(width: 4),
@@ -1703,7 +1705,7 @@ class _DeenSubScreen extends ConsumerWidget {
                                   ? context.l10n.themeModeDark
                                   : context.l10n.themeModeLight,
                               style: TextStyle(
-                                color: _gold,
+                                color: context.sukoonColors.accent,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1729,7 +1731,7 @@ class _DeenSubScreen extends ConsumerWidget {
 class _ExitButton extends StatefulWidget {
   final VoidCallback onConfirm;
   final Color textColor;
-  
+
   const _ExitButton({required this.onConfirm, required this.textColor});
 
   @override

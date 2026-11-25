@@ -19,6 +19,7 @@ import 'screens/launcher_shell.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/notification_feed_screen.dart';
 import 'providers/font_provider.dart';
+import 'providers/theme_provider.dart';
 import 'providers/font_size_provider.dart';
 import 'providers/locale_provider.dart';
 import 'l10n/l10n.dart';
@@ -69,11 +70,7 @@ Future<void> main() async {
   Hive.registerAdapter(AppBlockRuleAdapter());
   Hive.registerAdapter(PomodoroSettingsAdapter());
 
-  // ── Modern edge-to-edge system UI ──
-  // Transparent status + navigation bars so the dark background draws fully
-  // behind them; content respects the insets via the shared [EdgeToEdge]
-  // wrapper. Light icons sit on the dark surface.
-  SystemChrome.setSystemUIOverlayStyle(edgeToEdgeOverlayStyle());
+  // Transparent bars let each route's theme draw behind the system UI.
   final prefs = await SharedPreferences.getInstance();
   final showStatusBar = prefs.getBool('display_show_status_bar') ?? false;
 
@@ -94,6 +91,14 @@ Future<void> main() async {
     HiveBoxManager.get('zen_mode_box'),
     PrayerAlarmService.initialize(),
   ]);
+  final startsLight =
+      Hive.box<dynamic>('settings').get(AppearanceNotifier.storageKey) ==
+      AppAppearance.light.name;
+  SystemChrome.setSystemUIOverlayStyle(
+    edgeToEdgeOverlayStyle(
+      iconBrightness: startsLight ? Brightness.dark : Brightness.light,
+    ),
+  );
 
   await synchronizeStartupLocale();
 
@@ -150,7 +155,7 @@ class SukoonLauncherApp extends ConsumerWidget {
     final fontSize = ref.watch(fontSizeProvider);
     final localeState = ref.watch(localeProvider);
     final isArabic = localeState.isArabic;
-    final bgColor = Colors.black.withValues(alpha: 0.5);
+    final appearance = ref.watch(appearanceProvider);
 
     final uiFontFamily = isArabic ? _arabicUiFont : appFont.fontFamily;
     final uiHeadingFamily = isArabic ? _arabicUiFont : appFont.headingFamily;
@@ -171,40 +176,28 @@ class SukoonLauncherApp extends ConsumerWidget {
       letterSpacing: isArabic ? 0.0 : letterSpacing,
     );
 
-    return MaterialApp(
-      navigatorKey: navigatorKey,
-      onGenerateTitle: (ctx) => ctx.l10n.appTitle,
-      debugShowCheckedModeBanner: false,
-      locale: localeState.effectiveLocale,
-      supportedLocales: kSupportedAppLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      localeResolutionCallback: (deviceLocale, _) =>
-          localeState.effectiveLocale,
-      // ── Global scroll behavior: kill ALL overscroll stretch/glow ──
-      //
-      // On Android with Material 3 the default MaterialScrollBehavior wraps
-      // every Scrollable in a StretchingOverscrollIndicator.  This applies
-      // to the PageView itself, producing the elastic "page stretching"
-      // effect at the first/last page, and a subtle stretch between any
-      // two pages when the user drags past the settling point.
-      //
-      // By returning `child` unmodified from buildOverscrollIndicator we
-      // strip the stretch from every scrollable in the widget tree — the
-      // PageView, inner ScrollViews, ListViews, GridViews, etc. — globally.
-      scrollBehavior: const _NoStretchScrollBehavior(),
-      builder: (context, child) {
-        final mq = MediaQuery.of(context);
-        final systemScale = mq.textScaler.scale(1.0);
-        final combinedScale = (systemScale * fontSize).clamp(0.8, 1.8);
-        return MediaQuery(
-          data: mq.copyWith(textScaler: TextScaler.linear(combinedScale)),
-          child: child!,
-        );
-      },
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: bgColor,
-        primarySwatch: Colors.grey,
+    ThemeData buildTheme(SukoonPalette palette) {
+      final scheme =
+          ColorScheme.fromSeed(
+            seedColor: const Color(0xFF315742),
+            brightness: palette.isLight ? Brightness.light : Brightness.dark,
+          ).copyWith(
+            primary: palette.accent,
+            onPrimary: palette.onAccent,
+            secondary: palette.accent,
+            onSecondary: palette.onAccent,
+            surface: palette.surface,
+            onSurface: palette.textPrimary,
+            onSurfaceVariant: palette.textSecondary,
+            outline: palette.border,
+            error: palette.danger,
+          );
+      return ThemeData(
+        brightness: palette.isLight ? Brightness.light : Brightness.dark,
+        scaffoldBackgroundColor: palette.background,
+        canvasColor: palette.background,
+        colorScheme: scheme,
+        extensions: [palette],
         useMaterial3: true,
         fontFamily: uiFontFamily,
         fontFamilyFallback: uiFallbacks,
@@ -265,13 +258,117 @@ class SukoonLauncherApp extends ConsumerWidget {
           labelMedium: baseStyle(uiFontFamily, height: isArabic ? 1.30 : null),
           labelSmall: baseStyle(uiFontFamily, height: isArabic ? 1.30 : null),
         ),
-        inputDecorationTheme: const InputDecorationTheme(
+        iconTheme: IconThemeData(color: palette.textPrimary),
+        appBarTheme: AppBarTheme(
+          backgroundColor: palette.background,
+          foregroundColor: palette.textPrimary,
+          surfaceTintColor: Colors.transparent,
+          systemOverlayStyle: edgeToEdgeOverlayStyle(
+            iconBrightness: palette.isLight
+                ? Brightness.dark
+                : Brightness.light,
+          ),
+          elevation: 0,
+        ),
+        dialogTheme: DialogThemeData(
+          backgroundColor: palette.surfaceRaised,
+          surfaceTintColor: Colors.transparent,
+        ),
+        bottomSheetTheme: BottomSheetThemeData(
+          backgroundColor: palette.surfaceRaised,
+          modalBackgroundColor: palette.surfaceRaised,
+          surfaceTintColor: Colors.transparent,
+          dragHandleColor: palette.border,
+        ),
+        popupMenuTheme: PopupMenuThemeData(
+          color: palette.surfaceRaised,
+          textStyle: TextStyle(
+            color: palette.textPrimary,
+            fontFamily: uiFontFamily,
+          ),
+          surfaceTintColor: Colors.transparent,
+        ),
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: palette.surfaceRaised,
+          contentTextStyle: TextStyle(
+            color: palette.textPrimary,
+            fontFamily: uiFontFamily,
+          ),
+          actionTextColor: palette.accent,
+          behavior: SnackBarBehavior.floating,
+        ),
+        textSelectionTheme: TextSelectionThemeData(
+          cursorColor: palette.accent,
+          selectionColor: palette.accent.withValues(alpha: 0.2),
+          selectionHandleColor: palette.accent,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: palette.accent,
+            foregroundColor: palette.onAccent,
+            minimumSize: const Size(44, 48),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
         ),
-        dividerTheme: const DividerThemeData(color: Colors.transparent),
-      ),
+        dividerTheme: DividerThemeData(color: palette.border, thickness: 1),
+      );
+    }
+
+    return MaterialApp(
+      navigatorKey: navigatorKey,
+      onGenerateTitle: (ctx) => ctx.l10n.appTitle,
+      debugShowCheckedModeBanner: false,
+      locale: localeState.effectiveLocale,
+      supportedLocales: kSupportedAppLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localeResolutionCallback: (deviceLocale, _) =>
+          localeState.effectiveLocale,
+      // ── Global scroll behavior: kill ALL overscroll stretch/glow ──
+      //
+      // On Android with Material 3 the default MaterialScrollBehavior wraps
+      // every Scrollable in a StretchingOverscrollIndicator.  This applies
+      // to the PageView itself, producing the elastic "page stretching"
+      // effect at the first/last page, and a subtle stretch between any
+      // two pages when the user drags past the settling point.
+      //
+      // By returning `child` unmodified from buildOverscrollIndicator we
+      // strip the stretch from every scrollable in the widget tree — the
+      // PageView, inner ScrollViews, ListViews, GridViews, etc. — globally.
+      scrollBehavior: const _NoStretchScrollBehavior(),
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        final systemScale = mq.textScaler.scale(1.0);
+        final combinedScale = (systemScale * fontSize).clamp(0.8, 1.8);
+        return MediaQuery(
+          data: mq.copyWith(textScaler: TextScaler.linear(combinedScale)),
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: edgeToEdgeOverlayStyle(
+              iconBrightness: Theme.of(context).brightness == Brightness.light
+                  ? Brightness.dark
+                  : Brightness.light,
+            ),
+            child: child!,
+          ),
+        );
+      },
+      theme: buildTheme(SukoonPalette.light),
+      darkTheme: buildTheme(SukoonPalette.dark),
+      themeMode: appearance == AppAppearance.light
+          ? ThemeMode.light
+          : ThemeMode.dark,
+      themeAnimationDuration:
+          WidgetsBinding
+              .instance
+              .platformDispatcher
+              .accessibilityFeatures
+              .disableAnimations
+          ? Duration.zero
+          : const Duration(milliseconds: 280),
+      themeAnimationCurve: Curves.easeInOutCubic,
       home: const _LauncherEntryPoint(),
     );
   }

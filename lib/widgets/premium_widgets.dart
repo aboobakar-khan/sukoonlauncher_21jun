@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import '../l10n/dashboard_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,7 +38,7 @@ class PremiumBadge extends ConsumerWidget {
               : null,
           color: premiumState.isPremium
               ? null
-              : Colors.white.withValues(alpha: 0.1),
+              : context.sukoonColors.textPrimary.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(20),
           border: premiumState.isPremium
               ? null
@@ -53,7 +54,7 @@ class PremiumBadge extends ConsumerWidget {
                   ? Icons.workspace_premium
                   : Icons.lock_open,
               color: premiumState.isPremium
-                  ? Colors.white
+                  ? context.sukoonColors.textPrimary
                   : const Color(0xFFC2A366),
               size: size * 0.5,
             ),
@@ -65,7 +66,7 @@ class PremiumBadge extends ConsumerWidget {
                     : context.l10n.dashboardUpgrade,
                 style: TextStyle(
                   color: premiumState.isPremium
-                      ? Colors.white
+                      ? context.sukoonColors.textPrimary
                       : const Color(0xFFC2A366),
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -88,8 +89,8 @@ class PremiumBadge extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Color(0xFF161B22),
+        decoration: BoxDecoration(
+          color: context.sukoonColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -99,7 +100,7 @@ class PremiumBadge extends ConsumerWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -121,9 +122,9 @@ class PremiumBadge extends ConsumerWidget {
                   ),
                 ],
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.workspace_premium,
-                color: Colors.white,
+                color: context.sukoonColors.textPrimary,
                 size: 32,
               ),
             ),
@@ -133,7 +134,7 @@ class PremiumBadge extends ConsumerWidget {
             Text(
               context.l10n.dashboardPremiumActive,
               style: TextStyle(
-                color: Colors.white,
+                color: context.sukoonColors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
               ),
@@ -144,7 +145,7 @@ class PremiumBadge extends ConsumerWidget {
             Text(
               context.l10n.dashboardThanksSupport,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.6),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 14,
               ),
             ),
@@ -156,7 +157,7 @@ class PremiumBadge extends ConsumerWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -249,12 +250,12 @@ class PremiumSettingsTile extends ConsumerWidget {
                   ],
                 )
               : null,
-          color: premiumState.isPremium ? null : const Color(0xFF21262D),
+          color: premiumState.isPremium ? null : context.sukoonColors.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: premiumState.isPremium
                 ? const Color(0xFFC2A366).withValues(alpha: 0.4)
-                : Colors.white.withValues(alpha: 0.1),
+                : context.sukoonColors.textPrimary.withValues(alpha: 0.1),
           ),
         ),
         child: Row(
@@ -270,13 +271,13 @@ class PremiumSettingsTile extends ConsumerWidget {
                     : null,
                 color: premiumState.isPremium
                     ? null
-                    : Colors.white.withValues(alpha: 0.1),
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 premiumState.isPremium ? Icons.workspace_premium : Icons.stars,
                 color: premiumState.isPremium
-                    ? Colors.white
+                    ? context.sukoonColors.textPrimary
                     : const Color(0xFFC2A366),
                 size: 24,
               ),
@@ -293,7 +294,7 @@ class PremiumSettingsTile extends ConsumerWidget {
                     style: TextStyle(
                       color: premiumState.isPremium
                           ? const Color(0xFFC2A366)
-                          : Colors.white,
+                          : context.sukoonColors.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -304,7 +305,7 @@ class PremiumSettingsTile extends ConsumerWidget {
                         ? context.l10n.dashboardAllUnlocked
                         : context.l10n.dashboardUnlockAll,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 13,
                     ),
                   ),
@@ -315,7 +316,7 @@ class PremiumSettingsTile extends ConsumerWidget {
               premiumState.isPremium ? Icons.check_circle : Icons.chevron_right,
               color: premiumState.isPremium
                   ? const Color(0xFFC2A366)
-                  : Colors.white.withValues(alpha: 0.3),
+                  : context.sukoonColors.textSecondary,
               size: 24,
             ),
           ],
@@ -334,8 +335,8 @@ class _PremiumStatusSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: const BoxDecoration(
-        color: Color(0xFF161B22),
+      decoration: BoxDecoration(
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
@@ -345,7 +346,7 @@ class _PremiumStatusSheet extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -366,9 +367,9 @@ class _PremiumStatusSheet extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Icon(
+            child: Icon(
               Icons.workspace_premium,
-              color: Colors.white,
+              color: context.sukoonColors.textPrimary,
               size: 32,
             ),
           ),
@@ -389,7 +390,7 @@ class _PremiumStatusSheet extends StatelessWidget {
           Text(
             context.l10n.dashboardAllUnlockedFree,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.6),
+              color: context.sukoonColors.textSecondary,
               fontSize: 14,
             ),
           ),
@@ -426,7 +427,7 @@ class LockedFeatureOverlay extends StatelessWidget {
                 showPremiumPaywall(context, triggerFeature: featureName),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
+                color: context.sukoonColors.background.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
@@ -449,7 +450,7 @@ class LockedFeatureOverlay extends StatelessWidget {
                     Text(
                       context.l10n.dashboardPremiumFeature,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: context.sukoonColors.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -458,7 +459,7 @@ class LockedFeatureOverlay extends StatelessWidget {
                     Text(
                       context.l10n.dashboardTapUnlock,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: context.sukoonColors.textSecondary,
                         fontSize: 12,
                       ),
                     ),

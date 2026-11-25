@@ -1,3 +1,4 @@
+import '../utils/date_time_format.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'l10n.dart';
@@ -42,7 +43,7 @@ extension LocaleFormats on AppLocalizations {
 String localeTime(BuildContext context, DateTime time, {bool? use24Hour}) {
   final use24 = use24Hour ?? MediaQuery.alwaysUse24HourFormatOf(context);
   final locale = context.l10n.localeName;
-  return (use24 ? DateFormat.Hm(locale) : DateFormat('h:mm a', locale)).format(
+  return (use24 ? DateFormat.Hm(locale) : DateFormat('h:mm a', locale)).formatWithEnglishDayPeriod(
     time,
   );
 }

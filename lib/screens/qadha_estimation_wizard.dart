@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import '../utils/arabic_text_utils.dart';
 import '../l10n/dashboard_labels.dart';
 import 'package:flutter/material.dart';
@@ -64,7 +65,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
     final accent = ref.watch(themeColorProvider).color;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: context.sukoonColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -101,12 +102,12 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 Icons.arrow_back_ios_new,
-                color: Colors.white.withValues(alpha: 0.7),
+                color: context.sukoonColors.textPrimary,
                 size: 18,
               ),
             ),
@@ -119,7 +120,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                 Text(
                   context.l10n.dashboardQadhaEstimation,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: context.sukoonColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -130,7 +131,8 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                   borderRadius: BorderRadius.circular(3),
                   child: LinearProgressIndicator(
                     value: (_currentPage + 1) / 4,
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    backgroundColor: context.sukoonColors.textPrimary
+                        .withValues(alpha: 0.06),
                     valueColor: AlwaysStoppedAnimation(
                       accent.withValues(alpha: 0.6),
                     ),
@@ -230,12 +232,16 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? accent.withValues(alpha: 0.12)
-                        : Colors.white.withValues(alpha: 0.03),
+                        : context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.03,
+                          ),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: isSelected
                           ? accent.withValues(alpha: 0.4)
-                          : Colors.white.withValues(alpha: 0.06),
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.06,
+                            ),
                     ),
                   ),
                   child: Row(
@@ -251,7 +257,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                               style: TextStyle(
                                 color: isSelected
                                     ? accent
-                                    : Colors.white.withValues(alpha: 0.85),
+                                    : context.sukoonColors.textPrimary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -260,7 +266,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                             Text(
                               context.l10n.dashboardLabel(opt['sub'] as String),
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.3),
+                                color: context.sukoonColors.textSecondary,
                                 fontSize: 12,
                               ),
                             ),
@@ -293,16 +299,18 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹]')),
                     ],
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: context.sukoonColors.textPrimary,
                       fontSize: 16,
                     ),
                     decoration: InputDecoration(
                       hintText: context.l10n.dashboardYearsNotPraying,
                       hintStyle: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: context.sukoonColors.textSecondary,
                       ),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.04),
+                      fillColor: context.sukoonColors.textPrimary.withValues(
+                        alpha: 0.04,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide(
@@ -312,7 +320,9 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.08,
+                          ),
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
@@ -422,12 +432,16 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? accent.withValues(alpha: 0.12)
-                      : Colors.white.withValues(alpha: 0.03),
+                      : context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.03,
+                        ),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: isSelected
                         ? accent.withValues(alpha: 0.4)
-                        : Colors.white.withValues(alpha: 0.06),
+                        : context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.06,
+                          ),
                   ),
                 ),
                 child: Row(
@@ -436,7 +450,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                       opt['icon'] as IconData,
                       color: isSelected
                           ? accent
-                          : Colors.white.withValues(alpha: 0.4),
+                          : context.sukoonColors.textSecondary,
                       size: 22,
                     ),
                     const SizedBox(width: 14),
@@ -449,7 +463,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                             style: TextStyle(
                               color: isSelected
                                   ? accent
-                                  : Colors.white.withValues(alpha: 0.85),
+                                  : context.sukoonColors.textPrimary,
                               fontSize: 15,
                               fontWeight: FontWeight.w500,
                             ),
@@ -458,7 +472,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                           Text(
                             context.l10n.dashboardLabel(opt['sub'] as String),
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.3),
+                              color: context.sukoonColors.textSecondary,
                               fontSize: 12,
                             ),
                           ),
@@ -534,14 +548,18 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? accent.withValues(alpha: 0.12)
-                      : Colors.white.withValues(alpha: 0.03),
+                      : context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.03,
+                        ),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: isSelected
                         ? accent.withValues(alpha: 0.4)
                         : isBalanced
                         ? accent.withValues(alpha: 0.15)
-                        : Colors.white.withValues(alpha: 0.06),
+                        : context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.06,
+                          ),
                   ),
                 ),
                 child: Row(
@@ -550,7 +568,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                       opt['icon'] as IconData,
                       color: isSelected
                           ? accent
-                          : Colors.white.withValues(alpha: 0.4),
+                          : context.sukoonColors.textSecondary,
                       size: 22,
                     ),
                     const SizedBox(width: 14),
@@ -567,7 +585,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                                 style: TextStyle(
                                   color: isSelected
                                       ? accent
-                                      : Colors.white.withValues(alpha: 0.85),
+                                      : context.sukoonColors.textPrimary,
                                   fontSize: 15,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -606,7 +624,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                           Text(
                             context.l10n.dashboardLabel(opt['sub'] as String),
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.3),
+                              color: context.sukoonColors.textSecondary,
                               fontSize: 12,
                             ),
                           ),
@@ -674,7 +692,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                 Text(
                   context.l10n.dashboardPrayersLower,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.4),
+                    color: context.sukoonColors.textSecondary,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
                   ),
@@ -688,7 +706,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
           Text(
             context.l10n.dashboardEstimatedQadha,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.9),
+              color: context.sukoonColors.textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.w600,
             ),
@@ -700,9 +718,11 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.03),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+              border: Border.all(
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.06),
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -715,7 +735,9 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                 Container(
                   width: 1,
                   height: 30,
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.08,
+                  ),
                 ),
                 _buildBreakdownItem(
                   context.l10n.dashboardLabel(
@@ -732,7 +754,9 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
                 Container(
                   width: 1,
                   height: 30,
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.08,
+                  ),
                 ),
                 _buildBreakdownItem(
                   context.l10n.dashboardLabel(
@@ -755,7 +779,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
             context.l10n.dashboardQadhaEstimateNotice,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.3),
+              color: context.sukoonColors.textSecondary,
               fontSize: 13,
               height: 1.5,
               fontStyle: FontStyle.italic,
@@ -816,14 +840,14 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Center(
                 child: Text(
                   context.l10n.dashboardEditManually,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: context.sukoonColors.textSecondary,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -853,7 +877,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
         Text(
           label,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.3),
+            color: context.sukoonColors.textSecondary,
             fontSize: 10,
             letterSpacing: Localizations.localeOf(context).languageCode == 'ar'
                 ? 0
@@ -891,7 +915,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
           Text(
             question,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.95),
+              color: context.sukoonColors.textPrimary,
               fontSize: 26,
               fontWeight: FontWeight.w700,
               height: 1.2,
@@ -905,7 +929,7 @@ class _QadhaEstimationWizardState extends ConsumerState<QadhaEstimationWizard> {
           Text(
             subtitle,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.35),
+              color: context.sukoonColors.textSecondary,
               fontSize: 14,
               height: 1.5,
             ),

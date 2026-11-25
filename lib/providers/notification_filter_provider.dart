@@ -26,14 +26,14 @@ import '../services/native_app_blocker_service.dart';
 
 /// Single notification entry captured from Android NotificationListenerService
 class CapturedNotification {
-  final String key;               // Android notification key (for dismissal)
+  final String key; // Android notification key (for dismissal)
   final String packageName;
   final String appName;
   final String title;
   final String text;
   final DateTime postedAt;
-  final bool isOngoing;           // Ongoing (media player, etc.) — don't clear
-  final bool wasSuppressed;       // Was this notification suppressed by our filter?
+  final bool isOngoing; // Ongoing (media player, etc.) — don't clear
+  final bool wasSuppressed; // Was this notification suppressed by our filter?
 
   const CapturedNotification({
     required this.key,
@@ -77,7 +77,9 @@ class NotificationGroup {
   int get count => notifications.length;
   DateTime get latestTime => notifications.isEmpty
       ? DateTime.now()
-      : notifications.map((n) => n.postedAt).reduce((a, b) => a.isAfter(b) ? a : b);
+      : notifications
+            .map((n) => n.postedAt)
+            .reduce((a, b) => a.isAfter(b) ? a : b);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -85,12 +87,12 @@ class NotificationGroup {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class NotificationFilterState {
-  final bool featureEnabled;                      // Master toggle
-  final bool hasPermission;                       // NotificationListener granted
-  final Set<String> allowedPackages;              // Apps user chose to filter
+  final bool featureEnabled; // Master toggle
+  final bool hasPermission; // NotificationListener granted
+  final Set<String> allowedPackages; // Apps user chose to filter
   final List<CapturedNotification> notifications; // Current notifications
   final bool isLoading;
-  final int totalSuppressed;                      // Lifetime suppressed count
+  final int totalSuppressed; // Lifetime suppressed count
 
   const NotificationFilterState({
     this.featureEnabled = false,
@@ -106,13 +108,16 @@ class NotificationFilterState {
     bool? hasPermission,
     Set<String>? allowedPackages,
     List<CapturedNotification>? notifications,
+    bool clearNotifications = false,
     bool? isLoading,
     int? totalSuppressed,
   }) => NotificationFilterState(
     featureEnabled: featureEnabled ?? this.featureEnabled,
     hasPermission: hasPermission ?? this.hasPermission,
     allowedPackages: allowedPackages ?? this.allowedPackages,
-    notifications: notifications ?? this.notifications,
+    notifications: clearNotifications
+        ? const []
+        : (notifications ?? this.notifications),
     isLoading: isLoading ?? this.isLoading,
     totalSuppressed: totalSuppressed ?? this.totalSuppressed,
   );
@@ -125,9 +130,7 @@ class NotificationFilterState {
   /// from non-allowed apps were counted even though they weren't suppressed.
   List<CapturedNotification> get filteredNotifications {
     if (!featureEnabled) return [];
-    return notifications
-        .where((n) => n.wasSuppressed)
-        .toList();
+    return notifications.where((n) => n.wasSuppressed).toList();
   }
 
   /// Group intercepted notifications by app
@@ -139,12 +142,18 @@ class NotificationFilterState {
       grouped.putIfAbsent(n.packageName, () => []).add(n);
     }
 
-    final groups = grouped.entries.map((e) => NotificationGroup(
-      packageName: e.key,
-      appName: e.value.first.appName,
-      notifications: e.value..sort((a, b) => b.postedAt.compareTo(a.postedAt)),
-    )).toList()
-      ..sort((a, b) => b.latestTime.compareTo(a.latestTime));
+    final groups =
+        grouped.entries
+            .map(
+              (e) => NotificationGroup(
+                packageName: e.key,
+                appName: e.value.first.appName,
+                notifications: e.value
+                  ..sort((a, b) => b.postedAt.compareTo(a.postedAt)),
+              ),
+            )
+            .toList()
+          ..sort((a, b) => b.latestTime.compareTo(a.latestTime));
 
     return groups;
   }
@@ -157,13 +166,17 @@ class NotificationFilterState {
 // Notifier
 // ─────────────────────────────────────────────────────────────────────────────
 
-class NotificationFilterNotifier extends StateNotifier<NotificationFilterState> with WidgetsBindingObserver {
+class NotificationFilterNotifier extends StateNotifier<NotificationFilterState>
+    with WidgetsBindingObserver {
   late final Box _configBox;
   late final Future<void> _ready;
+  Future<void> get ready => _ready;
   StreamSubscription<dynamic>? _changes;
   Timer? _syncTimer;
   int _revision = 0;
-  static const _channel = EventChannel('com.sukoon.launcher/notification_changes');
+  static const _channel = EventChannel(
+    'com.sukoon.launcher/notification_changes',
+  );
 
   NotificationFilterNotifier() : super(const NotificationFilterState()) {
     WidgetsBinding.instance.addObserver(this);
@@ -175,20 +188,20 @@ class NotificationFilterNotifier extends StateNotifier<NotificationFilterState> 
   static const Set<String> _defaultAllowedPackages = {
     // Messaging & Communication
     'com.whatsapp',
-    'com.whatsapp.w4b',            // WhatsApp Business
-    'com.google.android.gm',       // Gmail
+    'com.whatsapp.w4b', // WhatsApp Business
+    'com.google.android.gm', // Gmail
     'com.microsoft.office.outlook', // Outlook
-    'com.microsoft.teams',         // Microsoft Teams
-    'com.slack',                   // Slack
-    'com.discord',                 // Discord
-    'org.telegram.messenger',      // Telegram
-    'com.facebook.orca',           // Messenger
-    'com.skype.raider',            // Skype
+    'com.microsoft.teams', // Microsoft Teams
+    'com.slack', // Slack
+    'com.discord', // Discord
+    'org.telegram.messenger', // Telegram
+    'com.facebook.orca', // Messenger
+    'com.skype.raider', // Skype
     // Productivity
     'com.google.android.calendar', // Google Calendar
     'com.microsoft.teams2',
     'com.google.android.apps.tasks', // Google Tasks
-    'com.todoist.android.Todoist',  // Todoist
+    'com.todoist.android.Todoist', // Todoist
     'com.microsoft.launcher',
     // Phone & SMS (always allow calls/texts)
     'com.android.phone',
@@ -211,8 +224,17 @@ class NotificationFilterNotifier extends StateNotifier<NotificationFilterState> 
       await _configBox.put('allowedPackages', allowed.toList());
     }
 
-    final hasPermission = await NativeAppBlockerService.hasNotificationListenerPermission();
+    final hasPermission =
+        await NativeAppBlockerService.hasNotificationListenerPermission();
     final totalSuppressed = await NativeAppBlockerService.getTotalSuppressed();
+    final rawNotifications = enabled && hasPermission
+        ? await NativeAppBlockerService.getCachedNotifications()
+        : <Map<String, dynamic>>[];
+    final notifications =
+        rawNotifications
+            .map((item) => CapturedNotification.fromMap(item))
+            .toList()
+          ..sort((a, b) => b.postedAt.compareTo(a.postedAt));
 
     if (!mounted) return;
     state = state.copyWith(
@@ -220,6 +242,7 @@ class NotificationFilterNotifier extends StateNotifier<NotificationFilterState> 
       allowedPackages: allowed,
       hasPermission: hasPermission,
       totalSuppressed: totalSuppressed,
+      notifications: notifications,
     );
 
     // Sync allowed packages to native service on startup
@@ -247,11 +270,17 @@ class NotificationFilterNotifier extends StateNotifier<NotificationFilterState> 
   Future<void> recheckPermission() async {
     await _ready;
     if (!mounted) return;
-    final has = await NativeAppBlockerService.hasNotificationListenerPermission();
+    final has =
+        await NativeAppBlockerService.hasNotificationListenerPermission();
     if (!mounted) return;
     if (!has) _revision++;
-    state = state.copyWith(hasPermission: has, isLoading: has && state.isLoading);
+    state = state.copyWith(
+      hasPermission: has,
+      isLoading: has && state.isLoading,
+      clearNotifications: !has,
+    );
     _syncSubscription();
+    if (has && state.featureEnabled) await refreshNotifications();
   }
 
   // ── Master toggle ──
@@ -260,10 +289,15 @@ class NotificationFilterNotifier extends StateNotifier<NotificationFilterState> 
     await _ready;
     if (!mounted) return;
     _revision++;
-    state = state.copyWith(featureEnabled: enabled, isLoading: false);
+    state = state.copyWith(
+      featureEnabled: enabled,
+      isLoading: false,
+      clearNotifications: !enabled,
+    );
     await _saveAndSync();
     if (!mounted) return;
     _syncSubscription();
+    if (enabled && state.hasPermission) await refreshNotifications();
   }
 
   // ── App filter management ──
@@ -301,11 +335,11 @@ class NotificationFilterNotifier extends StateNotifier<NotificationFilterState> 
     if (state.notifications.isEmpty) state = state.copyWith(isLoading: true);
     try {
       final rawList = await NativeAppBlockerService.getCachedNotifications();
-      final totalSuppressed = await NativeAppBlockerService.getTotalSuppressed();
-      final notifications = rawList
-          .map((m) => CapturedNotification.fromMap(m))
-          .toList()
-        ..sort((a, b) => b.postedAt.compareTo(a.postedAt));
+      final totalSuppressed =
+          await NativeAppBlockerService.getTotalSuppressed();
+      final notifications =
+          rawList.map((m) => CapturedNotification.fromMap(m)).toList()
+            ..sort((a, b) => b.postedAt.compareTo(a.postedAt));
 
       if (!mounted || revision != _revision) return;
       state = state.copyWith(
@@ -314,7 +348,9 @@ class NotificationFilterNotifier extends StateNotifier<NotificationFilterState> 
         totalSuppressed: totalSuppressed,
       );
     } catch (_) {
-      if (mounted && revision == _revision) state = state.copyWith(isLoading: false);
+      if (mounted && revision == _revision) {
+        state = state.copyWith(isLoading: false);
+      }
     }
   }
 
@@ -338,8 +374,8 @@ class NotificationFilterNotifier extends StateNotifier<NotificationFilterState> 
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState lifecycle) {
-    if (lifecycle == AppLifecycleState.resumed && state.featureEnabled) {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && this.state.featureEnabled) {
       recheckPermission();
     } else {
       _syncSubscription();
@@ -347,7 +383,8 @@ class NotificationFilterNotifier extends StateNotifier<NotificationFilterState> 
   }
 
   void _syncSubscription() {
-    final active = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    final active =
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     if (active && state.featureEnabled && state.hasPermission) {
       _changes ??= _channel.receiveBroadcastStream().listen((_) {
         _syncTimer ??= Timer(const Duration(milliseconds: 300), () {
@@ -374,5 +411,5 @@ class NotificationFilterNotifier extends StateNotifier<NotificationFilterState> 
 
 final notificationFilterProvider =
     StateNotifierProvider<NotificationFilterNotifier, NotificationFilterState>(
-  (ref) => NotificationFilterNotifier(),
-);
+      (ref) => NotificationFilterNotifier(),
+    );

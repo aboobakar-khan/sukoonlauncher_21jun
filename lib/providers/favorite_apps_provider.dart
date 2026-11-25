@@ -6,12 +6,25 @@ import '../utils/hive_box_manager.dart';
 /// Provider for favorite apps stored permanently with app name
 /// No cache, no expiration - instant minimalist performance
 class FavoriteAppsNotifier extends StateNotifier<List<FavoriteApp>> {
+  static const maxFavorites = 7;
+
   FavoriteAppsNotifier() : super([]) {
     ready = _loadFavorites();
   }
 
   late final Future<void> ready;
   Box<FavoriteApp>? _box;
+  Future<void> _pendingMutation = Future<void>.value();
+
+  // App and folder choices share one limit, including fast consecutive taps.
+  Future<T> _mutate<T>(Future<T> Function() mutation) {
+    final result = _pendingMutation.then((_) => mutation());
+    _pendingMutation = result.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace __) {},
+    );
+    return result;
+  }
 
   Future<void> _loadFavorites() async {
     _box ??= await HiveBoxManager.get<FavoriteApp>('favorite_apps_v2');
@@ -21,40 +34,83 @@ class FavoriteAppsNotifier extends StateNotifier<List<FavoriteApp>> {
   void _publish() {
     if (!mounted) return;
     state = _box!.values.toList()
-      ..sort((a, b) => a.addedAt.compareTo(b.addedAt));
+      ..sort((a, b) {
+        if (a.isFolder != b.isFolder) return a.isFolder ? 1 : -1;
+        return a.addedAt.compareTo(b.addedAt);
+      });
   }
 
-  Future<bool> toggleFavorite(String packageName, String appName) async {
-    await ready;
-    final keys = _box!.keys.where((key) => _box!.get(key)?.packageName == packageName).toList();
-    if (keys.isNotEmpty) {
-      await _box!.deleteAll(keys);
-      _publish();
-      return true;
-    } else {
-      // Check if already at maximum limit (7 apps)
-      if (_box!.length >= 7) {
-        return false; // Deny adding more than 7 favorites
-      }
+  Future<bool> toggleFavorite(String packageName, String appName) =>
+      _mutate(() async {
+        await ready;
+        final keys = _box!.keys
+            .where((key) => _box!.get(key)?.packageName == packageName)
+            .toList();
+        if (keys.isNotEmpty) {
+          await _box!.deleteAll(keys);
+          _publish();
+          return true;
+        } else {
+          // Apps and folders each occupy one of the seven favorite slots.
+          if (_box!.length >= maxFavorites) {
+            return false; // Deny adding more than 7 favorites
+          }
 
-      // Add to favorites with app name stored permanently
-      final favoriteApp = FavoriteApp(
-        packageName: packageName,
-        appName: appName,
-      );
-      await _box!.add(favoriteApp);
-      _publish();
-      return true;
-    }
+          // Add to favorites with app name stored permanently
+          final favoriteApp = FavoriteApp(
+            packageName: packageName,
+            appName: appName,
+          );
+          await _box!.add(favoriteApp);
+          _publish();
+          return true;
+        }
+      });
+
+  Future<bool> toggleFolderFavorite(String name) {
+    if (name.trim().isEmpty) return Future<bool>.value(false);
+    return toggleFavorite(FavoriteApp.folderPackageName(name), name);
   }
 
-  Future<void> pruneMissing(bool Function(String) missing) async {
+  Future<void> renameFolderFavorite(String oldName, String newName) =>
+      _mutate(() async {
+        await ready;
+        final oldId = FavoriteApp.folderPackageName(oldName);
+        final newId = FavoriteApp.folderPackageName(newName);
+        final matches = _box!.keys
+            .where((key) => _box!.get(key)?.packageName == oldId)
+            .toList();
+        for (final key in matches) {
+          final favorite = _box!.get(key)!;
+          await _box!.put(
+            key,
+            favorite.copyWith(packageName: newId, appName: newName),
+          );
+        }
+        if (matches.isNotEmpty) _publish();
+      });
+
+  Future<void> removeFolderFavorite(String name) => _mutate(() async {
     await ready;
-    final keys = _box!.keys.where((key) => missing(_box!.get(key)!.packageName)).toList();
+    final id = FavoriteApp.folderPackageName(name);
+    final keys = _box!.keys
+        .where((key) => _box!.get(key)?.packageName == id)
+        .toList();
     if (keys.isEmpty) return;
     await _box!.deleteAll(keys);
     _publish();
-  }
+  });
+
+  Future<void> pruneMissing(bool Function(String) missing) => _mutate(() async {
+    await ready;
+    final keys = _box!.keys.where((key) {
+      final favorite = _box!.get(key)!;
+      return !favorite.isFolder && missing(favorite.packageName);
+    }).toList();
+    if (keys.isEmpty) return;
+    await _box!.deleteAll(keys);
+    _publish();
+  });
 
   bool isFavorite(String packageName) {
     return state.any((app) => app.packageName == packageName);
@@ -62,7 +118,10 @@ class FavoriteAppsNotifier extends StateNotifier<List<FavoriteApp>> {
 
   /// Get favorite app names for instant display - no API calls needed
   List<String> getFavoritePackages() {
-    return state.map((app) => app.packageName).toList();
+    return state
+        .where((app) => !app.isFolder)
+        .map((app) => app.packageName)
+        .toList();
   }
 }
 

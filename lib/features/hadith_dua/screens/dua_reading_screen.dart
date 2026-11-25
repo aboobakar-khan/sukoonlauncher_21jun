@@ -1,3 +1,4 @@
+import '../../../theme/app_palette.dart';
 import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
@@ -46,7 +47,7 @@ class _DuaReadingScreenState extends ConsumerState<DuaReadingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tc = ref.watch(islamicThemeColorsProvider);
+    final tc = IslamicThemeColors.fromPalette(context.sukoonColors);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -656,7 +657,7 @@ class _DuaReadingScreenState extends ConsumerState<DuaReadingScreen> {
           SnackBar(
             content: Text(
               context.l10n.libraryCopiedToClipboard,
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: context.sukoonColors.onAccent),
             ),
             backgroundColor: tc.green,
             duration: const Duration(seconds: 1),

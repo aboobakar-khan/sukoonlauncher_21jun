@@ -1,3 +1,5 @@
+import '../../../utils/date_time_format.dart';
+import '../../../theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -41,7 +43,7 @@ String swFmt12h(String t, {String? locale, bool use24h = false}) {
   if (parts.length != 2) return t;
   final h = int.tryParse(parts[0]) ?? 0;
   final m = int.tryParse(parts[1]) ?? 0;
-  return (use24h ? DateFormat.Hm(locale) : DateFormat('h:mm a', locale)).format(
+  return (use24h ? DateFormat.Hm(locale) : DateFormat('h:mm a', locale)).formatWithEnglishDayPeriod(
     DateTime(0, 1, 1, h, m),
   );
 }
@@ -181,7 +183,7 @@ Future<String?> showModePicker(
       child: Container(
         margin: const EdgeInsets.fromLTRB(10, 0, 10, 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF161616),
+          color: context.sukoonColors.surface,
           borderRadius: BorderRadius.circular(22),
         ),
         child: Column(
@@ -195,7 +197,7 @@ Future<String?> showModePicker(
                 height: 3,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(2),
-                  color: Colors.white.withAlpha(18),
+                  color: context.sukoonColors.textPrimary.withAlpha(18),
                 ),
               ),
             ),
@@ -209,7 +211,7 @@ Future<String?> showModePicker(
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: kSwTextPrimary,
+                      color: context.sukoonColors.textPrimary,
                       letterSpacing: ArabicTextUtils.safeLetterSpacing(
                         ctx,
                         -0.3,
@@ -219,7 +221,10 @@ Future<String?> showModePicker(
                   const Spacer(),
                   Text(
                     ctx.l10n.salahTapToSelect,
-                    style: TextStyle(fontSize: 10, color: kSwTextMuted),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: context.sukoonColors.textMuted,
+                    ),
                   ),
                 ],
               ),
@@ -249,7 +254,7 @@ Future<String?> showModePicker(
                       border: Border.all(
                         color: sel
                             ? m.color.withAlpha(50)
-                            : Colors.white.withAlpha(6),
+                            : context.sukoonColors.textPrimary.withAlpha(6),
                       ),
                     ),
                     child: Row(
@@ -262,12 +267,14 @@ Future<String?> showModePicker(
                             borderRadius: BorderRadius.circular(16),
                             color: sel
                                 ? m.color.withAlpha(25)
-                                : Colors.white.withAlpha(6),
+                                : context.sukoonColors.textPrimary.withAlpha(6),
                           ),
                           child: Icon(
                             m.icon,
                             size: 16,
-                            color: sel ? m.color : kSwTextMuted,
+                            color: sel
+                                ? m.color
+                                : context.sukoonColors.textMuted,
                           ),
                         ),
                         const SizedBox(width: 14),
@@ -282,8 +289,8 @@ Future<String?> showModePicker(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: sel
-                                      ? kSwTextPrimary
-                                      : kSwTextSecondary,
+                                      ? context.sukoonColors.textPrimary
+                                      : context.sukoonColors.textSecondary,
                                 ),
                               ),
                               Text(
@@ -297,7 +304,7 @@ Future<String?> showModePicker(
                                   fontSize: 10,
                                   color: sel
                                       ? m.color.withAlpha(160)
-                                      : kSwTextMuted,
+                                      : context.sukoonColors.textMuted,
                                 ),
                               ),
                             ],
@@ -366,7 +373,8 @@ class _PrayerRowState extends State<PrayerRow> {
   bool get _isCurrent => widget.timeState == PrayerTimeState.current;
   bool get _isPast => widget.timeState == PrayerTimeState.past;
 
-  Color get _modeColor => kModeColors[widget.mode] ?? kSwTextMuted;
+  Color get _modeColor =>
+      kModeColors[widget.mode] ?? context.sukoonColors.textMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -388,12 +396,14 @@ class _PrayerRowState extends State<PrayerRow> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
-          color: _isCurrent ? kSwCardNext : kSwCard,
+          color: _isCurrent
+              ? context.sukoonColors.accentSoft
+              : context.sukoonColors.surface,
           borderRadius: BorderRadius.circular(kSwRadius),
           border: Border.all(
             color: _isCurrent
-                ? kSwActive.withAlpha(60)
-                : Colors.white.withAlpha(8),
+                ? context.sukoonColors.success.withAlpha(60)
+                : context.sukoonColors.textPrimary.withAlpha(8),
             width: _isCurrent ? 1.2 : 1,
           ),
         ),
@@ -424,10 +434,10 @@ class _PrayerRowState extends State<PrayerRow> {
                         icon,
                         size: 18,
                         color: _isCurrent
-                            ? kSwActive
+                            ? context.sukoonColors.success
                             : _isActive
-                            ? kSwTextSecondary
-                            : const Color(0xFF666666),
+                            ? context.sukoonColors.textSecondary
+                            : context.sukoonColors.border,
                       ),
                       const SizedBox(width: 12),
 
@@ -450,10 +460,10 @@ class _PrayerRowState extends State<PrayerRow> {
                                           ? FontWeight.w700
                                           : FontWeight.w600,
                                       color: _isCurrent
-                                          ? kSwTextPrimary
+                                          ? context.sukoonColors.textPrimary
                                           : _isActive
-                                          ? kSwTextPrimary.withAlpha(200)
-                                          : const Color(0xFF888888),
+                                          ? context.sukoonColors.textPrimary
+                                          : context.sukoonColors.border,
                                       letterSpacing:
                                           ArabicTextUtils.safeLetterSpacing(
                                             context,
@@ -473,7 +483,8 @@ class _PrayerRowState extends State<PrayerRow> {
                                     ),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(6),
-                                      color: kSwActive.withAlpha(28),
+                                      color: context.sukoonColors.success
+                                          .withAlpha(28),
                                     ),
                                     child: Text(
                                       l10n.salahNextBadge,
@@ -485,7 +496,7 @@ class _PrayerRowState extends State<PrayerRow> {
                                               context,
                                               0.8,
                                             ),
-                                        color: kSwActive,
+                                        color: context.sukoonColors.success,
                                       ),
                                     ),
                                   ),
@@ -509,10 +520,11 @@ class _PrayerRowState extends State<PrayerRow> {
                                       FontFeature.tabularFigures(),
                                     ],
                                     color: _isCurrent
-                                        ? kSwActive
+                                        ? context.sukoonColors.success
                                         : hasOffset
-                                        ? kSwActive.withAlpha(180)
-                                        : const Color(0xFF666666),
+                                        ? context.sukoonColors.success
+                                              .withAlpha(180)
+                                        : context.sukoonColors.border,
                                   ),
                                 ),
                                 if (hasOffset) ...[
@@ -524,7 +536,8 @@ class _PrayerRowState extends State<PrayerRow> {
                                     ),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(4),
-                                      color: kSwActive.withAlpha(18),
+                                      color: context.sukoonColors.success
+                                          .withAlpha(18),
                                     ),
                                     child: Directionality(
                                       textDirection: TextDirection.ltr,
@@ -533,7 +546,8 @@ class _PrayerRowState extends State<PrayerRow> {
                                         style: TextStyle(
                                           fontSize: 9,
                                           fontWeight: FontWeight.w700,
-                                          color: kSwActive.withAlpha(180),
+                                          color: context.sukoonColors.success
+                                              .withAlpha(180),
                                         ),
                                       ),
                                     ),
@@ -548,8 +562,10 @@ class _PrayerRowState extends State<PrayerRow> {
                                         : Icons.edit_rounded,
                                     size: 13,
                                     color: _showAdjust
-                                        ? kSwActive.withAlpha(200)
-                                        : kSwTextMuted.withAlpha(150),
+                                        ? context.sukoonColors.success
+                                              .withAlpha(200)
+                                        : context.sukoonColors.textMuted
+                                              .withAlpha(150),
                                   ),
                                 ],
                               ],
@@ -635,7 +651,9 @@ class _ModePill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          color: isOff ? Colors.white.withAlpha(8) : color.withAlpha(15),
+          color: isOff
+              ? context.sukoonColors.textPrimary.withAlpha(8)
+              : color.withAlpha(15),
           boxShadow: isOff
               ? null
               : [
@@ -646,20 +664,26 @@ class _ModePill extends StatelessWidget {
                   ),
                 ],
           border: Border.all(
-            color: isOff ? Colors.white.withAlpha(8) : color.withAlpha(40),
+            color: isOff
+                ? context.sukoonColors.textPrimary.withAlpha(8)
+                : color.withAlpha(40),
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(info.icon, size: 12, color: isOff ? kSwTextMuted : color),
+            Icon(
+              info.icon,
+              size: 12,
+              color: isOff ? context.sukoonColors.textMuted : color,
+            ),
             const SizedBox(width: 4),
             Text(
               context.l10n.salahModeLabel(mode),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: isOff ? kSwTextMuted : color,
+                color: isOff ? context.sukoonColors.textMuted : color,
                 letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.3),
               ),
             ),
@@ -696,7 +720,7 @@ class _AdjustPanel extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: Colors.white.withAlpha(5),
+          color: context.sukoonColors.textPrimary.withAlpha(5),
         ),
         child: Row(
           children: [
@@ -733,7 +757,9 @@ class _AdjustPanel extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: hasOffset ? kSwActive : kSwTextSecondary,
+                      color: hasOffset
+                          ? context.sukoonColors.success
+                          : context.sukoonColors.textSecondary,
                     ),
                   ),
                   if (hasOffset)
@@ -753,9 +779,9 @@ class _AdjustPanel extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
-                            color: kSwTextSecondary,
+                            color: context.sukoonColors.textSecondary,
                             decoration: TextDecoration.underline,
-                            decorationColor: kSwTextSecondary,
+                            decorationColor: context.sukoonColors.textSecondary,
                           ),
                         ),
                       ),
@@ -842,9 +868,13 @@ class _AdjBtnState extends State<_AdjBtn> with SingleTickerProviderStateMixin {
           height: 30,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            color: enabled ? Colors.white.withAlpha(12) : Colors.transparent,
+            color: enabled
+                ? context.sukoonColors.textPrimary.withAlpha(12)
+                : Colors.transparent,
             border: Border.all(
-              color: enabled ? Colors.white.withAlpha(8) : Colors.transparent,
+              color: enabled
+                  ? context.sukoonColors.textPrimary.withAlpha(8)
+                  : Colors.transparent,
             ),
           ),
           child: Center(
@@ -856,8 +886,8 @@ class _AdjBtnState extends State<_AdjBtn> with SingleTickerProviderStateMixin {
                   fontSize: widget.small ? 11 : 12,
                   fontWeight: FontWeight.w700,
                   color: enabled
-                      ? kSwTextPrimary.withAlpha(160)
-                      : kSwTextMuted.withAlpha(50),
+                      ? context.sukoonColors.textSecondary
+                      : context.sukoonColors.textMuted.withAlpha(50),
                 ),
               ),
             ),
@@ -892,7 +922,7 @@ class FastingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final displayLabel = l10n.prayerName(label);
-    final modeColor = kModeColors[mode] ?? kSwTextMuted;
+    final modeColor = kModeColors[mode] ?? context.sukoonColors.textMuted;
     final isActive = mode != 'off';
     final info = kFastingModes.firstWhere(
       (m) => m.key == mode,
@@ -908,14 +938,16 @@ class FastingRow extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(kSwRadius),
-        color: kSwCard,
+        color: context.sukoonColors.surface,
       ),
       child: Row(
         children: [
           Icon(
             icon,
             size: 16,
-            color: isActive ? kSwActive.withAlpha(160) : kSwTextMuted,
+            color: isActive
+                ? context.sukoonColors.success.withAlpha(160)
+                : context.sukoonColors.textMuted,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -933,7 +965,7 @@ class FastingRow extends StatelessWidget {
                       context,
                       0.8,
                     ),
-                    color: kSwTextMuted,
+                    color: context.sukoonColors.textMuted,
                   ),
                 ),
                 const SizedBox(height: 1),
@@ -942,7 +974,9 @@ class FastingRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: isActive ? kSwTextPrimary : kSwTextSecondary,
+                    color: isActive
+                        ? context.sukoonColors.textPrimary
+                        : context.sukoonColors.textSecondary,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -967,14 +1001,14 @@ class FastingRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 color: isActive
                     ? modeColor.withAlpha(15)
-                    : Colors.white.withAlpha(8),
+                    : context.sukoonColors.textPrimary.withAlpha(8),
                 boxShadow: isActive
                     ? [BoxShadow(color: modeColor.withAlpha(15), blurRadius: 8)]
                     : null,
                 border: Border.all(
                   color: isActive
                       ? modeColor.withAlpha(40)
-                      : Colors.white.withAlpha(10),
+                      : context.sukoonColors.textPrimary.withAlpha(10),
                 ),
               ),
               child: Row(
@@ -983,7 +1017,9 @@ class FastingRow extends StatelessWidget {
                   Icon(
                     info.icon,
                     size: 12,
-                    color: isActive ? modeColor : kSwTextMuted,
+                    color: isActive
+                        ? modeColor
+                        : context.sukoonColors.textMuted,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -995,7 +1031,9 @@ class FastingRow extends StatelessWidget {
                         context,
                         0.3,
                       ),
-                      color: isActive ? modeColor : kSwTextMuted,
+                      color: isActive
+                          ? modeColor
+                          : context.sukoonColors.textMuted,
                     ),
                   ),
                 ],
@@ -1032,7 +1070,11 @@ class SettingsPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final col = iconColor ?? (active ? kSwActive : kSwTextMuted);
+    final col =
+        iconColor ??
+        (active
+            ? context.sukoonColors.success
+            : context.sukoonColors.textMuted);
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -1040,7 +1082,9 @@ class SettingsPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
-          color: active ? Colors.white.withAlpha(10) : Colors.transparent,
+          color: active
+              ? context.sukoonColors.textPrimary.withAlpha(10)
+              : Colors.transparent,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1055,7 +1099,9 @@ class SettingsPill extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                  color: active ? kSwTextPrimary : kSwTextSecondary,
+                  color: active
+                      ? context.sukoonColors.textPrimary
+                      : context.sukoonColors.textSecondary,
                 ),
               ),
             ),
@@ -1066,7 +1112,7 @@ class SettingsPill extends StatelessWidget {
                   ? Icons.keyboard_arrow_up_rounded
                   : Icons.keyboard_arrow_down_rounded,
               size: 12,
-              color: kSwTextMuted,
+              color: context.sukoonColors.textMuted,
             ),
           ],
         ),
@@ -1084,7 +1130,7 @@ class SettingsDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 18, color: kSwDivider);
+    return Container(width: 1, height: 18, color: context.sukoonColors.border);
   }
 }
 
@@ -1117,12 +1163,12 @@ class AsrOption extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             color: selected
-                ? kSwActive.withAlpha(14)
-                : Colors.white.withAlpha(4),
+                ? context.sukoonColors.success.withAlpha(14)
+                : context.sukoonColors.textPrimary.withAlpha(4),
             border: Border.all(
               color: selected
-                  ? kSwActive.withAlpha(45)
-                  : Colors.white.withAlpha(8),
+                  ? context.sukoonColors.success.withAlpha(45)
+                  : context.sukoonColors.textPrimary.withAlpha(8),
             ),
           ),
           child: Row(
@@ -1132,7 +1178,9 @@ class AsrOption extends StatelessWidget {
                     ? Icons.radio_button_checked
                     : Icons.radio_button_unchecked,
                 size: 14,
-                color: selected ? kSwActive : kSwTextMuted,
+                color: selected
+                    ? context.sukoonColors.success
+                    : context.sukoonColors.textMuted,
               ),
               const SizedBox(width: 8),
               Column(
@@ -1143,14 +1191,18 @@ class AsrOption extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: selected ? kSwTextPrimary : kSwTextSecondary,
+                      color: selected
+                          ? context.sukoonColors.textPrimary
+                          : context.sukoonColors.textSecondary,
                     ),
                   ),
                   Text(
                     sublabel,
                     style: TextStyle(
                       fontSize: 9,
-                      color: selected ? kSwActive.withAlpha(120) : kSwTextMuted,
+                      color: selected
+                          ? context.sukoonColors.success.withAlpha(120)
+                          : context.sukoonColors.textMuted,
                     ),
                   ),
                 ],
@@ -1182,9 +1234,13 @@ class NavArrow extends StatelessWidget {
         height: 32,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white.withAlpha(6),
+          color: context.sukoonColors.textPrimary.withAlpha(6),
         ),
-        child: Icon(icon, size: 18, color: kSwTextSecondary.withAlpha(160)),
+        child: Icon(
+          icon,
+          size: 18,
+          color: context.sukoonColors.textSecondary.withAlpha(160),
+        ),
       ),
     );
   }

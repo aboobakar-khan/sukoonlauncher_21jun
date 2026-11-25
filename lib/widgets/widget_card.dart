@@ -40,25 +40,29 @@ class WidgetCard extends ConsumerWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Colors.black.withValues(alpha: 0.85),
-              Colors.black.withValues(alpha: 0.75),
+              context.sukoonColors.surfaceRaised,
+              context.sukoonColors.surface,
             ],
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             // Theme-aware border with subtle glow effect
-            color: themeColor.color.withValues(alpha: 0.3),
-            width: 1.5,
+            color: context.sukoonColors.border,
+            width: 1,
           ),
           // Soft shadow for card elevation
           boxShadow: [
             BoxShadow(
-              color: themeColor.color.withValues(alpha: 0.15),
+              color: themeColor.color.withValues(
+                alpha: context.sukoonColors.isLight ? 0.035 : 0.15,
+              ),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.4),
+              color: Colors.black.withValues(
+                alpha: context.sukoonColors.isLight ? 0.035 : 0.4,
+              ),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -81,12 +85,19 @@ class WidgetCard extends ConsumerWidget {
                     ],
                   ).createShader(bounds),
                   child: Text(
-                    ArabicTextUtils.isRtl(context) ? title : title.toUpperCase(),
+                    ArabicTextUtils.isRtl(context)
+                        ? title
+                        : title.toUpperCase(),
                     style: TextStyle(
                       fontSize: 12,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 2),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        2,
+                      ),
                       fontWeight: FontWeight.w600,
-                      color: Colors.white, // Will be masked by gradient
+                      color: context
+                          .sukoonColors
+                          .textPrimary, // Will be masked by gradient
                     ),
                   ),
                 ),
@@ -231,7 +242,10 @@ class EmptyCardState extends ConsumerWidget {
                       style: TextStyle(
                         color: themeColor.color.withValues(alpha: 0.7),
                         fontSize: 13,
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.2),
+                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                          context,
+                          1.2,
+                        ),
                         fontWeight: FontWeight.w600,
                       ),
                     ),

@@ -12,11 +12,18 @@ class DhikrSummaryWidget extends ConsumerWidget {
   const DhikrSummaryWidget({super.key});
 
   static const List<String> _dhikrNames = [
-    'SubhanAllah', 'Alhamdulillah', 'Allahu Akbar',
-    'La ilaha illallah', 'Astaghfirullah', 'SubhanAllahi wa bihamdihi',
-    'SubhanAllahil Azeem', 'La hawla wa la quwwata illa billah',
-    'HasbunAllahu wa ni\'mal wakeel', 'Allahumma salli ala Muhammad',
-    'La ilaha illallahu wahdahu...', 'Rabbighfirli wa tub alayya',
+    'SubhanAllah',
+    'Alhamdulillah',
+    'Allahu Akbar',
+    'La ilaha illallah',
+    'Astaghfirullah',
+    'SubhanAllahi wa bihamdihi',
+    'SubhanAllahil Azeem',
+    'La hawla wa la quwwata illa billah',
+    'HasbunAllahu wa ni\'mal wakeel',
+    'Allahumma salli ala Muhammad',
+    'La ilaha illallahu wahdahu...',
+    'Rabbighfirli wa tub alayya',
   ];
 
   @override
@@ -25,7 +32,8 @@ class DhikrSummaryWidget extends ConsumerWidget {
     final tasbih = ref.watch(tasbihProvider);
     final progress = tasbih.currentCount / tasbih.targetCount;
     final done = tasbih.currentCount >= tasbih.targetCount;
-    final currentDhikr = _dhikrNames[tasbih.selectedDhikrIndex % _dhikrNames.length];
+    final currentDhikr =
+        _dhikrNames[tasbih.selectedDhikrIndex % _dhikrNames.length];
 
     return GestureDetector(
       onTap: () {
@@ -36,10 +44,16 @@ class DhikrSummaryWidget extends ConsumerWidget {
               return FadeTransition(
                 opacity: anim,
                 child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.04),
-                    end: Offset.zero,
-                  ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+                  position:
+                      Tween<Offset>(
+                        begin: const Offset(0, 0.04),
+                        end: Offset.zero,
+                      ).animate(
+                        CurvedAnimation(
+                          parent: anim,
+                          curve: Curves.easeOutCubic,
+                        ),
+                      ),
                   child: child,
                 ),
               );
@@ -52,10 +66,10 @@ class DhikrSummaryWidget extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.03),
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.12),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.12),
           ),
         ),
         child: Column(
@@ -76,7 +90,10 @@ class DhikrSummaryWidget extends ConsumerWidget {
                 if (tasbih.streakDays > 0) ...[
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: themeColor.color.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
@@ -84,7 +101,11 @@ class DhikrSummaryWidget extends ConsumerWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.local_fire_department_rounded, size: 10, color: themeColor.color.withValues(alpha: 0.7)),
+                        Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 10,
+                          color: themeColor.color.withValues(alpha: 0.7),
+                        ),
                         const SizedBox(width: 3),
                         Text(
                           '${tasbih.streakDays}',
@@ -145,15 +166,17 @@ class DhikrSummaryWidget extends ConsumerWidget {
                             painter: _MiniArcPainter(
                               progress: math.min(progress, 1.0),
                               bgColor: themeColor.color.withValues(alpha: 0.1),
-                              fgColor: done ? const Color(0xFF4CAF50) : themeColor.color,
+                              fgColor: done
+                                  ? context.sukoonColors.success
+                                  : themeColor.color,
                               stroke: 3,
                             ),
                           ),
                           if (done)
-                            const Icon(
+                            Icon(
                               Icons.check_rounded,
                               size: 20,
-                              color: Color(0xFF4CAF50),
+                              color: context.sukoonColors.success,
                             ),
                         ],
                       ),
@@ -165,8 +188,8 @@ class DhikrSummaryWidget extends ConsumerWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                         color: done
-                            ? const Color(0xFF4CAF50)
-                            : Colors.white.withValues(alpha: 0.75),
+                            ? context.sukoonColors.success
+                            : context.sukoonColors.textPrimary,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -194,7 +217,9 @@ class DhikrSummaryWidget extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: themeColor.color.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: themeColor.color.withValues(alpha: 0.12)),
+                border: Border.all(
+                  color: themeColor.color.withValues(alpha: 0.12),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -210,7 +235,7 @@ class DhikrSummaryWidget extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: Colors.white.withValues(alpha: 0.75),
+                      color: context.sukoonColors.textPrimary,
                     ),
                   ),
                   if (done) ...[
@@ -220,7 +245,7 @@ class DhikrSummaryWidget extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF4CAF50).withValues(alpha: 0.8),
+                        color: context.sukoonColors.success,
                       ),
                     ),
                   ],

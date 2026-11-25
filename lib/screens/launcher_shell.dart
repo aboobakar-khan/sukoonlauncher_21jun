@@ -23,6 +23,8 @@ import 'widget_dashboard_screen.dart';
 import 'app_list_screen.dart';
 import 'productivity_hub_screen.dart';
 import '../features/quran/screens/surah_list_screen.dart';
+import '../features/quran/screens/app_theme_screen.dart';
+import '../widgets/religious_content_notice.dart';
 import '../features/hadith_dua/screens/minimalist_hadith_screen.dart';
 import '../features/hadith_dua/screens/minimalist_dua_screen.dart';
 import '../features/islamic_library/screens/book_home_screen.dart';
@@ -243,7 +245,7 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
   bool _animRunning = false;
   bool _offlineInitialized = false;
   bool _hasShownLauncherPrompt = false; // Only show once per session
-  int _yearDotsKey = 0; // Increments on resume to refresh year dots
+  static const int _yearDotsKey = 0;
 
   /// Tracks the previous page for snap-to-home direction detection.
   // ignore: unused_field
@@ -442,6 +444,14 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
     }
 
     if (state == AppLifecycleState.resumed) {
+      final activeKahf = ref.read(zenModeProvider);
+      if (activeKahf.isActive && !activeKahf.hasExpired) {
+        // A system Home gesture or pinning dialog must not run the normal
+        // return-to-launcher flow and pop the active retreat route.
+        _lastPausedAt = null;
+        _wasScreenOff = false;
+        return;
+      }
       // ── COMING BACK ──
       final pauseDuration = _lastPausedAt != null
           ? DateTime.now().difference(_lastPausedAt!)
@@ -511,19 +521,6 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
       // away (permission dialog, share sheet, etc). Do nothing — keep
       // the exact page and route state they had before.
 
-      // Schedule non-critical visual updates for AFTER the first frame.
-      // These don't affect interactivity, so they can wait.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-
-        // Refresh year dots wallpaper ONLY if that wallpaper is active.
-        // Avoids triggering a full shell rebuild (all 5 pages) on every resume.
-        final currentWallpaper = ref.read(wallpaperProvider);
-        if (currentWallpaper == WallpaperType.yearDots && mounted) {
-          setState(() => _yearDotsKey++);
-        }
-      });
-
       // Skip the platform channel call entirely while a page animation is
       // running — the async round-trip would queue behind the animation and
       // add latency to gesture recognition on the very next frame.
@@ -553,7 +550,7 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
 
   /// Poll native for pending timer events (either times_up or prompt_timer).
   Future<void> _checkNativeTimers() async {
-    if (!mounted) return;
+    if (!mounted || ref.read(zenModeProvider).isActive) return;
 
     final screenTimeState = ref.read(screenTimeProvider);
     if (!screenTimeState.featureEnabled) {
@@ -593,9 +590,6 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
             ref
                 .read(screenTimeProvider.notifier)
                 .startSession(packageName, appName, minutes);
-            _launchPkg(packageName);
-          } else if (minutes == 0) {
-            // "Open without a limit" → open it this once, no session.
             _launchPkg(packageName);
           }
           // minutes == null → dismissed; stay on Sukoon.
@@ -713,6 +707,8 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
   /// shell and no sub-routes are open.
   void _goHome({bool popRoutes = false}) {
     if (!mounted) return;
+    final zen = ref.read(zenModeProvider);
+    if (zen.isActive && !zen.hasExpired) return;
 
     // Pop any pushed sub-routes (Settings, Prayer screen, etc.) first
     if (popRoutes && Navigator.of(context).canPop()) {
@@ -816,12 +812,12 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
   }
 
   Future<void> _checkDefaultLauncher() async {
-    if (_hasShownLauncherPrompt) return;
+    if (_hasShownLauncherPrompt || ref.read(zenModeProvider).isActive) return;
     try {
       final isDefault =
           await _launcherChannel.invokeMethod<bool>('isDefaultLauncher') ??
           false;
-      if (!isDefault && mounted) {
+      if (!isDefault && mounted && !ref.read(zenModeProvider).isActive) {
         _hasShownLauncherPrompt = true;
         _showDefaultLauncherDialog();
       }
@@ -836,7 +832,7 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
       context: context,
       barrierDismissible: true,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
@@ -855,19 +851,21 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
             Expanded(
               child: Text(
                 context.l10n.launcherDefaultTitle,
-                style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
+                style: TextStyle(
+                  color: context.sukoonColors.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
             ),
           ],
         ),
         content: Text(
           context.l10n.launcherDefaultBody,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.6),
+            color: (context.sukoonColors.isLight
+                ? context.sukoonColors.textSecondary
+                : context.sukoonColors.textPrimary.withValues(alpha: 0.6)),
             fontSize: 14,
             height: 1.5,
           ),
@@ -878,7 +876,9 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
             child: Text(
               context.l10n.commonLater,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: (context.sukoonColors.isLight
+                    ? context.sukoonColors.textSecondary
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.35)),
                 fontSize: 14,
               ),
             ),
@@ -912,6 +912,7 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
   /// Start/stop gradient animation based on wallpaper type
   void _syncAnimController(WallpaperType wallpaper) {
     final needsAnimation =
+        !context.sukoonColors.isLight &&
         wallpaper != WallpaperType.black &&
         wallpaper != WallpaperType.customImage &&
         wallpaper != WallpaperType.islamicNamazMat &&
@@ -919,7 +920,7 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
         wallpaper != WallpaperType.islamicFlag &&
         wallpaper != WallpaperType.islamicQuranDark &&
         wallpaper != WallpaperType.yearDots;
-    
+
     if (needsAnimation && !_animRunning) {
       _animController.repeat(reverse: true);
       _animRunning = true;
@@ -965,12 +966,7 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
       }
     });
 
-    final wallpaper = ref.watch(wallpaperProvider);
-    
-    // Use the selected wallpaper directly
-
-    // Start/stop gradient animation based on wallpaper type (saves GPU when not needed)
-    _syncAnimController(wallpaper);
+    _syncAnimController(WallpaperType.black);
 
     // ── Asymmetric touch slop for clean gesture-arena disambiguation ──
     //
@@ -990,12 +986,12 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
     // Wraps a single PageView page: restores the base (inner) touch slop and
     // strips overscroll glow/stretch on its vertical scrollables.
     Widget pageContent(Widget child) => MediaQuery(
-          data: mq,
-          child: ScrollConfiguration(
-            behavior: const _PageInnerScrollBehavior(),
-            child: child,
-          ),
-        );
+      data: mq,
+      child: ScrollConfiguration(
+        behavior: const _PageInnerScrollBehavior(),
+        child: child,
+      ),
+    );
 
     // Back button: navigate to Home page. If already on Home, do nothing.
     return PopScope(
@@ -1028,7 +1024,7 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
         body: Stack(
           children: [
             // Background
-            _buildBackground(wallpaper),
+            _buildBackground(),
 
             // ── Ballistic-kill layer ──
             //
@@ -1048,7 +1044,7 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
             // On PointerDownEvent it checks if the PageView's ScrollPosition
             // is in a ballistic settle phase. If so, it force-jumps to the
             // current pixel offset — which internally calls goIdle() on the
-            // ScrollPosition, converting BallisticScrollActivity → 
+            // ScrollPosition, converting BallisticScrollActivity →
             // IdleScrollActivity. The gesture arena is now empty before any
             // gesture recognizer even sees the pointer.
             //
@@ -1077,7 +1073,7 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
                       RepaintBoundary(
                         child: IslamicHubScreen(
                           pageController: _pageController,
-                    ),
+                        ),
                       ),
                     ),
                     pageContent(
@@ -1147,7 +1143,15 @@ class _LauncherShellState extends ConsumerState<LauncherShell>
     );
   }
 
-  Widget _buildBackground(WallpaperType wallpaper) {
+  Widget _buildBackground() => _buildDarkBackground(WallpaperType.black);
+
+  Widget _buildDarkBackground(WallpaperType wallpaper) {
+    if (context.sukoonColors.isLight || wallpaper == WallpaperType.black) {
+      return Positioned.fill(
+        child: ColoredBox(color: context.sukoonColors.background),
+      );
+    }
+
     // Year dots wallpaper — static, no gradient
     if (wallpaper == WallpaperType.yearDots) {
       final accent = ref.read(themeColorProvider).color;
@@ -1520,79 +1524,75 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // ── Theme-aware colors (accent follows the selected Islamic palette) ──
-    // The hub sits over the launcher wallpaper — always dark backdrop.
-    // We always pull from the DARK variant of the selected palette so the
-    // accent color correctly reflects the theme (e.g. Catppuccin → purple,
-    // Tokyo Night → blue) regardless of the light/dark reading mode.
-    final master = ref.watch(masterThemeProvider);
-    final mode   = ref.watch(islamicThemeProvider);
-    final darkColors = master.colorsFor(IslamicThemeMode.dark);
-    final hubGreen = darkColors.green; // palette's primary hue
-
-    // Light mode adds a slightly warmer, lighter overlay on the wallpaper;
-    // dark mode keeps the deep translucent scrim.
-    final overlayAlpha = mode == IslamicThemeMode.light ? 0.28 : 0.18;
+    final colors = context.sukoonColors;
+    final hubGreen = colors.accent;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
-        color: Colors.black.withValues(alpha: overlayAlpha),
+        color: colors.isLight
+            ? colors.background
+            : Colors.black.withValues(alpha: 0.18),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                  // ── Header ──────────────────────────────────────────────
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 24, 0, 6),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
+                // ── Header ──────────────────────────────────────────────
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 24, 0, 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
                               _prayerContextLabel(l10n),
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.82),
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w300,
+                              style: TextStyle(
+                                color: context.sukoonColors.textPrimary
+                                    .withValues(alpha: 0.82),
+                                fontSize: 20,
+                                fontWeight: FontWeight.w300,
                                 letterSpacing:
                                     ArabicTextUtils.safeLetterSpacing(
                                       context,
                                       -0.5,
                                     ),
-                                  height: 1.25,
-                                ),
+                                height: 1.25,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        // Arabic ligature — decorative, matches palette accent
-                        Text(
-                          'بِسْمِ اللَّهِ',
-                          style: TextStyle(
-                            color: hubGreen.withValues(alpha: 0.45),
-                            fontSize: 15,
-                            fontFamily: 'Amiri',
-                          ),
+                      ),
+                      // Arabic ligature — decorative, matches palette accent
+                      Text(
+                        'بِسْمِ اللَّهِ',
+                        style: TextStyle(
+                          color: hubGreen.withValues(alpha: 0.45),
+                          fontSize: 15,
+                          fontFamily: 'Amiri',
                         ),
-                        const SizedBox(width: 12),
-                        IconButton(
+                      ),
+                      const SizedBox(width: 12),
+                      IconButton(
                         tooltip: l10n.islamicHubLibraryThemeTooltip,
-                          onPressed: () => _showThemePicker(context),
-                          icon: Icon(
-                            Icons.palette_rounded,
-                            size: 20,
-                            color: Colors.white.withValues(alpha: 0.4),
-                          ),
+                        onPressed: () => _showThemePicker(context),
+                        icon: Icon(
+                          Icons.palette_rounded,
+                          size: 20,
+                          color: (context.sukoonColors.isLight
+                              ? context.sukoonColors.textSecondary
+                              : context.sukoonColors.textPrimary.withValues(
+                                  alpha: 0.4,
+                                )),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
+                ),
 
                 const SizedBox(height: 14),
 
@@ -1609,7 +1609,11 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                       Text(
                         l10n.islamicHubSectionLibrary,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.25),
+                          color: (context.sukoonColors.isLight
+                              ? context.sukoonColors.textSecondary
+                              : context.sukoonColors.textPrimary.withValues(
+                                  alpha: 0.25,
+                                )),
                           fontSize: 9,
                           fontWeight: FontWeight.w700,
                           letterSpacing: ArabicTextUtils.safeLetterSpacing(
@@ -1622,7 +1626,9 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                       Expanded(
                         child: Container(
                           height: 0.5,
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: context.sukoonColors.textPrimary.withValues(
+                            alpha: 0.08,
+                          ),
                         ),
                       ),
                     ],
@@ -1655,8 +1661,8 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                         sublabel: l10n.islamicHubDuaSubtitle,
                         accentColor: hubGreen,
                         onTap: () => Navigator.push(
-                            context,
-                            SmoothForwardRoute(
+                          context,
+                          SmoothForwardRoute(
                             child: _IslamicSubScreen(
                               title: l10n.islamicHubDuaScreenTitle,
                               child: const MinimalistDuaScreen(),
@@ -1675,9 +1681,9 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                         onTap: () {
                           ref.read(hadithNavDepthProvider.notifier).state = 0;
                           Navigator.push(
-                              context,
-                              SmoothForwardRoute(
-                                  child: _IslamicSubScreen(
+                            context,
+                            SmoothForwardRoute(
+                              child: _IslamicSubScreen(
                                 title: l10n.islamicHubHadithTitle,
                                 child: const MinimalistHadithScreen(),
                               ),
@@ -1694,7 +1700,7 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
                         sublabel: l10n.islamicHubSeerahSubtitle,
                         accentColor: hubGreen,
                         onTap: () => Navigator.push(
-                            context,
+                          context,
                           SmoothForwardRoute(child: const BookHomeScreen()),
                         ),
                       ),
@@ -1710,191 +1716,11 @@ class _IslamicHubScreenState extends ConsumerState<IslamicHubScreen> {
   }
 
   void _showThemePicker(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFF121212),
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 36),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n.islamicThemeModalTitle,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                context.l10n.islamicThemeModalSubtitle,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Consumer(
-                builder: (context, ref, _) {
-                final master = ref.watch(masterThemeProvider);
-                final mode = ref.watch(islamicThemeProvider);
-                final darkColors = master.colorsFor(IslamicThemeMode.dark);
-                final accent = darkColors.accent;
-                return _ThemePickerRow(
-                  accent: accent,
-                  currentMaster: master,
-                  currentMode: mode,
-                    onSelectMaster: (t) =>
-                        ref.read(masterThemeProvider.notifier).select(t),
-                    onToggleMode: () =>
-                        ref.read(islamicThemeProvider.notifier).toggle(),
-                );
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
+    Navigator.of(
+      context,
+    ).push(SmoothForwardRoute(child: const AppThemeScreen()));
   }
 }
-
-// ── Inline Theme Picker Row ───────────────────────────────────────────────────
-// Shows palette dots (one per MasterTheme) + a light/dark segmented toggle
-// inline in the Islamic Hub — no need to dig into settings.
-
-class _ThemePickerRow extends StatelessWidget {
-  final Color accent;
-  final MasterTheme currentMaster;
-  final IslamicThemeMode currentMode;
-  final ValueChanged<MasterTheme> onSelectMaster;
-  final VoidCallback onToggleMode;
-
-  const _ThemePickerRow({
-    required this.accent,
-    required this.currentMaster,
-    required this.currentMode,
-    required this.onSelectMaster,
-    required this.onToggleMode,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 2),
-      child: Row(
-        children: [
-          // ── Palette dots ──────────────────────────────────────
-          Expanded(
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: MasterTheme.values.map((theme) {
-                final def = kMasterThemes[theme]!;
-                final isSelected = theme == currentMaster;
-                return Semantics(
-                  label: def.label,
-                  button: true,
-                  selected: isSelected,
-                  child: GestureDetector(
-                    onTap: () => onSelectMaster(theme),
-                    behavior: HitTestBehavior.opaque,
-                    child: SizedBox.square(
-                      dimension: 48,
-                      child: Center(
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          width: isSelected ? 28 : 20,
-                          height: isSelected ? 28 : 20,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: RadialGradient(
-                              colors: [def.dots[0], def.dots[1]],
-                            ),
-                            border: Border.all(
-                              color: Colors.white.withValues(
-                                alpha: isSelected ? 0.60 : 0.12,
-                              ),
-                              width: isSelected ? 2 : 1,
-                            ),
-                            boxShadow: isSelected
-                                ? [
-                                    BoxShadow(
-                                      color: def.dots.first.withValues(
-                                        alpha: 0.45,
-                                      ),
-                                      blurRadius: 8,
-                                      spreadRadius: 1,
-                                    ),
-                                  ]
-                                : [],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-
-          // ── Light / Dark toggle pill ───────────────────────────
-          GestureDetector(
-            onTap: onToggleMode,
-            behavior: HitTestBehavior.opaque,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                color: accent.withValues(alpha: 0.10),
-                border: Border.all(
-                  color: accent.withValues(alpha: 0.25),
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    currentMode == IslamicThemeMode.light
-                        ? Icons.light_mode_rounded
-                        : Icons.dark_mode_rounded,
-                    size: 14,
-                    color: accent.withValues(alpha: 0.75),
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    currentMode == IslamicThemeMode.light
-                        ? context.l10n.themeModeLight
-                        : context.l10n.themeModeDark,
-                    style: TextStyle(
-                      color: accent.withValues(alpha: 0.75),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
-                        context,
-                        0.2,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Wisdom Widget ────────────────────────────────────────────────────
 
 class _WisdomWidget extends ConsumerStatefulWidget {
   const _WisdomWidget();
@@ -1930,7 +1756,7 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
   void _showDetail(BuildContext ctx, WisdomEntry e, IslamicThemeColors tc) {
     final accent = tc.accent;
     final l10n = ctx.l10n;
-    
+
     showModalBottomSheet(
       context: ctx,
       isScrollControlled: true,
@@ -1954,7 +1780,9 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
+                    color: context.sukoonColors.textPrimary.withValues(
+                      alpha: 0.12,
+                    ),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1972,14 +1800,22 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
                         _pill(
                           sheetCtx,
                           e.sourceType,
-                          Colors.white.withValues(alpha: 0.3),
+                          (context.sukoonColors.isLight
+                              ? context.sukoonColors.textSecondary
+                              : context.sukoonColors.textPrimary.withValues(
+                                  alpha: 0.3,
+                                )),
                         ),
                         const Spacer(),
                         if (e.hadithReference != null)
                           Text(
                             e.hadithReference!,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.20),
+                            style: TextStyle(
+                              color: (context.sukoonColors.isLight
+                                  ? context.sukoonColors.textSecondary
+                                  : context.sukoonColors.textPrimary.withValues(
+                                      alpha: 0.20,
+                                    )),
                               fontSize: 9,
                               letterSpacing: ArabicTextUtils.safeLetterSpacing(
                                 sheetCtx,
@@ -1991,6 +1827,10 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
                     ),
                     const SizedBox(height: 16),
                     // Quote
+                    ReligiousContentNotice.source(
+                      language: 'en',
+                      color: tc.textSecondary,
+                    ),
                     Text(
                       '\u201c${e.wisdom}\u201d',
                       style: TextStyle(
@@ -2020,7 +1860,11 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
                     Text(
                       e.knownAs,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.22),
+                        color: (context.sukoonColors.isLight
+                            ? context.sukoonColors.textSecondary
+                            : context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.22,
+                              )),
                         fontSize: 12,
                       ),
                     ),
@@ -2077,22 +1921,22 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
   }
 
   Widget _pill(BuildContext context, String label, Color color) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5),
-          color: color.withValues(alpha: 0.10),
-          border: Border.all(color: color.withValues(alpha: 0.18)),
-        ),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(5),
+      color: color.withValues(alpha: 0.10),
+      border: Border.all(color: color.withValues(alpha: 0.18)),
+    ),
     child: Text(
       label,
       style: TextStyle(
-          color: color.withValues(alpha: 0.80),
+        color: color.withValues(alpha: 0.80),
         fontSize: 9,
         fontWeight: FontWeight.w600,
         letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.4),
       ),
     ),
-      );
+  );
 
   Widget _detailSection(
     BuildContext context,
@@ -2109,7 +1953,7 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
           Text(
             ArabicTextUtils.isRtl(context) ? title : title.toUpperCase(),
             style: TextStyle(
-            color: tc.accent,
+              color: tc.accent,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.2),
@@ -2119,9 +1963,9 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
           Text(
             body,
             style: TextStyle(
-            color: tc.textSecondary,
-            fontSize: 14.5,
-            height: 1.6,
+              color: tc.textSecondary,
+              fontSize: 14.5,
+              height: 1.6,
             ),
           ),
         ],
@@ -2163,8 +2007,10 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          color: Colors.white.withValues(alpha: 0.03),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
+          border: Border.all(
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.12),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2187,7 +2033,9 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
                 Icon(
                   Icons.more_horiz_rounded,
                   size: 16,
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.1,
+                  ),
                 ),
               ],
             ),
@@ -2195,8 +2043,8 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
             Container(
               height: 8,
               width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+              decoration: BoxDecoration(
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -2204,8 +2052,8 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
             Container(
               height: 8,
               width: 200,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+              decoration: BoxDecoration(
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -2213,8 +2061,8 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
             Container(
               height: 6,
               width: 80,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.03),
+              decoration: BoxDecoration(
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -2260,16 +2108,24 @@ class _WisdomWidgetState extends ConsumerState<_WisdomWidget>
                 Icon(
                   Icons.more_horiz_rounded,
                   size: 16,
-                  color: Colors.white.withValues(alpha: 0.3),
+                  color: (context.sukoonColors.isLight
+                      ? context.sukoonColors.textSecondary
+                      : context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.3,
+                        )),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             // Wisdom text — prominent
+            ReligiousContentNotice.source(
+              language: 'en',
+              color: tc.textSecondary,
+            ),
             Text(
               e.wisdom,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.88),
+                color: context.sukoonColors.textPrimary.withValues(alpha: 0.88),
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
                 height: 1.55,
@@ -2366,7 +2222,9 @@ class _QuranHeroCardState extends State<_QuranHeroCard> {
                     Text(
                       context.l10n.islamicHubQuranTitle,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.95),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.95,
+                        ),
                         fontSize: 19,
                         fontWeight: FontWeight.w500,
                         letterSpacing: ArabicTextUtils.safeLetterSpacing(
@@ -2379,7 +2237,11 @@ class _QuranHeroCardState extends State<_QuranHeroCard> {
                     Text(
                       context.l10n.islamicHubQuranSubtitle,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.35),
+                        color: (context.sukoonColors.isLight
+                            ? context.sukoonColors.textSecondary
+                            : context.sukoonColors.textPrimary.withValues(
+                                alpha: 0.35,
+                              )),
                         fontSize: 12,
                         letterSpacing: ArabicTextUtils.safeLetterSpacing(
                           context,
@@ -2446,9 +2308,9 @@ class _SmallHubCardState extends State<_SmallHubCard> {
           padding: const EdgeInsets.fromLTRB(16, 28, 16, 28),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            color: Colors.white.withValues(alpha: 0.04),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.04),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.15),
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.15),
               width: 1.2,
             ),
           ),
@@ -2472,12 +2334,14 @@ class _SmallHubCardState extends State<_SmallHubCard> {
               const SizedBox(height: 14),
               Text(
                 widget.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.95),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.95,
+                  ),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
                   letterSpacing: ArabicTextUtils.safeLetterSpacing(
                     context,
                     -0.2,
@@ -2487,11 +2351,15 @@ class _SmallHubCardState extends State<_SmallHubCard> {
               const SizedBox(height: 3),
               Text(
                 widget.sublabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.35),
-                      fontSize: 11,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: (context.sukoonColors.isLight
+                      ? context.sukoonColors.textSecondary
+                      : context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.35,
+                        )),
+                  fontSize: 11,
                   letterSpacing: ArabicTextUtils.safeLetterSpacing(
                     context,
                     0.1,
@@ -2616,16 +2484,16 @@ class _TransientPageIndicatorState extends State<_TransientPageIndicator> {
 
   void _onScroll() {
     if (!widget.pageController.hasClients) return;
-    
+
     final page = widget.pageController.page ?? widget.homeIndex.toDouble();
-    
+
     // Only show if actually moving (more than a tiny jitter) and not strictly on the home page
     final distFromHome = (page - widget.homeIndex).abs();
     if ((page - _lastPage).abs() > 0.005 && distFromHome > 0.05) {
       if (!_isVisible) {
         setState(() => _isVisible = true);
       }
-      
+
       _hideTimer?.cancel();
       _hideTimer = Timer(const Duration(milliseconds: 1500), () {
         if (mounted) setState(() => _isVisible = false);
@@ -2646,7 +2514,7 @@ class _TransientPageIndicatorState extends State<_TransientPageIndicator> {
             final page = widget.pageController.hasClients
                 ? (widget.pageController.page ?? widget.homeIndex.toDouble())
                 : widget.homeIndex.toDouble();
-                
+
             return Row(
               mainAxisSize: MainAxisSize.min,
               children: List.generate(5, (i) {
@@ -2655,7 +2523,7 @@ class _TransientPageIndicatorState extends State<_TransientPageIndicator> {
                 final dotOpacity = isActive
                     ? 1.0
                     : (1.0 - dist.clamp(0.0, 1.0)) * 0.25 + 0.12;
-                    
+
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -2665,7 +2533,9 @@ class _TransientPageIndicatorState extends State<_TransientPageIndicator> {
                     shape: BoxShape.circle,
                     color: isActive
                         ? widget.accentColor
-                        : Colors.white.withValues(alpha: dotOpacity * 0.8),
+                        : context.sukoonColors.textPrimary.withValues(
+                            alpha: dotOpacity * 0.8,
+                          ),
                   ),
                 );
               }),

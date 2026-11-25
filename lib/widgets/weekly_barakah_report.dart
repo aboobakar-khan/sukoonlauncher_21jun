@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import '../l10n/dashboard_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,12 +43,15 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
   bool _isLoading = true;
 
   // Color system
-  static const Color _primaryGreen = Color(0xFFC2A366);
-  static const Color _spiritualGold = Color(0xFFFFD93D);
-  static const Color _calmTeal = Color(0xFF26A69A);
-  static const Color _lavender = Color(0xFFA855F7);
-  static const Color _cardBg = Color(0xFF161B22);
-  static const Color _deepBlack = Color(0xFF0D1117);
+  Color get _spiritualGold => context.sukoonColors.isLight
+      ? const Color(0xFF80601B)
+      : const Color(0xFFFFD93D);
+  Color get _calmTeal => context.sukoonColors.isLight
+      ? const Color(0xFF19766C)
+      : const Color(0xFF26A69A);
+  Color get _lavender => context.sukoonColors.isLight
+      ? const Color(0xFF7C3EB5)
+      : const Color(0xFFA855F7);
 
   @override
   void initState() {
@@ -118,10 +122,10 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
 
   Color _getLevelColor() {
     if (_spiritualScore >= 80) return _spiritualGold;
-    if (_spiritualScore >= 60) return _primaryGreen;
+    if (_spiritualScore >= 60) return context.sukoonColors.accent;
     if (_spiritualScore >= 40) return _calmTeal;
     if (_spiritualScore >= 20) return _lavender;
-    return Colors.white.withValues(alpha: 0.5);
+    return context.sukoonColors.textSecondary;
   }
 
   Future<void> _shareReport() async {
@@ -158,8 +162,8 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
           end: Alignment.bottomRight,
           colors: [
             _getLevelColor().withValues(alpha: 0.1),
-            _cardBg,
-            _deepBlack,
+            context.sukoonColors.surface,
+            context.sukoonColors.background,
           ],
         ),
         borderRadius: BorderRadius.circular(20),
@@ -180,7 +184,7 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
           // Header with spiritual score
           _buildHeader(),
 
-          const Divider(height: 1, color: Color(0xFF21262D)),
+          Divider(height: 1, color: context.sukoonColors.surface),
 
           // Stats grid
           Padding(
@@ -203,7 +207,7 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
                         icon: '🕌',
                         value: _weeklyPrayers.toString(),
                         label: context.l10n.dashboardPrayers,
-                        color: _primaryGreen,
+                        color: context.sukoonColors.accent,
                       ),
                     ),
                   ],
@@ -251,19 +255,22 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(40),
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: context.sukoonColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF21262D)),
+        border: Border.all(color: context.sukoonColors.surface),
       ),
       child: Center(
         child: Column(
           children: [
-            CircularProgressIndicator(color: _primaryGreen, strokeWidth: 2),
+            CircularProgressIndicator(
+              color: context.sukoonColors.accent,
+              strokeWidth: 2,
+            ),
             const SizedBox(height: 16),
             Text(
               context.l10n.dashboardCalculatingBarakah,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -288,7 +295,9 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
                 child: CircularProgressIndicator(
                   value: _spiritualScore / 100,
                   strokeWidth: 6,
-                  backgroundColor: Colors.white.withValues(alpha: 0.08),
+                  backgroundColor: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.08,
+                  ),
                   valueColor: AlwaysStoppedAnimation(_getLevelColor()),
                 ),
               ),
@@ -306,7 +315,7 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
                   Text(
                     '/100',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.3),
+                      color: context.sukoonColors.textSecondary,
                       fontSize: 10,
                     ),
                   ),
@@ -328,7 +337,7 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
                     Text(
                       context.l10n.dashboardWeeklyBarakah,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: context.sukoonColors.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -409,7 +418,7 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
           Text(
             label,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: context.sukoonColors.textSecondary,
               fontSize: 11,
             ),
           ),
@@ -448,10 +457,7 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
           const SizedBox(width: 6),
           Text(
             context.l10n.dashboardKeepItGoing,
-            style: TextStyle(
-              color: _spiritualGold.withValues(alpha: 0.7),
-              fontSize: 12,
-            ),
+            style: TextStyle(color: _spiritualGold, fontSize: 12),
           ),
         ],
       ),
@@ -466,12 +472,16 @@ class _WeeklyBarakahReportState extends ConsumerState<WeeklyBarakahReport> {
         child: ElevatedButton.icon(
           onPressed: _shareReport,
           style: ElevatedButton.styleFrom(
-            backgroundColor: _primaryGreen.withValues(alpha: 0.15),
-            foregroundColor: _primaryGreen,
+            backgroundColor: context.sukoonColors.accent.withValues(
+              alpha: 0.15,
+            ),
+            foregroundColor: context.sukoonColors.accent,
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: _primaryGreen.withValues(alpha: 0.3)),
+              side: BorderSide(
+                color: context.sukoonColors.accent.withValues(alpha: 0.3),
+              ),
             ),
             elevation: 0,
           ),
@@ -518,7 +528,7 @@ class BarakahScoreBadge extends ConsumerWidget {
           Text(
             context.l10n.dashboardBarakahScore(score),
             style: TextStyle(
-              color: Color(0xFFC2A366),
+              color: context.sukoonColors.accent,
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),

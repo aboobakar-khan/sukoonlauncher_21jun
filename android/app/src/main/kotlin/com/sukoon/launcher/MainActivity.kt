@@ -63,6 +63,9 @@ class MainActivity : FlutterActivity() {
         // way to achieve this on all API levels (no window.statusBarColor needed).
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
+        // Remember a previous lock before its deadline check clears stale prefs.
+        kahfWindowEnabled = AppBlockerService.getPrefs(this)
+            .getBoolean(AppBlockerService.KEY_ZEN_MODE, false)
         handleZenLockIntent(intent)
         handleTimesUpIntent(intent)
         handlePromptTimerIntent(intent)
@@ -86,6 +89,7 @@ class MainActivity : FlutterActivity() {
 
     /** Tell Flutter to go to the home page when the home button is pressed. */
     private fun handleGoHomeIntent(intent: Intent?) {
+        if (AppBlockerService.isZenMode(this)) return
         val isHomeIntent = intent?.action == Intent.ACTION_MAIN &&
             intent.hasCategory(Intent.CATEGORY_HOME)
         if (!isHomeIntent) return
@@ -102,6 +106,10 @@ class MainActivity : FlutterActivity() {
 
     /** Handle notification hint tap — open notification feed */
     private fun handleNotificationFeedIntent(intent: Intent?) {
+        if (AppBlockerService.isZenMode(this)) {
+            intent?.removeExtra("open_notification_feed")
+            return
+        }
         if (intent?.getBooleanExtra("open_notification_feed", false) == true) {
             intent.removeExtra("open_notification_feed")
             Log.d("MainActivity", "Notification feed intent received")
@@ -141,8 +149,9 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun handleZenLockIntent(intent: Intent?) {
-        val zenLockActive = intent?.getBooleanExtra("zen_lock_active", false) ?: false
-        if (zenLockActive || AppBlockerService.isZenMode(this)) {
+        // Intent extras can outlive a session; only its saved deadline is authoritative.
+        if (AppBlockerService.isZenMode(this)) {
+            kahfWindowEnabled = true
             Log.d("MainActivity", "Zen lock intent received — showing over lock screen")
             // Ensure we display over the keyguard so the Zen countdown is visible
             // without requiring the user to unlock
@@ -266,10 +275,14 @@ class MainActivity : FlutterActivity() {
                             }
                         } else {
                             // No apps to block — stop the service to save battery,
-                            // UNLESS there's an active timer or Zen Mode running
+                            // UNLESS timers or Zen Mode still need the service
                             val hasTimedSession = AppBlockerService.getTimedSession(this) != null
+                            val hasTimerPackages =
+                                AppBlockerService.getTimerPackages(this).isNotEmpty()
                             val isZen = AppBlockerService.isZenMode(this)
-                            if (!hasTimedSession && !isZen && AppBlockerService.isEnabled(this)) {
+                            if (!hasTimedSession && !hasTimerPackages && !isZen &&
+                                AppBlockerService.isEnabled(this)
+                            ) {
                                 AppBlockerService.stop(this)
                                 Log.d("AppBlocker", "No blocked packages — service stopped to save battery")
                             } else {
@@ -285,6 +298,25 @@ class MainActivity : FlutterActivity() {
                     try {
                         val packages = call.argument<List<String>>("packages") ?: emptyList()
                         AppBlockerService.updateTimerPackages(this, packages.toSet())
+                        if (packages.isNotEmpty()) {
+                            if (!AppBlockerService.isEnabled(this)) {
+                                AppBlockerService.start(this)
+                            } else {
+                                AppBlockerService.getRunningInstance()?.refreshNotification()
+                            }
+                        } else {
+                            val hasBlockedApps =
+                                AppBlockerService.getBlockedPackages(this).isNotEmpty()
+                            val hasTimedSession = AppBlockerService.getTimedSession(this) != null
+                            val isZen = AppBlockerService.isZenMode(this)
+                            if (!hasBlockedApps && !hasTimedSession && !isZen &&
+                                AppBlockerService.isEnabled(this)
+                            ) {
+                                AppBlockerService.stop(this)
+                            } else {
+                                AppBlockerService.getRunningInstance()?.refreshNotification()
+                            }
+                        }
                         result.success(true)
                     } catch (e: Exception) {
                         result.error("UPDATE_ERROR", NativeAppLocale.text(this, R.string.native_error_generic), null)
@@ -331,7 +363,8 @@ class MainActivity : FlutterActivity() {
                 "setZenMode" -> {
                     try {
                         val active = call.argument<Boolean>("active") ?: false
-                        AppBlockerService.setZenMode(this, active)
+                        AppBlockerService.setZenMode(this, active,
+                            call.argument<Number>("endTimeMillis")?.toLong())
                         
                         if (active) {
                             // Ensure service is running for Zen Mode
@@ -1440,8 +1473,29 @@ class MainActivity : FlutterActivity() {
     // ════════════════════════════════════════════════════════════════
 
     private var lastPinRequest = -5000L
+    private var kahfWindowEnabled = false
+    private val kahfExpiryHandler = Handler(Looper.getMainLooper())
+    private val kahfExpiryCheck = object : Runnable {
+        override fun run() {
+            if (AppBlockerService.isZenMode(this@MainActivity)) {
+                val remaining = AppBlockerService.zenEndTimeMillis(this@MainActivity) -
+                    System.currentTimeMillis()
+                kahfExpiryHandler.postDelayed(this, remaining.coerceIn(1L, 10_000L))
+            } else {
+                disableZenLockScreen()
+                ZenLockScreenActivity.dismiss(this@MainActivity)
+            }
+        }
+    }
+
+    private fun watchKahfDeadline() {
+        kahfExpiryHandler.removeCallbacks(kahfExpiryCheck)
+        kahfExpiryHandler.post(kahfExpiryCheck)
+    }
 
     private fun requestKahfPin() {
+        if (!AppBlockerService.isZenMode(this) ||
+            getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
         val manager = getSystemService(android.app.ActivityManager::class.java)
         if (manager.lockTaskModeState != android.app.ActivityManager.LOCK_TASK_MODE_NONE) return
         val now = android.os.SystemClock.elapsedRealtime()
@@ -1459,6 +1513,9 @@ class MainActivity : FlutterActivity() {
      * Called once when Zen Mode is activated.
      */
     private fun enableZenLockScreen() {
+        if (!AppBlockerService.isZenMode(this)) return
+        kahfWindowEnabled = true
+        watchKahfDeadline()
         runOnUiThread {
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
@@ -1489,6 +1546,8 @@ class MainActivity : FlutterActivity() {
      * Restore normal lock screen behavior when Zen Mode ends.
      */
     private fun disableZenLockScreen() {
+        kahfExpiryHandler.removeCallbacks(kahfExpiryCheck)
+        kahfWindowEnabled = false
         runOnUiThread {
             try {
                 // Unpin screen
@@ -1527,7 +1586,7 @@ class MainActivity : FlutterActivity() {
 
     /**
      * Full immersive mode — hides status bar, navigation bar,
-     * and blocks all swipe gestures (notification bar, recent apps).
+     * while screen pinning, when accepted, limits task navigation.
      */
     private fun enterFullImmersive() {
         runOnUiThread {
@@ -1632,6 +1691,8 @@ class MainActivity : FlutterActivity() {
         }
 
         if (AppBlockerService.isZenMode(this)) {
+            kahfWindowEnabled = true
+            watchKahfDeadline()
             // Re-apply show-over-lock-screen flag (it can be lost after certain
             // system transitions on Samsung/Xiaomi devices)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
@@ -1650,7 +1711,15 @@ class MainActivity : FlutterActivity() {
             enterFullImmersive()
             
             requestKahfPin()
+        } else if (kahfWindowEnabled) {
+            // Release stale window/pinning flags after a process or timer expiry.
+            disableZenLockScreen()
         }
+    }
+
+    override fun onDestroy() {
+        kahfExpiryHandler.removeCallbacks(kahfExpiryCheck)
+        super.onDestroy()
     }
 
     // Removed onPause re-launch — it was causing screen wake-up loop.

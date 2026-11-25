@@ -10,7 +10,7 @@ import '../l10n/l10n.dart';
 import '../screens/dhikr_history_pro_dashboard_redesigned.dart';
 
 /// Dhikr Counter Widget — Clean Minimalist Redesign
-/// 
+///
 /// Principles:
 /// 1. Ultra-minimal — no visual noise, pure focus
 /// 2. Theme-consistent — adapts to light/dark mode
@@ -32,69 +32,102 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
   // Dhikr list perfectly aligned with Dhikr.presets in tasbih_provider
   static const List<Map<String, String>> _dhikrList = [
     {
-      'arabic': 'سُبْحَانَ اللَّهِ', 'transliteration': 'SubhanAllah',
-      'meaning': 'Glory be to Allah', 'virtue': 'A tree planted in Jannah',
+      'arabic': 'سُبْحَانَ اللَّهِ',
+      'transliteration': 'SubhanAllah',
+      'meaning': 'Glory be to Allah',
+      'virtue': 'A tree planted in Jannah',
     },
     {
-      'arabic': 'الْحَمْدُ لِلَّهِ', 'transliteration': 'Alhamdulillah',
-      'meaning': 'Praise be to Allah', 'virtue': 'Fills the scales',
+      'arabic': 'الْحَمْدُ لِلَّهِ',
+      'transliteration': 'Alhamdulillah',
+      'meaning': 'Praise be to Allah',
+      'virtue': 'Fills the scales',
     },
     {
-      'arabic': 'اللَّهُ أَكْبَرُ', 'transliteration': 'Allahu Akbar',
-      'meaning': 'Allah is the Greatest', 'virtue': 'Fills the heavens',
+      'arabic': 'اللَّهُ أَكْبَرُ',
+      'transliteration': 'Allahu Akbar',
+      'meaning': 'Allah is the Greatest',
+      'virtue': 'Fills the heavens',
     },
     {
-      'arabic': 'لَا إِلَٰهَ إِلَّا اللَّهُ', 'transliteration': 'La ilaha illallah',
-      'meaning': 'There is no god but Allah', 'virtue': 'Best of all dhikr',
+      'arabic': 'لَا إِلَٰهَ إِلَّا اللَّهُ',
+      'transliteration': 'La ilaha illallah',
+      'meaning': 'There is no god but Allah',
+      'virtue': 'Best of all dhikr',
     },
     {
-      'arabic': 'أَسْتَغْفِرُ اللَّهَ', 'transliteration': 'Astaghfirullah',
-      'meaning': 'I seek forgiveness from Allah', 'virtue': 'Sins forgiven like sea foam',
+      'arabic': 'أَسْتَغْفِرُ اللَّهَ',
+      'transliteration': 'Astaghfirullah',
+      'meaning': 'I seek forgiveness from Allah',
+      'virtue': 'Sins forgiven like sea foam',
     },
     {
-      'arabic': 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ', 'transliteration': 'Astaghfirullah al-Azeem',
-      'meaning': 'I seek forgiveness from Allah, the Mighty', 'virtue': 'Brings peace to the heart',
+      'arabic': 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ',
+      'transliteration': 'Astaghfirullah al-Azeem',
+      'meaning': 'I seek forgiveness from Allah, the Mighty',
+      'virtue': 'Brings peace to the heart',
     },
     {
-      'arabic': 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 'transliteration': 'SubhanAllahi wa bihamdihi',
-      'meaning': 'Glory and praise be to Allah', 'virtue': 'Beloved words to Allah — Muslim',
+      'arabic': 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+      'transliteration': 'SubhanAllahi wa bihamdihi',
+      'meaning': 'Glory and praise be to Allah',
+      'virtue': 'Beloved words to Allah — Muslim',
     },
     {
-      'arabic': 'سُبْحَانَ اللَّهِ الْعَظِيمِ', 'transliteration': 'SubhanAllah al-Azeem',
-      'meaning': 'Glory be to Allah, the Mighty', 'virtue': 'Heavy on the scales — Bukhari',
+      'arabic': 'سُبْحَانَ اللَّهِ الْعَظِيمِ',
+      'transliteration': 'SubhanAllah al-Azeem',
+      'meaning': 'Glory be to Allah, the Mighty',
+      'virtue': 'Heavy on the scales — Bukhari',
     },
     {
-      'arabic': 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', 'transliteration': 'Allahumma salli ala Muhammad',
-      'meaning': 'O Allah, send blessings upon Muhammad ﷺ', 'virtue': '10 blessings for each one — Muslim',
+      'arabic': 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',
+      'transliteration': 'Allahumma salli ala Muhammad',
+      'meaning': 'O Allah, send blessings upon Muhammad ﷺ',
+      'virtue': '10 blessings for each one — Muslim',
     },
     {
-      'arabic': 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'transliteration': 'La hawla wa la quwwata illa billah',
-      'meaning': 'There is no power except with Allah', 'virtue': 'A treasure of Jannah — Bukhari',
+      'arabic': 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+      'transliteration': 'La hawla wa la quwwata illa billah',
+      'meaning': 'There is no power except with Allah',
+      'virtue': 'A treasure of Jannah — Bukhari',
     },
     {
-      'arabic': 'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ...', 'transliteration': 'SubhanAllah wal Hamdulillah...',
-      'meaning': 'Glory to Allah, Praise to Allah...', 'virtue': 'Four most beloved words to Allah',
+      'arabic': 'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ...',
+      'transliteration': 'SubhanAllah wal Hamdulillah...',
+      'meaning': 'Glory to Allah, Praise to Allah...',
+      'virtue': 'Four most beloved words to Allah',
     },
     {
-      'arabic': 'يَا اللَّهُ', 'transliteration': 'Ya Allah',
-      'meaning': 'O Allah', 'virtue': 'Calling upon the Creator',
+      'arabic': 'يَا اللَّهُ',
+      'transliteration': 'Ya Allah',
+      'meaning': 'O Allah',
+      'virtue': 'Calling upon the Creator',
     },
     {
-      'arabic': 'يَا رَحْمَٰنُ', 'transliteration': 'Ya Rahman',
-      'meaning': 'O Most Merciful', 'virtue': 'Invoking His endless mercy',
+      'arabic': 'يَا رَحْمَٰنُ',
+      'transliteration': 'Ya Rahman',
+      'meaning': 'O Most Merciful',
+      'virtue': 'Invoking His endless mercy',
     },
     {
-      'arabic': 'يَا رَحِيمُ', 'transliteration': 'Ya Raheem',
-      'meaning': 'O Most Compassionate', 'virtue': 'Invoking His special compassion',
+      'arabic': 'يَا رَحِيمُ',
+      'transliteration': 'Ya Raheem',
+      'meaning': 'O Most Compassionate',
+      'virtue': 'Invoking His special compassion',
     },
     {
-      'arabic': '...', 'transliteration': 'Custom Count',
-      'meaning': 'Use for any dhikr', 'virtue': 'Your personal adhkar',
+      'arabic': '...',
+      'transliteration': 'Custom Count',
+      'meaning': 'Use for any dhikr',
+      'virtue': 'Your personal adhkar',
     },
     // New authentic Durood requested
     {
-      'arabic': 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ... إِنَّكَ حَمِيدٌ مَجِيدٌ', 'transliteration': 'Durood Ibrahim',
-      'meaning': 'O Allah, send prayers upon Muhammad ﷺ and his family', 'virtue': 'The most authentic Durood in Salah — Bukhari',
+      'arabic':
+          'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ... إِنَّكَ حَمِيدٌ مَجِيدٌ',
+      'transliteration': 'Durood Ibrahim',
+      'meaning': 'O Allah, send prayers upon Muhammad ﷺ and his family',
+      'virtue': 'The most authentic Durood in Salah — Bukhari',
     },
   ];
 
@@ -165,10 +198,16 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
               return FadeTransition(
                 opacity: anim,
                 child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.04),
-                    end: Offset.zero,
-                  ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+                  position:
+                      Tween<Offset>(
+                        begin: const Offset(0, 0.04),
+                        end: Offset.zero,
+                      ).animate(
+                        CurvedAnimation(
+                          parent: anim,
+                          curve: Curves.easeOutCubic,
+                        ),
+                      ),
                   child: child,
                 ),
               );
@@ -193,23 +232,46 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
             ),
             if (tasbih.streakDays > 0) ...[
               const SizedBox(width: 8),
-              Icon(Icons.local_fire_department_rounded, size: 11, color: accent.withValues(alpha: 0.7)),
+              Icon(
+                Icons.local_fire_department_rounded,
+                size: 11,
+                color: accent.withValues(alpha: 0.7),
+              ),
               const SizedBox(width: 2),
-              Text('${tasbih.streakDays}',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: accent.withValues(alpha: 0.7))),
+              Text(
+                '${tasbih.streakDays}',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: accent.withValues(alpha: 0.7),
+                ),
+              ),
             ],
             const Spacer(),
-            Text(_formatNumber(tasbih.totalAllTime),
-              style: TextStyle(fontSize: 11, color: tc.textSecondary.withValues(alpha: 0.6))),
+            Text(
+              _formatNumber(tasbih.totalAllTime),
+              style: TextStyle(
+                fontSize: 11,
+                color: tc.textSecondary.withValues(alpha: 0.6),
+              ),
+            ),
             const SizedBox(width: 6),
-            Icon(Icons.chevron_right_rounded, color: tc.textSecondary.withValues(alpha: 0.4), size: 16),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: tc.textSecondary.withValues(alpha: 0.4),
+              size: 16,
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDhikrSelector(int selectedIndex, Color accent, IslamicThemeColors tc) {
+  Widget _buildDhikrSelector(
+    int selectedIndex,
+    Color accent,
+    IslamicThemeColors tc,
+  ) {
     return SizedBox(
       height: 28,
       child: ListView.builder(
@@ -228,10 +290,14 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
                 duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: BoxDecoration(
-                  color: selected ? accent.withValues(alpha: 0.12) : Colors.transparent,
+                  color: selected
+                      ? accent.withValues(alpha: 0.12)
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: selected ? accent.withValues(alpha: 0.4) : tc.surface.withValues(alpha: 0.3),
+                    color: selected
+                        ? accent.withValues(alpha: 0.4)
+                        : tc.surface.withValues(alpha: 0.3),
                   ),
                 ),
                 alignment: Alignment.center,
@@ -240,7 +306,9 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: selected ? Colors.white.withValues(alpha: 0.95) : tc.textSecondary.withValues(alpha: 0.6),
+                    color: selected
+                        ? context.sukoonColors.textPrimary
+                        : tc.textSecondary.withValues(alpha: 0.6),
                   ),
                 ),
               ),
@@ -251,7 +319,14 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
     );
   }
 
-  Widget _buildCounter(Map<String, String> dhikr, dynamic tasbih, double progress, bool done, Color accent, IslamicThemeColors tc) {
+  Widget _buildCounter(
+    Map<String, String> dhikr,
+    dynamic tasbih,
+    double progress,
+    bool done,
+    Color accent,
+    IslamicThemeColors tc,
+  ) {
     return GestureDetector(
       onTap: _incrementCount,
       child: ScaleTransition(
@@ -265,7 +340,9 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
                 dhikr['arabic']!,
                 style: TextStyle(
                   // Dynamic font size for longer texts like Durood Ibrahim
-                  fontSize: dhikr['arabic']!.length > 80 ? 18 : (dhikr['arabic']!.length > 40 ? 22 : 26),
+                  fontSize: dhikr['arabic']!.length > 80
+                      ? 18
+                      : (dhikr['arabic']!.length > 40 ? 22 : 26),
                   fontWeight: FontWeight.w400,
                   color: tc.text.withValues(alpha: 0.95),
                   height: 1.6,
@@ -277,7 +354,11 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
             const SizedBox(height: 4),
             Text(
               dhikr['meaning']!,
-              style: TextStyle(fontSize: 11, color: tc.textSecondary.withValues(alpha: 0.7), fontStyle: FontStyle.italic),
+              style: TextStyle(
+                fontSize: 11,
+                color: tc.textSecondary.withValues(alpha: 0.7),
+                fontStyle: FontStyle.italic,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -299,7 +380,9 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
                         painter: _ArcPainter(
                           progress: val,
                           bgColor: tc.surface.withValues(alpha: 0.3),
-                          fgColor: done ? const Color(0xFF4ADE80) : const Color(0xFF81C784), // light leaf green line
+                          fgColor: done
+                              ? context.sukoonColors.success
+                              : tc.green,
                           stroke: 5, // slightly thicker stroke
                         ),
                       );
@@ -318,13 +401,20 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
                           style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w300,
-                            color: done ? const Color(0xFF4ADE80) : tc.text.withValues(alpha: 0.9),
+                            color: done
+                                ? context.sukoonColors.success
+                                : tc.text.withValues(alpha: 0.9),
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
-                      Text('/ ${tasbih.targetCount}',
-                        style: TextStyle(fontSize: 10, color: tc.textSecondary.withValues(alpha: 0.6))),
+                      Text(
+                        '/ ${tasbih.targetCount}',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: tc.textSecondary.withValues(alpha: 0.6),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -336,7 +426,9 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
               dhikr['virtue']!,
               style: TextStyle(
                 fontSize: 9,
-                color: done ? const Color(0xFF4ADE80).withValues(alpha: 0.8) : tc.textSecondary.withValues(alpha: 0.6),
+                color: done
+                    ? context.sukoonColors.success
+                    : tc.textSecondary.withValues(alpha: 0.6),
                 letterSpacing: 0.3,
               ),
               textAlign: TextAlign.center,
@@ -362,29 +454,51 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.refresh_rounded, color: tc.textSecondary.withValues(alpha: 0.5), size: 13),
+                  Icon(
+                    Icons.refresh_rounded,
+                    color: tc.textSecondary.withValues(alpha: 0.5),
+                    size: 13,
+                  ),
                   const SizedBox(width: 4),
-                  Text(context.l10n.commonReset,
-                    style: TextStyle(fontSize: 11, color: tc.textSecondary.withValues(alpha: 0.5), fontWeight: FontWeight.w400)),
+                  Text(
+                    context.l10n.commonReset,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: tc.textSecondary.withValues(alpha: 0.5),
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
           Container(
-            width: 1, height: 12,
+            width: 1,
+            height: 12,
             color: tc.surface.withValues(alpha: 0.3),
           ),
           GestureDetector(
-            onTap: () => _showTargetPicker(context, ref, tasbih.targetCount, tc),
+            onTap: () =>
+                _showTargetPicker(context, ref, tasbih.targetCount, tc),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.flag_rounded, color: tc.textSecondary.withValues(alpha: 0.5), size: 13),
+                  Icon(
+                    Icons.flag_rounded,
+                    color: tc.textSecondary.withValues(alpha: 0.5),
+                    size: 13,
+                  ),
                   const SizedBox(width: 4),
-                  Text('${tasbih.targetCount}',
-                    style: TextStyle(fontSize: 11, color: tc.textSecondary.withValues(alpha: 0.5), fontWeight: FontWeight.w400)),
+                  Text(
+                    '${tasbih.targetCount}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: tc.textSecondary.withValues(alpha: 0.5),
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -394,7 +508,12 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
     );
   }
 
-  void _showTargetPicker(BuildContext context, WidgetRef ref, int currentTarget, IslamicThemeColors tc) {
+  void _showTargetPicker(
+    BuildContext context,
+    WidgetRef ref,
+    int currentTarget,
+    IslamicThemeColors tc,
+  ) {
     final themeColor = ref.read(themeColorProvider);
     final targets = [33, 99, 100, 500, 1000];
     showModalBottomSheet(
@@ -409,8 +528,14 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(context.l10n.dhikrSetTarget,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tc.text)),
+            Text(
+              context.l10n.dhikrSetTarget,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: tc.text,
+              ),
+            ),
             const SizedBox(height: 16),
             Wrap(
               spacing: 10,
@@ -423,19 +548,30 @@ class _DhikrCounterWidgetState extends ConsumerState<DhikrCounterWidget>
                     Navigator.pop(ctx);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
-                      color: sel ? themeColor.color.withValues(alpha: 0.15) : tc.surface.withValues(alpha: 0.3),
+                      color: sel
+                          ? themeColor.color.withValues(alpha: 0.15)
+                          : tc.surface.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: sel ? themeColor.color : tc.surface.withValues(alpha: 0.5),
+                        color: sel
+                            ? themeColor.color
+                            : tc.surface.withValues(alpha: 0.5),
                         width: sel ? 1.5 : 1,
                       ),
                     ),
-                    child: Text('$t',
+                    child: Text(
+                      '$t',
                       style: TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w600,
-                        color: sel ? themeColor.color : tc.textSecondary)),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: sel ? themeColor.color : tc.textSecondary,
+                      ),
+                    ),
                   ),
                 );
               }).toList(),

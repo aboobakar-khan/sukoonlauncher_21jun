@@ -71,22 +71,21 @@ class _WarmupScreenState extends ConsumerState<WarmupScreen>
 
     // ── Ring fills from 0 → 1 over the min duration ──
     _ringCtrl = AnimationController(vsync: this, duration: _kMinDuration);
-    _ringProgress = CurvedAnimation(
-      parent: _ringCtrl,
-      curve: Curves.easeInOut,
-    );
+    _ringProgress = CurvedAnimation(parent: _ringCtrl, curve: Curves.easeInOut);
 
     // ── Pulse loops forever ──
     _pulseCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1800),
     )..repeat(reverse: true);
-    _pulseScale = Tween<double>(begin: 0.92, end: 1.08).animate(
-      CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut),
-    );
-    _pulseOpacity = Tween<double>(begin: 0.10, end: 0.22).animate(
-      CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut),
-    );
+    _pulseScale = Tween<double>(
+      begin: 0.92,
+      end: 1.08,
+    ).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
+    _pulseOpacity = Tween<double>(
+      begin: 0.10,
+      end: 0.22,
+    ).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
 
     // ── Text fades in ──
     _textCtrl = AnimationController(
@@ -100,9 +99,10 @@ class _WarmupScreenState extends ConsumerState<WarmupScreen>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    _exitFade = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _exitCtrl, curve: Curves.easeIn),
-    );
+    _exitFade = Tween<double>(
+      begin: 1.0,
+      end: 0.0,
+    ).animate(CurvedAnimation(parent: _exitCtrl, curve: Curves.easeIn));
 
     // Rotate message every 800 ms
     _startMessageRotation();
@@ -183,12 +183,10 @@ class _WarmupScreenState extends ConsumerState<WarmupScreen>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _exitFade,
-      builder: (context, child) => Opacity(
-        opacity: _exitFade.value,
-        child: child,
-      ),
+      builder: (context, child) =>
+          Opacity(opacity: _exitFade.value, child: child),
       child: Scaffold(
-        backgroundColor: const Color(0xFF080808),
+        backgroundColor: context.sukoonColors.background,
         body: Center(
           child: FadeTransition(
             opacity: _textFade,
@@ -213,8 +211,9 @@ class _WarmupScreenState extends ConsumerState<WarmupScreen>
                               height: 110,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: const Color(0xFF6B8F71)
-                                    .withValues(alpha: _pulseOpacity.value),
+                                color: const Color(
+                                  0xFF6B8F71,
+                                ).withValues(alpha: _pulseOpacity.value),
                               ),
                             ),
                           ),
@@ -223,8 +222,9 @@ class _WarmupScreenState extends ConsumerState<WarmupScreen>
                             size: const Size(110, 110),
                             painter: _RingPainter(
                               progress: 1.0,
-                              color: const Color(0xFF6B8F71)
-                                  .withValues(alpha: 0.12),
+                              color: const Color(
+                                0xFF6B8F71,
+                              ).withValues(alpha: 0.12),
                               strokeWidth: 2.5,
                             ),
                           ),
@@ -241,8 +241,9 @@ class _WarmupScreenState extends ConsumerState<WarmupScreen>
                           Icon(
                             Icons.spa_outlined,
                             size: 32,
-                            color: const Color(0xFF6B8F71)
-                                .withValues(alpha: 0.80),
+                            color: const Color(
+                              0xFF6B8F71,
+                            ).withValues(alpha: 0.80),
                           ),
                         ],
                       );
@@ -256,10 +257,13 @@ class _WarmupScreenState extends ConsumerState<WarmupScreen>
                 Text(
                   context.l10n.warmupBrand,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.sukoonColors.textPrimary,
                     fontSize: 28,
                     fontWeight: FontWeight.w200,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 6),
+                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                      context,
+                      6,
+                    ),
                     decoration: TextDecoration.none,
                   ),
                 ),
@@ -274,10 +278,17 @@ class _WarmupScreenState extends ConsumerState<WarmupScreen>
                     key: ValueKey(_msgIndex),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.38),
+                      color: (context.sukoonColors.isLight
+                          ? context.sukoonColors.textSecondary
+                          : context.sukoonColors.textPrimary.withValues(
+                              alpha: 0.38,
+                            )),
                       fontSize: 13,
                       fontWeight: FontWeight.w300,
-                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.6),
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        0.6,
+                      ),
                       decoration: TextDecoration.none,
                     ),
                   ),
@@ -320,7 +331,7 @@ class _RingPainter extends CustomPainter {
 
     canvas.drawArc(
       rect,
-      -math.pi / 2,           // start at top
+      -math.pi / 2, // start at top
       2 * math.pi * progress, // sweep clockwise
       false,
       paint,

@@ -13,6 +13,8 @@ import '../providers/clock_style_provider.dart';
 import '../providers/time_format_provider.dart';
 import '../providers/clock_opacity_provider.dart';
 import '../providers/favorite_apps_provider.dart';
+import '../providers/app_folder_provider.dart';
+import '../models/favorite_app.dart';
 import '../providers/installed_apps_provider.dart';
 import '../providers/quick_action_provider.dart';
 import '../providers/productivity_provider.dart';
@@ -24,6 +26,7 @@ import '../services/app_settings_service.dart';
 import '../widgets/blocked_app_screen.dart';
 import '../widgets/clock_variants.dart';
 import '../widgets/swipe_action_picker.dart';
+import '../widgets/favorite_folder_sheet.dart';
 import 'app_list_screen.dart';
 import '../widgets/prayer_time_widget.dart';
 import '../features/prayer_alarm/widgets/prayer_alarm_dashboard_card.dart';
@@ -37,8 +40,7 @@ import 'favorite_picker_screen.dart';
 
 /// Apple-style page route — full-width iOS slide with interactive swipe-back.
 class _SmoothForwardRoute<T> extends CupertinoPageRoute<T> {
-  _SmoothForwardRoute({required Widget child})
-      : super(builder: (_) => child);
+  _SmoothForwardRoute({required Widget child}) : super(builder: (_) => child);
 
   @override
   Duration get transitionDuration => const Duration(milliseconds: 350);
@@ -49,8 +51,23 @@ class _SmoothForwardRoute<T> extends CupertinoPageRoute<T> {
 
 /// Home Clock Screen - Minimalist clock and date display
 final _visibleFavoritesProvider = Provider((ref) {
-  final packages = ref.watch(visibleInstalledAppsProvider).map((app) => app.packageName).toSet();
-  return ref.watch(favoriteAppsProvider).where((app) => packages.contains(app.packageName)).toList();
+  final packages = ref
+      .watch(visibleInstalledAppsProvider)
+      .map((app) => app.packageName)
+      .toSet();
+  ref.watch(appFolderProvider);
+  final folders = ref
+      .read(appFolderProvider.notifier)
+      .getAllFolderNames()
+      .toSet();
+  return ref
+      .watch(favoriteAppsProvider)
+      .where(
+        (app) => app.isFolder
+            ? folders.contains(app.folderName)
+            : packages.contains(app.packageName),
+      )
+      .toList();
 });
 
 class HomeClockScreen extends ConsumerStatefulWidget {
@@ -63,7 +80,7 @@ class HomeClockScreen extends ConsumerStatefulWidget {
 class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
     with AutomaticKeepAliveClientMixin {
   // No cache needed - favorites stored permanently in Hive with app names
-  
+
   @override
   bool get wantKeepAlive => true; // Keep state alive during PageView scrolling
 
@@ -72,18 +89,19 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
     try {
       // Try common clock/alarm package names
       const clockPackages = [
-        'com.sec.android.app.clockpackage',     // Samsung
-        'com.google.android.deskclock',          // Google/Pixel
-        'com.android.deskclock',                 // AOSP
-        'com.oneplus.deskclock',                 // OnePlus
-        'com.coloros.alarmclock',                // Oppo/Realme
-        'com.miui.deskclock',                    // Xiaomi
-        'com.huawei.deskclock',                  // Huawei
+        'com.sec.android.app.clockpackage', // Samsung
+        'com.google.android.deskclock', // Google/Pixel
+        'com.android.deskclock', // AOSP
+        'com.oneplus.deskclock', // OnePlus
+        'com.coloros.alarmclock', // Oppo/Realme
+        'com.miui.deskclock', // Xiaomi
+        'com.huawei.deskclock', // Huawei
       ];
       for (final pkg in clockPackages) {
         try {
-          await const MethodChannel('com.sukoon.launcher/apps')
-              .invokeMethod('launchApp', {'packageName': pkg});
+          await const MethodChannel(
+            'com.sukoon.launcher/apps',
+          ).invokeMethod('launchApp', {'packageName': pkg});
           return;
         } catch (_) {}
       }
@@ -118,7 +136,8 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
           isScrollControlled: true,
           backgroundColor: Colors.transparent,
           useSafeArea: false,
-          builder: (_) => const AppListScreen(isOverlay: true, autoOpenSearch: true),
+          builder: (_) =>
+              const AppListScreen(isOverlay: true, autoOpenSearch: true),
         ).then((_) {
           if (mounted) {
             FocusManager.instance.primaryFocus?.unfocus();
@@ -136,7 +155,9 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
   }
 
   // ── Execute double-tap action ──
-  static const _blockerChannel = MethodChannel('com.sukoon.launcher/app_blocker');
+  static const _blockerChannel = MethodChannel(
+    'com.sukoon.launcher/app_blocker',
+  );
 
   void _executeDoubleTap(DoubleTapState dtState) {
     switch (dtState.action) {
@@ -164,7 +185,8 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
           isScrollControlled: true,
           backgroundColor: Colors.transparent,
           useSafeArea: false,
-          builder: (_) => const AppListScreen(isOverlay: true, autoOpenSearch: true),
+          builder: (_) =>
+              const AppListScreen(isOverlay: true, autoOpenSearch: true),
         ).then((_) {
           if (mounted) {
             FocusManager.instance.primaryFocus?.unfocus();
@@ -200,33 +222,56 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: context.sukoonColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             Icon(Icons.lock_outline_rounded, color: accent, size: 22),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(context.l10n.homeLockScreenTitle,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 16)),
+              child: Text(
+                context.l10n.homeLockScreenTitle,
+                style: TextStyle(
+                  color: context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.9,
+                  ),
+                  fontSize: 16,
+                ),
+              ),
             ),
           ],
         ),
         content: Text(
           context.l10n.homeLockScreenBody,
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 13, height: 1.5),
+          style: TextStyle(
+            color: (context.sukoonColors.isLight
+                ? context.sukoonColors.textSecondary
+                : context.sukoonColors.textPrimary.withValues(alpha: 0.55)),
+            fontSize: 13,
+            height: 1.5,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(context.l10n.commonCancel, style: TextStyle(color: Colors.white.withValues(alpha: 0.35))),
+            child: Text(
+              context.l10n.commonCancel,
+              style: TextStyle(
+                color: (context.sukoonColors.isLight
+                    ? context.sukoonColors.textSecondary
+                    : context.sukoonColors.textPrimary.withValues(alpha: 0.35)),
+              ),
+            ),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               _blockerChannel.invokeMethod('requestDeviceAdmin');
             },
-            child: Text(context.l10n.commonEnable, style: TextStyle(color: accent, fontWeight: FontWeight.w600)),
+            child: Text(
+              context.l10n.commonEnable,
+              style: TextStyle(color: accent, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -255,10 +300,12 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
       if (!hasPermission) return; // User denied — don't launch with timer
 
       final allApps = ref.read(visibleInstalledAppsProvider);
-      timerAppName = allApps
-          .where((a) => a.packageName == packageName)
-          .map((a) => a.appName)
-          .firstOrNull ?? packageName.split('.').last;
+      timerAppName =
+          allApps
+              .where((a) => a.packageName == packageName)
+              .map((a) => a.appName)
+              .firstOrNull ??
+          packageName.split('.').last;
       final config = screenTime.appConfigs[packageName];
       final defaultMins = config?.defaultMinutes ?? 15;
 
@@ -276,7 +323,9 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
       timerMinutes = chosenMinutes;
     }
 
-    if (!mounted || ref.read(installedAppsProvider.notifier).isHidden(packageName)) return;
+    if (!mounted ||
+        ref.read(installedAppsProvider.notifier).isHidden(packageName))
+      return;
     // Launch the app FIRST — user sees it open directly.
     // Starting the timer session AFTER ensures no blank screen race condition.
     try {
@@ -284,23 +333,24 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
       if (packageName == 'com.google.android.apps.nbu.paisa.user') {
         await AppSettingsService.launchGooglePay();
       } else {
-        await const MethodChannel('com.sukoon.launcher/apps')
-            .invokeMethod('launchApp', {'packageName': packageName});
+        await const MethodChannel(
+          'com.sukoon.launcher/apps',
+        ).invokeMethod('launchApp', {'packageName': packageName});
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.homeCannotOpenApp(e.toString()))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.homeCannotOpenApp(e.toString()))),
+        );
       }
       return;
     }
 
     // Now that the app is visible, start the timed session on native side
     if (timerMinutes != null) {
-      ref.read(screenTimeProvider.notifier).startSession(
-        packageName, timerAppName ?? packageName, timerMinutes,
-      );
+      ref
+          .read(screenTimeProvider.notifier)
+          .startSession(packageName, timerAppName ?? packageName, timerMinutes);
     }
 
     // Jump to home AFTER the app is covering the screen — invisible to user.
@@ -315,21 +365,27 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
 
   void _showBlockedAppScreen(String packageName) {
     final allApps = ref.read(visibleInstalledAppsProvider);
-    final appName = allApps
-        .where((a) => a.packageName == packageName)
-        .map((a) => a.appName)
-        .firstOrNull ?? packageName.split('.').last;
-    
+    final appName =
+        allApps
+            .where((a) => a.packageName == packageName)
+            .map((a) => a.appName)
+            .firstOrNull ??
+        packageName.split('.').last;
+
     BlockedAppScreen.showAsDialog(context, appName);
   }
 
-  void _showQuickActionAppPicker(BuildContext context, WidgetRef ref, {required bool isPhone}) {
+  void _showQuickActionAppPicker(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool isPhone,
+  }) {
     final allApps = ref.read(visibleInstalledAppsProvider);
     final searchController = TextEditingController();
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF121212),
+      backgroundColor: context.sukoonColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -338,14 +394,22 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
         final l10n = context.l10n;
         return StatefulBuilder(
           builder: (ctx, setState) {
-            final query = ArabicTextUtils.normalizeForSearch(searchController.text);
+            final query = ArabicTextUtils.normalizeForSearch(
+              searchController.text,
+            );
             final filtered = query.isEmpty
                 ? allApps
                 : allApps
-                    .where((a) =>
-                        ArabicTextUtils.normalizeForSearch(a.appName).contains(query) ||
-                        ArabicTextUtils.normalizeForSearch(a.displayName).contains(query))
-                    .toList();
+                      .where(
+                        (a) =>
+                            ArabicTextUtils.normalizeForSearch(
+                              a.appName,
+                            ).contains(query) ||
+                            ArabicTextUtils.normalizeForSearch(
+                              a.displayName,
+                            ).contains(query),
+                      )
+                      .toList();
 
             return DraggableScrollableSheet(
               initialChildSize: 0.65,
@@ -357,9 +421,13 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
                 child: Column(
                   children: [
                     Text(
-                      isPhone ? l10n.homeChoosePhoneApp : l10n.homeChooseCameraApp,
+                      isPhone
+                          ? l10n.homeChoosePhoneApp
+                          : l10n.homeChooseCameraApp,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.85,
+                        ),
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -368,18 +436,41 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
                     TextField(
                       controller: searchController,
                       onChanged: (_) => setState(() {}),
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 14),
+                      style: TextStyle(
+                        color: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.85,
+                        ),
+                        fontSize: 14,
+                      ),
                       decoration: InputDecoration(
                         hintText: l10n.commonSearchApps,
-                        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.25)),
-                        prefixIcon: Icon(Icons.search, color: Colors.white.withValues(alpha: 0.3), size: 20),
+                        hintStyle: TextStyle(
+                          color: (context.sukoonColors.isLight
+                              ? context.sukoonColors.textSecondary
+                              : context.sukoonColors.textPrimary.withValues(
+                                  alpha: 0.25,
+                                )),
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: (context.sukoonColors.isLight
+                              ? context.sukoonColors.textSecondary
+                              : context.sukoonColors.textPrimary.withValues(
+                                  alpha: 0.3,
+                                )),
+                          size: 20,
+                        ),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: context.sukoonColors.textPrimary.withValues(
+                          alpha: 0.05,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
                         ),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -392,28 +483,44 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
                           return GestureDetector(
                             onTap: () {
                               if (isPhone) {
-                                ref.read(quickActionProvider.notifier).setPhoneApp(app.packageName);
+                                ref
+                                    .read(quickActionProvider.notifier)
+                                    .setPhoneApp(app.packageName);
                               } else {
-                                ref.read(quickActionProvider.notifier).setCameraApp(app.packageName);
+                                ref
+                                    .read(quickActionProvider.notifier)
+                                    .setCameraApp(app.packageName);
                               }
                               Navigator.pop(ctx);
                             },
                             child: Container(
                               margin: const EdgeInsets.only(bottom: 4),
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 13,
+                              ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.03),
+                                color: context.sukoonColors.textPrimary
+                                    .withValues(alpha: 0.03),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
                                 children: [
-                                  Icon(Icons.app_shortcut_rounded, size: 18, color: Colors.white.withValues(alpha: 0.5)),
+                                  Icon(
+                                    Icons.app_shortcut_rounded,
+                                    size: 18,
+                                    color: (context.sukoonColors.isLight
+                                        ? context.sukoonColors.textSecondary
+                                        : context.sukoonColors.textPrimary
+                                              .withValues(alpha: 0.5)),
+                                  ),
                                   const SizedBox(width: 14),
                                   Expanded(
                                     child: Text(
                                       app.appName,
                                       style: TextStyle(
-                                        color: Colors.white.withValues(alpha: 0.85),
+                                        color: context.sukoonColors.textPrimary
+                                            .withValues(alpha: 0.85),
                                         fontSize: 14,
                                       ),
                                       maxLines: 1,
@@ -440,7 +547,7 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context); // Required for AutomaticKeepAliveClientMixin
-    
+
     final themeColor = ref.watch(themeColorProvider);
     final clockStyle = ref.watch(clockStyleProvider);
     final timeFormat = ref.watch(timeFormatProvider);
@@ -453,22 +560,44 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
     return _SwipeDetector(
       onSwipeUp: () {
         if (!swipeConfig.hasPromptedSwipeUp) {
-          showSwipeActionPicker(context, ref, direction: context.l10n.settingsSwipeUp, current: swipeConfig.swipeUp, onSelect: (action, {appPackage}) async {
-            await ref.read(swipeGestureProvider.notifier).setSwipeUp(action, appPackage: appPackage);
-            if (mounted) _executeSwipeAction(action, appPackage: appPackage);
-          });
+          showSwipeActionPicker(
+            context,
+            ref,
+            direction: context.l10n.settingsSwipeUp,
+            current: swipeConfig.swipeUp,
+            onSelect: (action, {appPackage}) async {
+              await ref
+                  .read(swipeGestureProvider.notifier)
+                  .setSwipeUp(action, appPackage: appPackage);
+              if (mounted) _executeSwipeAction(action, appPackage: appPackage);
+            },
+          );
         } else {
-          _executeSwipeAction(swipeConfig.swipeUp, appPackage: swipeConfig.swipeUpApp);
+          _executeSwipeAction(
+            swipeConfig.swipeUp,
+            appPackage: swipeConfig.swipeUpApp,
+          );
         }
       },
       onSwipeDown: () {
         if (!swipeConfig.hasPromptedSwipeDown) {
-          showSwipeActionPicker(context, ref, direction: context.l10n.settingsSwipeDown, current: swipeConfig.swipeDown, onSelect: (action, {appPackage}) async {
-            await ref.read(swipeGestureProvider.notifier).setSwipeDown(action, appPackage: appPackage);
-            if (mounted) _executeSwipeAction(action, appPackage: appPackage);
-          });
+          showSwipeActionPicker(
+            context,
+            ref,
+            direction: context.l10n.settingsSwipeDown,
+            current: swipeConfig.swipeDown,
+            onSelect: (action, {appPackage}) async {
+              await ref
+                  .read(swipeGestureProvider.notifier)
+                  .setSwipeDown(action, appPackage: appPackage);
+              if (mounted) _executeSwipeAction(action, appPackage: appPackage);
+            },
+          );
         } else {
-          _executeSwipeAction(swipeConfig.swipeDown, appPackage: swipeConfig.swipeDownApp);
+          _executeSwipeAction(
+            swipeConfig.swipeDown,
+            appPackage: swipeConfig.swipeDownApp,
+          );
         }
       },
       child: EdgeToEdge(
@@ -478,7 +607,8 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
           // height shrink whenever the swipe-up overlay's keyboard opened
           // (padding.bottom → 0), shifting the bottom-anchored favourite apps
           // up and then back down on dismiss.
-          height: MediaQuery.sizeOf(context).height -
+          height:
+              MediaQuery.sizeOf(context).height -
               MediaQuery.viewPaddingOf(context).top -
               MediaQuery.viewPaddingOf(context).bottom,
           child: Stack(
@@ -542,70 +672,99 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
                         ),
 
                         // 🕌 Prayer + Fasting unified widget
-                        if (displaySettings.showPrayerWidget || displaySettings.showFastingWidget)
+                        if (displaySettings.showPrayerWidget ||
+                            displaySettings.showFastingWidget)
                           Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              if (displaySettings.showPrayerWidget && displaySettings.homePrayerWidgetType == 'salah_wake')
+                              if (displaySettings.showPrayerWidget &&
+                                  displaySettings.homePrayerWidgetType ==
+                                      'salah_wake')
                                 const Padding(
-                                  padding: EdgeInsets.only(top: 12, left: 24, right: 24),
+                                  padding: EdgeInsets.only(
+                                    top: 12,
+                                    left: 24,
+                                    right: 24,
+                                  ),
                                   child: PrayerAlarmDashboardCard(),
                                 ),
-                              if ((displaySettings.showPrayerWidget && displaySettings.homePrayerWidgetType != 'salah_wake') || 
-                                  (!displaySettings.showPrayerWidget && displaySettings.showFastingWidget) ||
-                                  (displaySettings.showPrayerWidget && displaySettings.homePrayerWidgetType == 'salah_wake' && displaySettings.showFastingWidget))
+                              if ((displaySettings.showPrayerWidget &&
+                                      displaySettings.homePrayerWidgetType !=
+                                          'salah_wake') ||
+                                  (!displaySettings.showPrayerWidget &&
+                                      displaySettings.showFastingWidget) ||
+                                  (displaySettings.showPrayerWidget &&
+                                      displaySettings.homePrayerWidgetType ==
+                                          'salah_wake' &&
+                                      displaySettings.showFastingWidget))
                                 Padding(
                                   padding: const EdgeInsets.only(top: 12),
                                   child: PrayerTimeWidget(
-                                    forceHidePrayer: displaySettings.showPrayerWidget && displaySettings.homePrayerWidgetType == 'salah_wake',
+                                    forceHidePrayer:
+                                        displaySettings.showPrayerWidget &&
+                                        displaySettings.homePrayerWidgetType ==
+                                            'salah_wake',
                                   ),
                                 ),
                             ],
                           ),
 
                         // 📦 Inline update indicator — subtle text, no popup
-                        Consumer(builder: (context, ref, _) {
-                          final updateState = ref.watch(appUpdateStateProvider);
-                          if (!updateState.updateAvailable) return const SizedBox.shrink();
-                          return GestureDetector(
-                            onTap: () {
-                              if (updateState.updateReady) {
-                                // Already downloaded — restart to apply
-                                AppUpdateService().completeFlexibleUpdate();
-                              } else {
-                                // Start background download
-                                AppUpdateService().startFlexibleUpdate();
-                              }
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 16),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    updateState.updateReady
-                                        ? Icons.download_done_rounded
-                                        : Icons.system_update_rounded,
-                                    size: 14,
-                                    color: themeColor.color.withValues(alpha: 0.5),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    updateState.updateReady
-                                        ? context.l10n.homeTapToInstallUpdate
-                                        : context.l10n.homeUpdateAvailable,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w400,
-                                      letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 0.3),
-                                      color: themeColor.color.withValues(alpha: 0.45),
+                        Consumer(
+                          builder: (context, ref, _) {
+                            final updateState = ref.watch(
+                              appUpdateStateProvider,
+                            );
+                            if (!updateState.updateAvailable)
+                              return const SizedBox.shrink();
+                            return GestureDetector(
+                              onTap: () {
+                                if (updateState.updateReady) {
+                                  // Already downloaded — restart to apply
+                                  AppUpdateService().completeFlexibleUpdate();
+                                } else {
+                                  // Start background download
+                                  AppUpdateService().startFlexibleUpdate();
+                                }
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 16),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      updateState.updateReady
+                                          ? Icons.download_done_rounded
+                                          : Icons.system_update_rounded,
+                                      size: 14,
+                                      color: themeColor.color.withValues(
+                                        alpha: 0.5,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      updateState.updateReady
+                                          ? context.l10n.homeTapToInstallUpdate
+                                          : context.l10n.homeUpdateAvailable,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w400,
+                                        letterSpacing:
+                                            ArabicTextUtils.safeLetterSpacing(
+                                              context,
+                                              0.3,
+                                            ),
+                                        color: themeColor.color.withValues(
+                                          alpha: 0.45,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        }),
+                            );
+                          },
+                        ),
 
                         const SizedBox(height: 20),
                       ],
@@ -614,79 +773,81 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
                 ),
               ),
 
-                  // Favorite apps at the bottom
-                  Positioned(
-                    left: 20,
-                    right: 20,
-                    bottom: 110,
-                    child: favorites.isNotEmpty
-                        ? _buildFavoriteApps(themeColor)
-                        : InkWell(
-                            onTap: () {
-                              _showAddFavoritesDialog(themeColor);
-                            },
-                            borderRadius: BorderRadius.circular(12),
-                            splashColor: themeColor.color.withValues(alpha: 0.1),
-                            highlightColor: themeColor.color.withValues(alpha: 0.1),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
-                              child: _buildEmptyFavoritesHint(themeColor),
-                            ),
+              // Favorite apps at the bottom
+              Positioned(
+                left: 20,
+                right: 20,
+                bottom: 110,
+                child: favorites.isNotEmpty
+                    ? _buildFavoriteApps(themeColor)
+                    : InkWell(
+                        onTap: () {
+                          _showAddFavoritesDialog(themeColor);
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        splashColor: themeColor.color.withValues(alpha: 0.1),
+                        highlightColor: themeColor.color.withValues(alpha: 0.1),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 8.0,
+                            horizontal: 4.0,
                           ),
-                  ),
-
-                  // ── Bottom Corner Quick Actions (Phone & Camera) ──
-                  PositionedDirectional(
-                    start: 32,
-                    bottom: 32,
-                    child: _QuickActionButton(
-                      icon: Icons.phone_rounded,
-                      onTap: () {
-                        final qa = ref.read(quickActionProvider);
-                        if (qa.phoneApp != null) {
-                          _launchApp(qa.phoneApp!);
-                        }
-                      },
-                      onLongPress: () {
-                        // Open app picker to replace phone app
-                        _showQuickActionAppPicker(context, ref, isPhone: true);
-                      },
-                    ),
-                  ),
-                  PositionedDirectional(
-                    end: 32,
-                    bottom: 32,
-                    child: _QuickActionButton(
-                      icon: Icons.camera_alt_rounded,
-                      onTap: () {
-                        final qa = ref.read(quickActionProvider);
-                        if (qa.cameraApp != null) {
-                          _launchApp(qa.cameraApp!);
-                        } else {
-                          // Fallback to native intent
-                          _blockerChannel.invokeMethod('openCamera');
-                        }
-                      },
-                      onLongPress: () {
-                        // Open app picker to replace camera app
-                        _showQuickActionAppPicker(context, ref, isPhone: false);
-                      },
-                    ),
-                  ),
-
-                  // SafeArea already removed bottom padding — use fixed 16px offset only
-                ],
+                          child: _buildEmptyFavoritesHint(themeColor),
+                        ),
+                      ),
               ),
-            ),
-          ),
-    );  // _SwipeDetector
 
+              // ── Bottom Corner Quick Actions (Phone & Camera) ──
+              PositionedDirectional(
+                start: 32,
+                bottom: 32,
+                child: _QuickActionButton(
+                  icon: Icons.phone_rounded,
+                  onTap: () {
+                    final qa = ref.read(quickActionProvider);
+                    if (qa.phoneApp != null) {
+                      _launchApp(qa.phoneApp!);
+                    }
+                  },
+                  onLongPress: () {
+                    // Open app picker to replace phone app
+                    _showQuickActionAppPicker(context, ref, isPhone: true);
+                  },
+                ),
+              ),
+              PositionedDirectional(
+                end: 32,
+                bottom: 32,
+                child: _QuickActionButton(
+                  icon: Icons.camera_alt_rounded,
+                  onTap: () {
+                    final qa = ref.read(quickActionProvider);
+                    if (qa.cameraApp != null) {
+                      _launchApp(qa.cameraApp!);
+                    } else {
+                      // Fallback to native intent
+                      _blockerChannel.invokeMethod('openCamera');
+                    }
+                  },
+                  onLongPress: () {
+                    // Open app picker to replace camera app
+                    _showQuickActionAppPicker(context, ref, isPhone: false);
+                  },
+                ),
+              ),
+
+              // SafeArea already removed bottom padding — use fixed 16px offset only
+            ],
+          ),
+        ),
+      ),
+    ); // _SwipeDetector
   }
 
   Widget _buildFavoriteApps(AppThemeColor themeColor) {
     // Get favorites directly from provider - instant, no cache, no API calls
     final favorites = ref.watch(_visibleFavoritesProvider);
-    final apps = favorites.take(7).toList();
+    final apps = favorites.take(FavoriteAppsNotifier.maxFavorites).toList();
 
     if (apps.isEmpty) return const SizedBox.shrink();
 
@@ -699,10 +860,24 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
   }
 
   /// Single tappable favorite app row — with scale-on-tap micro-interaction.
-  Widget _buildFavItem(dynamic favoriteApp, AppThemeColor themeColor) {
+  Widget _buildFavItem(FavoriteApp favoriteApp, AppThemeColor themeColor) {
     return _ScaleTapWidget(
       onTap: () {
-        _launchApp(favoriteApp.packageName);
+        if (favoriteApp.folderName case final folderName?) {
+          showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            useSafeArea: true,
+            showDragHandle: true,
+            backgroundColor: context.sukoonColors.surfaceRaised,
+            builder: (_) => FavoriteFolderSheet(
+              folderName: folderName,
+              onLaunchApp: _launchApp,
+            ),
+          );
+        } else {
+          _launchApp(favoriteApp.packageName);
+        }
       },
       onLongPress: () {
         Navigator.push(
@@ -715,17 +890,39 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
         child: SizedBox(
           width: double.infinity,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 4.0),
-            child: Text(
-              favoriteApp.appName,
-              style: TextStyle(
-                fontSize: 16,
-                letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1),
-                fontWeight: FontWeight.w300,
-                color: themeColor.color.withValues(alpha: 1.0),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            padding: const EdgeInsets.symmetric(
+              vertical: 12.0,
+              horizontal: 4.0,
+            ),
+            child: Row(
+              children: [
+                if (favoriteApp.isFolder) ...[
+                  Icon(
+                    Icons.folder_outlined,
+                    size: 16,
+                    color: context.sukoonColors.textSecondary,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    favoriteApp.isFolder
+                        ? context.l10n.folderName(favoriteApp.folderName!)
+                        : favoriteApp.appName,
+                    style: TextStyle(
+                      fontSize: 16,
+                      letterSpacing: ArabicTextUtils.safeLetterSpacing(
+                        context,
+                        1,
+                      ),
+                      fontWeight: FontWeight.w300,
+                      color: context.sukoonColors.textPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -736,7 +933,7 @@ class _HomeClockScreenState extends ConsumerState<HomeClockScreen>
   Widget _buildEmptyFavoritesHint(AppThemeColor themeColor) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: context.sukoonColors.textPrimary.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: themeColor.color.withValues(alpha: 0.3),
@@ -797,7 +994,8 @@ class _ClockTicker extends StatefulWidget {
   State<_ClockTicker> createState() => _ClockTickerState();
 }
 
-class _ClockTickerState extends State<_ClockTicker> with WidgetsBindingObserver {
+class _ClockTickerState extends State<_ClockTicker>
+    with WidgetsBindingObserver {
   Timer? _timer;
   DateTime _currentTime = DateTime.now();
   bool _visible = true;
@@ -836,8 +1034,11 @@ class _ClockTickerState extends State<_ClockTicker> with WidgetsBindingObserver 
     if (!_visible || !_resumed) return;
     _currentTime = DateTime.now();
     final secondsVisible = switch (widget.clockStyle) {
-      ClockStyle.modern || ClockStyle.binary || ClockStyle.progress ||
-      ClockStyle.zen || ClockStyle.typewriter => true,
+      ClockStyle.modern ||
+      ClockStyle.binary ||
+      ClockStyle.progress ||
+      ClockStyle.zen ||
+      ClockStyle.typewriter => true,
       _ => false,
     };
     final interval = secondsVisible ? 1000 : 60000;
@@ -854,115 +1055,122 @@ class _ClockTickerState extends State<_ClockTicker> with WidgetsBindingObserver 
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.sukoonColors;
+    final clockTheme = AppThemeColor(
+      name: widget.themeColor.name,
+      color: colors.textPrimary,
+      accentColor: colors.accent,
+      isLight: colors.isLight,
+    );
     switch (widget.clockStyle) {
       case ClockStyle.digital:
         return DigitalClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.analog:
         return AnalogClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.minimalist:
         return MinimalistClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.bold:
         return BoldClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.compact:
         return CompactClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.modern:
         return ModernClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.retro:
         return RetroClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.elegant:
         return ElegantClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.binary:
         return BinaryClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.progress:
         return ProgressClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.vertical:
         return VerticalClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.word:
         return WordClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.dotMatrix:
         return DotMatrixClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.zen:
         return ZenClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.typewriter:
         return TypewriterClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
       case ClockStyle.arc:
         return ArcClockWidget(
           time: _currentTime,
-          themeColor: widget.themeColor,
+          themeColor: clockTheme,
           timeFormat: widget.timeFormat,
           opacityMultiplier: widget.opacityMultiplier,
         );
@@ -989,11 +1197,7 @@ class _ScaleTapWidget extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
-  const _ScaleTapWidget({
-    required this.child,
-    this.onTap,
-    this.onLongPress,
-  });
+  const _ScaleTapWidget({required this.child, this.onTap, this.onLongPress});
 
   @override
   State<_ScaleTapWidget> createState() => _ScaleTapWidgetState();
@@ -1012,14 +1216,13 @@ class _ScaleTapWidgetState extends State<_ScaleTapWidget>
       reverseDuration: const Duration(milliseconds: 200),
       vsync: this,
     );
-    _scaleAnimation = Tween<double>(
-      begin: 1.0,
-      end: 0.97,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOut,
-      reverseCurve: LauncherEasing.emphasizedDecelerate,
-    ));
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeOut,
+        reverseCurve: LauncherEasing.emphasizedDecelerate,
+      ),
+    );
   }
 
   @override
@@ -1045,10 +1248,7 @@ class _ScaleTapWidgetState extends State<_ScaleTapWidget>
       // can still compete in the gesture arena when the user swipes up/down
       // starting from a favorite app row.
       behavior: HitTestBehavior.translucent,
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: widget.child,
-      ),
+      child: ScaleTransition(scale: _scaleAnimation, child: widget.child),
     );
   }
 }
@@ -1072,7 +1272,8 @@ class _QuickActionButton extends StatefulWidget {
   State<_QuickActionButton> createState() => _QuickActionButtonState();
 }
 
-class _QuickActionButtonState extends State<_QuickActionButton> with SingleTickerProviderStateMixin {
+class _QuickActionButtonState extends State<_QuickActionButton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
@@ -1085,7 +1286,11 @@ class _QuickActionButtonState extends State<_QuickActionButton> with SingleTicke
       reverseDuration: const Duration(milliseconds: 100),
     );
     _scaleAnimation = Tween<double>(begin: 1.0, end: 0.9).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic),
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      ),
     );
   }
 
@@ -1130,12 +1335,15 @@ class _QuickActionButtonState extends State<_QuickActionButton> with SingleTicke
           height: 50,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.black.withValues(alpha: 0.35),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 1.0),
+            color: context.sukoonColors.surface.withValues(alpha: 0.85),
+            border: Border.all(
+              color: context.sukoonColors.textPrimary.withValues(alpha: 0.15),
+              width: 1.0,
+            ),
           ),
           child: Icon(
             widget.icon,
-            color: Colors.white.withValues(alpha: 0.9),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.9),
             size: 22,
           ),
         ),

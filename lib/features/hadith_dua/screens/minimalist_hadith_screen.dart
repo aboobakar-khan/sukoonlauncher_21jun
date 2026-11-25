@@ -1,3 +1,4 @@
+import '../../../theme/app_palette.dart';
 import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../../../l10n/l10n.dart';
 import '../../islamic_library/library_localizations.dart';
@@ -152,7 +153,7 @@ class MinimalistHadithScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final depth = ref.watch(hadithNavDepthProvider);
-    final tc = ref.watch(islamicThemeColorsProvider);
+    final tc = IslamicThemeColors.fromPalette(context.sukoonColors);
 
     return PopScope(
       // canPop = true only when already at depth 0 (let the route pop back to Islamic Hub)
@@ -1311,7 +1312,7 @@ class _HadithGlassModalState extends ConsumerState<_HadithGlassModal> {
 
   @override
   Widget build(BuildContext context) {
-    final tc = ref.watch(islamicThemeColorsProvider);
+    final tc = IslamicThemeColors.fromPalette(context.sukoonColors);
     final hadith = widget.allHadiths.isEmpty
         ? widget.initial
         : widget.allHadiths[_index];

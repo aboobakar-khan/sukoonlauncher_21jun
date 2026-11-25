@@ -1,3 +1,4 @@
+import '../../../utils/date_time_format.dart';
 import 'package:intl/intl.dart';
 import '../providers/prayer_alarm_provider.dart';
 
@@ -22,7 +23,7 @@ String fmt12h(String s, {String? locale}) {
     final parts = str.split(':');
     if (parts.length == 2 && !str.contains(' ')) {
       final dt = DateTime(0, 1, 1, int.parse(parts[0]), int.parse(parts[1]));
-      return DateFormat('h:mm a', locale).format(dt);
+      return DateFormat('h:mm a', locale).formatWithEnglishDayPeriod(dt);
     }
     return str; // already 12h
   } catch (_) {
@@ -88,7 +89,7 @@ String formatPrayerTime(String timeStr, {bool use24h = false, String? locale}) {
   final parsed = parseTimeStr(timeStr);
   if (parsed == null) return timeStr;
   final dt = DateTime(0, 1, 1, parsed.hour, parsed.minute);
-  return (use24h ? DateFormat.Hm(locale) : DateFormat('h:mm a', locale)).format(
+  return (use24h ? DateFormat.Hm(locale) : DateFormat('h:mm a', locale)).formatWithEnglishDayPeriod(
     dt,
   );
 }

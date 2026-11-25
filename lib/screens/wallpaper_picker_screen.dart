@@ -33,13 +33,8 @@ class WallpaperPickerScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentWallpaper = ref.watch(wallpaperProvider);
-    // NOTE: wallpaper picker doesn't watch themeColorProvider directly
-    // but we need isLight for the UI chrome (bg, headers, text)
-    // Importing theme_provider to read isLight
-    final themeColor = ref.watch(themeColorProvider);
-    final isLight = themeColor.isLight;
-    final bgColor = isLight ? const Color(0xFFF5F5F5) : Colors.black;
-    final primaryText = isLight ? const Color(0xFF0D0D0D) : Colors.white;
+    final bgColor = context.sukoonColors.background;
+    final primaryText = context.sukoonColors.textPrimary;
 
     return SwipeBackWrapper(
       child: Scaffold(
@@ -200,7 +195,7 @@ class WallpaperPickerScreen extends ConsumerWidget {
                       ? _getWallpaperGradient(wallpaper)
                       : null,
                   color: (wallpaper == WallpaperType.yearDots)
-                      ? Colors.black
+                      ? context.sukoonColors.background
                       : null,
                 ),
                 child: wallpaper == WallpaperType.yearDots

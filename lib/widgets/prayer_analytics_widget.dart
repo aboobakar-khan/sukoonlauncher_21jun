@@ -1,5 +1,5 @@
+import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
 import '../providers/prayer_provider.dart';
@@ -33,7 +33,8 @@ class PrayerAnalyticsWidget extends ConsumerWidget {
 
     for (int i = 6; i >= 0; i--) {
       final date = now.subtract(Duration(days: i));
-      final key = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      final key =
+          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
       final record = recordsMap[key];
       final count = record?.completedCount ?? 0;
       weekDaysData.add(count);
@@ -52,7 +53,9 @@ class PrayerAnalyticsWidget extends ConsumerWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
         decoration: BoxDecoration(
-          color: const Color(0xFF161616), // Dark background matching the image
+          color: context
+              .sukoonColors
+              .surface, // Dark background matching the image
           borderRadius: BorderRadius.circular(24),
         ),
         child: Column(
@@ -61,7 +64,7 @@ class PrayerAnalyticsWidget extends ConsumerWidget {
             Text(
               l10n.prayerWeeklyActivity,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: context.sukoonColors.textSecondary,
                 fontSize: 11,
                 letterSpacing: ArabicTextUtils.safeLetterSpacing(context, 1.5),
                 fontWeight: FontWeight.w800,
@@ -77,31 +80,37 @@ class PrayerAnalyticsWidget extends ConsumerWidget {
                 children: List.generate(7, (i) {
                   final count = weekDaysData[i];
                   final isToday = i == 6;
-                  final double barHeight = count > 0 ? (count / 5 * 60).clamp(10.0, 60.0) : 3.0;
-                  
+                  final double barHeight = count > 0
+                      ? (count / 5 * 60).clamp(10.0, 60.0)
+                      : 3.0;
+
                   return SizedBox(
                     width: 36,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         if (count > 0)
-                          Text('$count', style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.35),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          )),
-                        if (count > 0)
-                          const SizedBox(height: 6),
-                          
+                          Text(
+                            '$count',
+                            style: TextStyle(
+                              color: context.sukoonColors.textSecondary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        if (count > 0) const SizedBox(height: 6),
+
                         Container(
                           width: double.infinity,
                           height: barHeight,
                           decoration: BoxDecoration(
-                            color: count > 0 
-                                ? (isToday ? _gold : const Color(0xFF7D5F23)) 
-                                : Colors.white.withValues(alpha: 0.08),
-                            borderRadius: count > 0 
-                                ? BorderRadius.circular(6) 
+                            color: count > 0
+                                ? (isToday ? _gold : const Color(0xFF7D5F23))
+                                : context.sukoonColors.textPrimary.withValues(
+                                    alpha: 0.08,
+                                  ),
+                            borderRadius: count > 0
+                                ? BorderRadius.circular(6)
                                 : BorderRadius.circular(1.5),
                           ),
                         ),
@@ -109,10 +118,10 @@ class PrayerAnalyticsWidget extends ConsumerWidget {
                         Text(
                           dayLetters[i],
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.15),
+                            color: context.sukoonColors.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                          )
+                          ),
                         ),
                       ],
                     ),

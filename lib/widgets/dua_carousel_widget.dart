@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:sukoon_launcher/widgets/religious_content_notice.dart';
 import '../l10n/dashboard_labels.dart';
 import 'dart:async';
@@ -331,7 +332,16 @@ class _RamadanDuaWidgetState extends State<RamadanDuaWidget> {
   @override
   Widget build(BuildContext context) {
     final period = _currentPeriod();
-    final theme = _themeForPeriod(period);
+    final periodTheme = _themeForPeriod(period);
+    final theme = context.sukoonColors.isLight
+        ? _PeriodTheme(
+            gradientColors: periodTheme.gradientColors,
+            gradientStops: periodTheme.gradientStops,
+            accent: context.sukoonColors.accent,
+            icon: periodTheme.icon,
+            label: periodTheme.label,
+          )
+        : periodTheme;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -340,7 +350,13 @@ class _RamadanDuaWidgetState extends State<RamadanDuaWidget> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: theme.gradientColors,
+          colors: context.sukoonColors.isLight
+              ? [
+                  context.sukoonColors.surfaceRaised,
+                  context.sukoonColors.surface,
+                  context.sukoonColors.accentSoft,
+                ]
+              : theme.gradientColors,
           stops: theme.gradientStops,
         ),
         border: Border.all(
@@ -354,7 +370,7 @@ class _RamadanDuaWidgetState extends State<RamadanDuaWidget> {
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
+            color: context.sukoonColors.background.withValues(alpha: 0.3),
             blurRadius: 12,
             offset: const Offset(0, 2),
           ),
@@ -424,7 +440,7 @@ class _RamadanDuaWidgetState extends State<RamadanDuaWidget> {
                           Localizations.localeOf(context).languageCode == 'ar'
                           ? 0
                           : 0.5,
-                      color: Colors.white.withValues(alpha: 0.25),
+                      color: context.sukoonColors.textSecondary,
                     ),
                   );
                 },
@@ -473,7 +489,7 @@ class _RamadanDuaWidgetState extends State<RamadanDuaWidget> {
                 child: Icon(
                   Icons.chevron_left_rounded,
                   size: 16,
-                  color: Colors.white.withValues(alpha: 0.07),
+                  color: context.sukoonColors.textSecondary,
                 ),
               ),
             ),
@@ -485,7 +501,7 @@ class _RamadanDuaWidgetState extends State<RamadanDuaWidget> {
                 child: Icon(
                   Icons.chevron_right_rounded,
                   size: 16,
-                  color: Colors.white.withValues(alpha: 0.07),
+                  color: context.sukoonColors.textSecondary,
                 ),
               ),
             ),
@@ -606,7 +622,7 @@ class _DuaPageState extends State<_DuaPage>
                             ? 0
                             : 1.8,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white.withValues(alpha: 0.25),
+                        color: context.sukoonColors.textSecondary,
                       ),
                     ),
                     Text(
@@ -667,7 +683,7 @@ class _DuaPageState extends State<_DuaPage>
                   style: TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: context.sukoonColors.textPrimary,
                     height: 1.7,
                     letterSpacing:
                         Localizations.localeOf(context).languageCode == 'ar'
@@ -749,7 +765,7 @@ class _DuaPageState extends State<_DuaPage>
                             ? 0
                             : 1.8,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white.withValues(alpha: 0.25),
+                        color: context.sukoonColors.textSecondary,
                       ),
                     ),
                     Text(
@@ -818,7 +834,7 @@ class _DuaPageState extends State<_DuaPage>
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
                   child: ReligiousContentNotice.english(
-                    color: Colors.white70,
+                    color: context.sukoonColors.textSecondary,
                     child: Text(
                       Localizations.localeOf(context).languageCode == 'ar'
                           ? dua.arabic
@@ -827,7 +843,7 @@ class _DuaPageState extends State<_DuaPage>
                       style: TextStyle(
                         fontSize: 13,
                         fontStyle: FontStyle.italic,
-                        color: Colors.white.withValues(alpha: 0.65),
+                        color: context.sukoonColors.textSecondary,
                         height: 1.55,
                       ),
                     ),
@@ -898,7 +914,7 @@ class _Divider extends StatelessWidget {
         Expanded(
           child: Container(
             height: 0.4,
-            color: Colors.white.withValues(alpha: 0.07),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.07),
           ),
         ),
         Container(
@@ -913,7 +929,7 @@ class _Divider extends StatelessWidget {
         Expanded(
           child: Container(
             height: 0.4,
-            color: Colors.white.withValues(alpha: 0.07),
+            color: context.sukoonColors.textPrimary.withValues(alpha: 0.07),
           ),
         ),
       ],
@@ -1118,7 +1134,9 @@ class _PageDots extends StatelessWidget {
             borderRadius: BorderRadius.circular(2.5),
             color: active
                 ? accent.withValues(alpha: 0.7 * opacity)
-                : Colors.white.withValues(alpha: 0.15 * opacity),
+                : context.sukoonColors.textPrimary.withValues(
+                    alpha: 0.15 * opacity,
+                  ),
           ),
         );
       }),

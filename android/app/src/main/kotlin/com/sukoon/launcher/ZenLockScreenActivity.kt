@@ -43,12 +43,10 @@ class ZenLockScreenActivity : Activity() {
     companion object {
         private const val TAG = "ZenLockScreen"
         const val ACTION_DISMISS = "com.sukoon.launcher.ZEN_DISMISS"
-        private const val PREFS_NAME = "zen_lock_prefs"
-        private const val KEY_ZEN_ACTIVE = "zen_lock_active"
 
         /** Called by MainActivity/Flutter when Zen Mode starts. */
         fun show(context: Context) {
-            markActive(context, true)
+            if (!isActive(context)) return
             val intent = Intent(context, ZenLockScreenActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -60,7 +58,6 @@ class ZenLockScreenActivity : Activity() {
 
         /** Called when Zen Mode ends — dismisses the lock-screen overlay. */
         fun dismiss(context: Context) {
-            markActive(context, false)
             // Send broadcast so any live instance of this Activity finishes itself.
             val intent = Intent(ACTION_DISMISS).apply {
                 setPackage(context.packageName)
@@ -71,13 +68,7 @@ class ZenLockScreenActivity : Activity() {
 
         /** Returns true if Zen lock screen should be showing. */
         fun isActive(context: Context): Boolean {
-            return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .getBoolean(KEY_ZEN_ACTIVE, false)
-        }
-
-        private fun markActive(context: Context, active: Boolean) {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit().putBoolean(KEY_ZEN_ACTIVE, active).apply()
+            return AppBlockerService.isZenMode(context)
         }
     }
 
@@ -107,8 +98,12 @@ class ZenLockScreenActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        applyWindowFlags()
         super.onCreate(savedInstanceState)
+        if (!isActive(this)) {
+            finishAndRemoveTask()
+            return
+        }
+        applyWindowFlags()
 
         // Lock to portrait on phones; Android 16+ may override on large screens (expected)
         val isLargeScreen = (resources.configuration.screenLayout and
@@ -142,6 +137,10 @@ class ZenLockScreenActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (!isActive(this)) {
+            finishAndRemoveTask()
+            return
+        }
         // Re-enforce flags if the Activity is brought back to the top
         applyWindowFlags()
         hideSystemUI()

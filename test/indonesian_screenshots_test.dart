@@ -25,6 +25,7 @@ import 'package:sukoon_launcher/models/installed_app.dart';
 import 'package:sukoon_launcher/models/productivity_models.dart';
 import 'package:sukoon_launcher/providers/locale_provider.dart';
 import 'package:sukoon_launcher/providers/productivity_provider.dart';
+import 'package:sukoon_launcher/providers/theme_provider.dart';
 import 'package:sukoon_launcher/screens/app_list_screen.dart';
 import 'package:sukoon_launcher/screens/app_permissions_screen.dart';
 import 'package:sukoon_launcher/screens/donation_screen.dart';
@@ -36,7 +37,10 @@ import 'package:sukoon_launcher/screens/privacy_policy_screen.dart';
 import 'package:sukoon_launcher/screens/settings_screen.dart';
 
 const _writeCaptures = bool.fromEnvironment('UPDATE_INDONESIAN_CAPTURES');
-const _captureRoot = 'docs/localization/screenshots';
+const _captureRoot = String.fromEnvironment(
+  'INDONESIAN_CAPTURE_ROOT',
+  defaultValue: 'docs/localization/screenshots',
+);
 const _fontFamily = 'IBMPlexSansArabic';
 const _fontAliases = ['Inter', 'NotoSerif', 'Montserrat'];
 const _apps = [
@@ -46,6 +50,45 @@ const _apps = [
   {'package': 'com.google.android.apps.messaging', 'name': 'Pesan'},
   {'package': 'com.google.android.dialer', 'name': 'Telepon'},
 ];
+
+ThemeData _captureTheme(SukoonPalette palette) => ThemeData(
+  brightness: palette.isLight ? Brightness.light : Brightness.dark,
+  fontFamily: _fontFamily,
+  scaffoldBackgroundColor: palette.background,
+  canvasColor: palette.background,
+  extensions: [palette],
+  colorScheme:
+      ColorScheme.fromSeed(
+        seedColor: const Color(0xFF315742),
+        brightness: palette.isLight ? Brightness.light : Brightness.dark,
+      ).copyWith(
+        primary: palette.accent,
+        onPrimary: palette.onAccent,
+        secondary: palette.accent,
+        onSecondary: palette.onAccent,
+        surface: palette.surface,
+        onSurface: palette.textPrimary,
+        onSurfaceVariant: palette.textSecondary,
+        outline: palette.border,
+        error: palette.danger,
+      ),
+  iconTheme: IconThemeData(color: palette.textPrimary),
+  appBarTheme: AppBarTheme(
+    backgroundColor: palette.background,
+    foregroundColor: palette.textPrimary,
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+  ),
+  dialogTheme: DialogThemeData(
+    backgroundColor: palette.surfaceRaised,
+    surfaceTintColor: Colors.transparent,
+  ),
+  bottomSheetTheme: BottomSheetThemeData(
+    backgroundColor: palette.surfaceRaised,
+    modalBackgroundColor: palette.surfaceRaised,
+    surfaceTintColor: Colors.transparent,
+  ),
+);
 
 class _CaptureCase {
   const _CaptureCase(
@@ -173,10 +216,7 @@ void main() {
     ]);
     await Hive.box('settings').putAll({
       'app_locale_mode': 'id',
-      'themeColor': 'Sukoon',
-      'hub_light_mode': false,
-      'islamicAppearanceMode': 'dark',
-      'islamicThemeMode': 'dark',
+      AppearanceNotifier.storageKey: AppAppearance.dark.name,
     });
     await Hive.box(
       'notification_filter_config',
@@ -304,6 +344,14 @@ void main() {
     _CaptureCase('permissions', () => const AppPermissionsScreen()),
     _CaptureCase('donation', () => const DonationScreen()),
     _CaptureCase('privacy', () => const PrivacyPolicyScreen()),
+    _CaptureCase('settings', () => const SettingsScreen(), light: true),
+    _CaptureCase('home', () => const HomeClockScreen(), light: true),
+    _CaptureCase(
+      'apps',
+      () => const AppListScreen(isOverlay: true, autoOpenSearch: true),
+      light: true,
+    ),
+    _CaptureCase('donation', () => const DonationScreen(), light: true),
     for (final light in [false, true]) ...[
       _CaptureCase(
         'focus',
@@ -375,13 +423,10 @@ void main() {
   ];
 
   for (final capture in cases) {
-    final palette = const {'onboarding', 'donation'}.contains(capture.name)
-        ? 'fixed'
-        : capture.light
-        ? 'light'
-        : 'dark';
+    final palette = capture.light ? SukoonPalette.light : SukoonPalette.dark;
+    final paletteName = capture.light ? 'light' : 'dark';
     final label =
-        '${capture.name}_${capture.width.toInt()}_${palette}_${(capture.scale * 100).round()}';
+        '${capture.name}_${capture.width.toInt()}_${paletteName}_${(capture.scale * 100).round()}';
     testWidgets(
       'Indonesian widget render $label',
       (tester) async {
@@ -390,9 +435,9 @@ void main() {
         addTearDown(tester.view.reset);
         await tester.runAsync(
           () => Hive.box('settings').putAll({
-            'hub_light_mode': capture.light,
-            'islamicAppearanceMode': capture.light ? 'light' : 'dark',
-            'islamicThemeMode': capture.light ? 'light' : 'dark',
+            AppearanceNotifier.storageKey: capture.light
+                ? AppAppearance.light.name
+                : AppAppearance.dark.name,
           }),
         );
         final container = ProviderContainer(
@@ -428,15 +473,7 @@ void main() {
                   localizationsDelegates:
                       AppLocalizations.localizationsDelegates,
                   debugShowCheckedModeBanner: false,
-                  theme: ThemeData(
-                    fontFamily: _fontFamily,
-                    colorScheme: ColorScheme.fromSeed(
-                      seedColor: const Color(0xff698068),
-                      brightness: capture.light
-                          ? Brightness.light
-                          : Brightness.dark,
-                    ),
-                  ),
+                  theme: _captureTheme(palette),
                   builder: (context, child) => MediaQuery(
                     data: MediaQuery.of(
                       context,

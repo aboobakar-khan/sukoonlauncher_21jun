@@ -14,8 +14,9 @@ SystemUiOverlayStyle edgeToEdgeOverlayStyle({
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: iconBrightness,
     // iOS uses the inverse semantic — brightness of the bar *background*.
-    statusBarBrightness:
-        iconBrightness == Brightness.light ? Brightness.dark : Brightness.light,
+    statusBarBrightness: iconBrightness == Brightness.light
+        ? Brightness.dark
+        : Brightness.light,
     systemNavigationBarColor: Colors.transparent,
     systemNavigationBarDividerColor: Colors.transparent,
     systemNavigationBarIconBrightness: iconBrightness,
@@ -39,7 +40,7 @@ class EdgeToEdge extends StatelessWidget {
   final bool bottom;
   final bool left;
   final bool right;
-  final Brightness iconBrightness;
+  final Brightness? iconBrightness;
 
   const EdgeToEdge({
     super.key,
@@ -48,13 +49,19 @@ class EdgeToEdge extends StatelessWidget {
     this.bottom = true,
     this.left = true,
     this.right = true,
-    this.iconBrightness = Brightness.light,
+    this.iconBrightness,
   });
 
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: edgeToEdgeOverlayStyle(iconBrightness: iconBrightness),
+      value: edgeToEdgeOverlayStyle(
+        iconBrightness:
+            iconBrightness ??
+            (Theme.of(context).brightness == Brightness.light
+                ? Brightness.dark
+                : Brightness.light),
+      ),
       child: SafeArea(
         top: top,
         bottom: bottom,
