@@ -4,7 +4,7 @@ import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import '../widgets/swipe_back_wrapper.dart';
 
-/// Privacy Policy Screen - Full privacy policy for Play Store & Razorpay compliance
+/// Privacy policy for the free launcher and its optional external services.
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 

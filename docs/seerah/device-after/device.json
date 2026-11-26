@@ -1,0 +1,11 @@
+{
+  "model": "SM-S721B",
+  "android": "16",
+  "package": "com.sukoon.launcher.l10nqa",
+  "mode": "reader",
+  "afterNavigationMemoryKiB": {
+    "TOTAL PSS": 404091,
+    "TOTAL RSS": 377451,
+    "TOTAL SWAP PSS": 99611
+  }
+}

@@ -7,14 +7,12 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import '../l10n/l10n.dart';
 import '../providers/prayer_provider.dart';
-import '../providers/premium_provider.dart';
 import '../models/prayer_record.dart';
 import '../utils/arabic_text_utils.dart';
 import '../widgets/year_dots_analytics.dart';
 import '../widgets/swipe_back_wrapper.dart';
 import '../providers/qadha_provider.dart';
 import '../screens/qadha_estimation_wizard.dart';
-import 'premium_paywall_screen.dart';
 
 /// Prayer Analytics Dashboard - Redesigned for minimalism & professional UX
 class PrayerHistoryDashboard extends ConsumerStatefulWidget {
@@ -45,9 +43,6 @@ class _PrayerHistoryDashboardState extends ConsumerState<PrayerHistoryDashboard>
 
   @override
   Widget build(BuildContext context) {
-    final isPremium = ref.watch(premiumProvider).isPremium;
-    if (!isPremium) return _buildLockedScreen(context);
-
     final recordsMap = ref.watch(prayerRecordsMapProvider);
     final records = ref.watch(prayerRecordListProvider);
 
@@ -81,94 +76,6 @@ class _PrayerHistoryDashboardState extends ConsumerState<PrayerHistoryDashboard>
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLockedScreen(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.sukoonColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(context),
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(40),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          color: context.sukoonColors.accent.withValues(
-                            alpha: 0.08,
-                          ),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.lock_outline,
-                          color: context.sukoonColors.accent,
-                          size: 36,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        context.l10n.prayerAnalyticsTitle,
-                        style: TextStyle(
-                          color: context.sukoonColors.textPrimary,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        context.l10n.prayerAnalyticsPaywallSub,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: context.sukoonColors.textSecondary,
-                          fontSize: 14,
-                          height: 1.6,
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const PremiumPaywallScreen(),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 32,
-                            vertical: 15,
-                          ),
-                          decoration: BoxDecoration(
-                            color: context.sukoonColors.accent,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            context.l10n.prayerAnalyticsUpgrade,
-                            style: TextStyle(
-                              color: context.sukoonColors.onAccent,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -215,40 +122,6 @@ class _PrayerHistoryDashboardState extends ConsumerState<PrayerHistoryDashboard>
                   style: TextStyle(
                     color: context.sukoonColors.textSecondary,
                     fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: context.sukoonColors.accent.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: context.sukoonColors.accent.withValues(alpha: 0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.workspace_premium_rounded,
-                  color: context.sukoonColors.accent,
-                  size: 14,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  l10n.badgePro,
-                  style: TextStyle(
-                    color: context.sukoonColors.accent,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: ArabicTextUtils.safeLetterSpacing(
-                      context,
-                      0.5,
-                    ),
                   ),
                 ),
               ],

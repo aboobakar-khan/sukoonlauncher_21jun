@@ -31,6 +31,7 @@ abstract final class SeerahType {
     context,
     TextStyle(
       fontFamily: 'SeerahProse',
+      fontFamilyFallback: const ['IBMPlexSansArabic'],
       fontSize: size,
       height: 1.3,
       fontWeight: FontWeight.w500,
@@ -62,6 +63,7 @@ abstract final class SeerahType {
     double height = 1.75,
   }) => TextStyle(
     fontFamily: 'SeerahProse',
+    fontFamilyFallback: const ['IBMPlexSansArabic'],
     fontSize: size,
     height: height,
     fontWeight: FontWeight.w400,

@@ -9,6 +9,89 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get seerahHighlightsNotes => 'Sorotan & Catatan';
+
+  @override
+  String get seerahAnnotationsEmpty => 'Kutipan tersimpan akan muncul di sini.';
+
+  @override
+  String get seerahAnnotationNote => 'Catatan pribadi';
+
+  @override
+  String get seerahAddNote => 'Tambah catatan';
+
+  @override
+  String get seerahNoteHint => 'Tulis catatan pribadi…';
+
+  @override
+  String get seerahRemoveNote => 'Hapus catatan';
+
+  @override
+  String get seerahRemoveHighlight => 'Hapus sorotan';
+
+  @override
+  String get seerahDeleteAnnotation => 'Hapus anotasi';
+
+  @override
+  String get seerahAnnotationSaveError =>
+      'Perubahan tidak dapat disimpan. Coba lagi.';
+
+  @override
+  String get seerahAnnotationsLoadError =>
+      'Kutipan tersimpan tidak dapat dimuat.';
+
+  @override
+  String get seerahAnnotationPassageUnavailable =>
+      'Kutipan asli tidak tersedia';
+
+  @override
+  String get seerahHighlighter => 'Sorot';
+
+  @override
+  String get seerahYellow => 'Kuning';
+
+  @override
+  String get seerahGreen => 'Hijau';
+
+  @override
+  String get seerahBlue => 'Biru';
+
+  @override
+  String get seerahPink => 'Merah muda';
+
+  @override
+  String get seerahOrange => 'Jingga';
+
+  @override
+  String get seerahAnnotationSaved => 'Kutipan disimpan';
+
+  @override
+  String get seerahIntroduction => 'Pengantar';
+
+  @override
+  String get seerahIntroductionSubtitle =>
+      'Tentang sirah, buku, dan penulisnya';
+
+  @override
+  String get seerahIntroductionWhyStudy => 'Pentingnya mempelajari sirah';
+
+  @override
+  String get seerahIntroductionAboutBook => 'The Sealed Nectar dan penulisnya';
+
+  @override
+  String get seerahIntroductionAuthorPreface => 'Prakata asli penulis';
+
+  @override
+  String get seerahIntroductionPending => 'Teks terbitan menunggu izin';
+
+  @override
+  String get seerahIntroductionPendingDetail =>
+      'Teks pengantar akan tersedia di sini setelah sumber terbitan dan izin distribusinya diverifikasi.';
+
+  @override
+  String get seerahIntroductionLoadError => 'Pengantar tidak dapat dimuat.';
+
+  @override
   String get appearanceTitle => 'Tampilan';
 
   @override
@@ -2242,7 +2325,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String favoritesFolderAppCount(int count) {
-    return '$count aplikasi';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aplikasi',
+      one: '1 aplikasi',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3016,7 +3105,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String hubBlockerDhikrProgress(int count) {
-    return '$count / 100';
+    return '$count dari 100';
   }
 
   @override
@@ -5664,14 +5753,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get creditsText24 => 'Latar animasi menggunakan Lottie dari Airbnb.';
 
   @override
-  String get creditsText25 => '💳 Pemrosesan pembayaran';
+  String get creditsText25 => 'Dukungan sukarela';
 
   @override
-  String get creditsText26 => 'Pembayaran donasi ditangani dengan aman:';
-
-  @override
-  String get creditsText28 =>
-      'Pembayaran donasi sukarela diproses melalui Razorpay.\n\nKami tidak menyimpan informasi pembayaran atau kartu. Semua transaksi ditangani dengan aman oleh Razorpay.';
+  String get creditsText26 =>
+      'Semua fitur gratis. Donasi sukarela membuka aplikasi UPI atau situs Ko-fi di luar Sukoon Launcher. Penyedia yang Anda pilih menangani pembayaran sesuai ketentuannya.';
 
   @override
   String get creditsText29 => '📦 Paket sumber terbuka';
@@ -5806,7 +5892,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacyText22 =>
-      '• Aplikasi menyediakan donasi sukarela untuk mendukung pengembangan. Donasi sepenuhnya opsional dan tidak membuka maupun membatasi fitur — seluruh aplikasi gratis.\n\n• Donasi dapat diproses melalui penyedia pembayaran pihak ketiga tepercaya berikut:\n\n  – Razorpay (razorpay.com) — gerbang pembayaran yang mematuhi PCI-DSS dan diawasi Reserve Bank of India (RBI).\n  – PayPal (paypal.com) — platform pembayaran yang digunakan secara global.\n  – Ko-fi (ko-fi.com) — platform dukungan sukarela.\n\n• Kami tidak menyimpan, mengakses, atau memproses detail kartu pembayaran, informasi rekening bank, ID UPI, maupun informasi penagihan. Seluruh data pembayaran ditangani oleh masing-masing penyedia pembayaran.\n\n• Razorpay dapat mengumpulkan informasi tertentu (nama, email, nomor telepon, dan detail alat pembayaran) sesuai kebutuhan pemrosesan transaksi. Data ini tunduk pada Kebijakan privasi Razorpay (https://razorpay.com/privacy/).\n\n• Kami hanya menerima konfirmasi transaksi (status berhasil/gagal dan ID transaksi) — tidak ada data keuangan sensitif yang dibagikan kepada kami.\n\n• Seluruh donasi bersifat sukarela. Dengan melanjutkan pembayaran, pengguna menyetujui ketentuan penyedia pembayaran terkait.';
+      '• Aplikasi menyediakan donasi sukarela untuk mendukung pengembangan. Donasi tidak membuka maupun membatasi fitur — seluruh aplikasi gratis.\n\n• Tautan donasi membuka aplikasi UPI atau situs Ko-fi di luar Sukoon Launcher. Penyedia yang Anda pilih menangani pembayaran sesuai ketentuan dan kebijakan privasinya.\n\n• Sukoon Launcher tidak mengumpulkan detail kartu pembayaran, informasi bank pemberi donasi, atau konfirmasi transaksi. Aplikasi tidak memverifikasi donasi atau pembelian untuk memberikan akses ke fitur.';
 
   @override
   String get privacyText23 => '11. Kebijakan pengembalian dana dan pembatalan';
@@ -5827,7 +5913,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacyText28 =>
-      '• Izin internet digunakan untuk:\n\n  – Mengambil jadwal salat dari API Aladhan.\n\n  – Memproses donasi sukarela melalui Razorpay, PayPal, atau Ko-fi.\n\n  – Mengunduh konten hadis dari hadithapi.com agar dapat diakses secara luring.\n\n  – Mengambil judul video dari API oEmbed publik YouTube saat tautan disimpan ke Calm Watch.\n\n• Calm Watch menggunakan YouTube IFrame Player API (metode penyematan resmi YouTube) untuk memutar video di dalam aplikasi. Tidak ada data pribadi yang dikirim ke YouTube.\n\n• Tidak ada data pribadi lain yang dikirim melalui jaringan.';
+      '• Izin internet digunakan untuk:\n\n  – Mengambil jadwal salat dari API Aladhan.\n\n  – Mengunduh konten hadis dari hadithapi.com agar dapat diakses secara luring.\n\n  – Mengambil judul video dari API oEmbed publik YouTube saat tautan disimpan ke Calm Watch.\n\n• Calm Watch menggunakan YouTube IFrame Player API (metode penyematan resmi YouTube) untuk memutar video di dalam aplikasi. Tidak ada data pribadi yang dikirim ke YouTube.\n\n• Tidak ada data pribadi lain yang dikirim melalui jaringan.';
 
   @override
   String get privacyText29 => '14. Akses penyimpanan dan media';
@@ -5841,7 +5927,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacyText32 =>
-      'Aplikasi menggunakan layanan pihak ketiga tepercaya, termasuk:\n\n• API Aladhan (untuk perhitungan jadwal salat)\n\n• Razorpay (untuk pemrosesan donasi sukarela — razorpay.com/privacy)\n\n• PayPal (untuk pemrosesan donasi sukarela — paypal.com/privacy)\n\n• Ko-fi (untuk dukungan sukarela — ko-fi.com/privacy)\n\n• hadithapi.com (untuk konten hadis)\n\n• YouTube IFrame Player API (untuk pemutaran video Calm Watch di aplikasi)\n\n• API oEmbed YouTube (untuk mengambil judul video di Calm Watch)\n\nLayanan tersebut memiliki kebijakan privasi masing-masing. Tidak ada data pribadi yang dibagikan kepada pihak ketiga selain yang diperlukan untuk pemrosesan pembayaran.';
+      'Aplikasi menggunakan layanan pihak ketiga tepercaya, termasuk:\n\n• API Aladhan (untuk perhitungan jadwal salat)\n\n• Aplikasi UPI dan Ko-fi (dibuka di luar aplikasi untuk donasi sukarela — ko-fi.com/privacy)\n\n• hadithapi.com (untuk konten hadis)\n\n• YouTube IFrame Player API (untuk pemutaran video Calm Watch di aplikasi)\n\n• API oEmbed YouTube (untuk mengambil judul video di Calm Watch)\n\nLayanan tersebut memiliki kebijakan privasi masing-masing. Detail pembayaran donasi ditangani oleh penyedia eksternal yang Anda pilih, bukan Sukoon Launcher.';
 
   @override
   String get privacyText33 => '16. Privasi anak';
@@ -5869,7 +5955,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacyText40 =>
-      'Nama aplikasi: Sukoon Launcher\n\nPengembang: Abu Bakar (Sukoon Foundation)\n\nAlamat terdaftar: India\n\nEmail: mewatxpro2@gmail.com\n\nSitus web: https://sukoon-launcher.web.app (jika berlaku)\n\nInformasi ini disediakan sesuai persyaratan penyedia pembayaran (Razorpay, PayPal) untuk verifikasi penjual.';
+      'Nama aplikasi: Sukoon Launcher\n\nPengembang: Abu Bakar (Sukoon Foundation)\n\nAlamat terdaftar: India\n\nEmail: mewatxpro2@gmail.com\n\nSitus web: https://sukoon-launcher.web.app (jika berlaku)';
 
   @override
   String get privacyText41 => '20. Hubungi kami';

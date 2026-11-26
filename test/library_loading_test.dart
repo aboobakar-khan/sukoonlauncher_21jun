@@ -48,51 +48,35 @@ void main() {
     ]);
     expect(service.englishFor(74, 31), hasLength(57));
   });
-  test('Seerah preserves both chapter catalogs and topic order', () async {
-    SharedPreferences.setMockInitialValues({});
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-    for (final lang in ReaderLanguage.values) {
-      await container.read(readerLanguageProvider.notifier).setLanguage(lang);
-      final watch = Stopwatch()..start();
-      final book = await container.read(bookProvider.future);
-      watch.stop();
-      // ignore: avoid_print
-      print('Seerah ${lang.name}: ${watch.elapsedMicroseconds} us');
-      expect(book.chapters.length, 48);
-      var nextTopic = 1;
-      for (final chapter in book.chapters) {
-        final n = chapter.number;
-        final path = 'assets/${lang.assetPrefix}_ch${n == 1 ? '1_v2' : n}.json';
-        if (!manifest.listAssets().contains(path)) {
-          expect(chapter.topics, isEmpty);
-          continue;
-        }
-        final raw = jsonDecode(await rootBundle.loadString(path));
-        final source = n == 1 ? raw['book']['chapters'][0] : raw;
-        expect(chapter.title, source['title']);
-        expect(
-          chapter.topics.map((t) => t.id),
-          (source['topics'] as List).map((t) => t['id']),
-        );
-        for (final topic in chapter.topics) {
-          expect(topic.number, nextTopic++);
+  test(
+    'Seerah manifests preserve separate catalogs without prose or aids',
+    () async {
+      for (final lang in ReaderLanguage.values) {
+        final path = lang == ReaderLanguage.english
+            ? 'assets/seerah/manifest.json'
+            : 'assets/seerah/manifest_hi.json';
+        final source =
+            jsonDecode(await rootBundle.loadString(path))
+                as Map<String, dynamic>;
+        final book = await loadBook(rootBundle, lang);
+        expect(book.chapters.length, 48);
+        expect(book.language, lang.label);
+        final manifestChapters = source['chapters'] as List<dynamic>;
+        for (var i = 0; i < book.chapters.length; i++) {
+          final chapter = book.chapters[i];
+          expect(chapter.title, manifestChapters[i]['title']);
+          expect(
+            chapter.topics.map((t) => t.id),
+            (manifestChapters[i]['topics'] as List).map((t) => t['id']),
+          );
+          for (final topic in chapter.topics) {
+            expect(topic.paragraphs, isEmpty);
+            expect(topic.quiz, isEmpty);
+            expect(topic.topicSummary, isEmpty);
+            expect(topic.contentAsset, isNotEmpty);
+          }
         }
       }
-    }
-  });
-  test(
-    'an invalid optional Seerah chapter leaves other chapters readable',
-    () async {
-      final book = await loadBook(
-        _DamagedChapterBundle(),
-        ReaderLanguage.english,
-      );
-      expect(book.chapters.first.topics, isNotEmpty);
-      expect(book.chapters[2].number, 3);
-      expect(book.chapters[2].topics, isEmpty);
-      expect(book.chapters[5].topics, isNotEmpty);
     },
   );
 
@@ -137,14 +121,4 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-}
-
-class _DamagedChapterBundle extends CachingAssetBundle {
-  @override
-  Future<ByteData> load(String key) async {
-    if (key == 'assets/ar_raheeq_ch3.json') {
-      return ByteData.sublistView(Uint8List.fromList(utf8.encode('{damaged')));
-    }
-    return rootBundle.load(key);
-  }
 }

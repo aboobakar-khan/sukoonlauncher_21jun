@@ -9,6 +9,89 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get seerahHighlightsNotes => 'Highlights & Notes';
+
+  @override
+  String get seerahAnnotationsEmpty => 'Your saved passages will appear here.';
+
+  @override
+  String get seerahAnnotationNote => 'Personal note';
+
+  @override
+  String get seerahAddNote => 'Add note';
+
+  @override
+  String get seerahNoteHint => 'Write a personal note…';
+
+  @override
+  String get seerahRemoveNote => 'Delete note';
+
+  @override
+  String get seerahRemoveHighlight => 'Remove highlight';
+
+  @override
+  String get seerahDeleteAnnotation => 'Delete annotation';
+
+  @override
+  String get seerahAnnotationSaveError =>
+      'Could not save your changes. Try again.';
+
+  @override
+  String get seerahAnnotationsLoadError =>
+      'Could not load your saved passages.';
+
+  @override
+  String get seerahAnnotationPassageUnavailable =>
+      'Original passage unavailable';
+
+  @override
+  String get seerahHighlighter => 'Highlighter';
+
+  @override
+  String get seerahYellow => 'Yellow';
+
+  @override
+  String get seerahGreen => 'Green';
+
+  @override
+  String get seerahBlue => 'Blue';
+
+  @override
+  String get seerahPink => 'Pink';
+
+  @override
+  String get seerahOrange => 'Orange';
+
+  @override
+  String get seerahAnnotationSaved => 'Passage saved';
+
+  @override
+  String get seerahIntroduction => 'Introduction';
+
+  @override
+  String get seerahIntroductionSubtitle =>
+      'About Seerah, the book and its author';
+
+  @override
+  String get seerahIntroductionWhyStudy => 'The importance of studying Seerah';
+
+  @override
+  String get seerahIntroductionAboutBook => 'The Sealed Nectar and its author';
+
+  @override
+  String get seerahIntroductionAuthorPreface => 'The original author’s preface';
+
+  @override
+  String get seerahIntroductionPending => 'Published texts awaiting permission';
+
+  @override
+  String get seerahIntroductionPendingDetail =>
+      'The introductory texts will appear here after their published sources and redistribution permissions have been verified.';
+
+  @override
+  String get seerahIntroductionLoadError => 'Could not load the introduction.';
+
+  @override
   String get appearanceTitle => 'Appearance';
 
   @override
@@ -5642,14 +5725,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditsText24 => 'Animated backgrounds using Lottie by Airbnb.';
 
   @override
-  String get creditsText25 => '💳 Payment Processing';
+  String get creditsText25 => 'Voluntary Support';
 
   @override
-  String get creditsText26 => 'Donation payments are handled securely:';
-
-  @override
-  String get creditsText28 =>
-      'Voluntary donation payments are processed via Razorpay.\n\nWe do not store any payment or card information. All transactions are handled securely by Razorpay.';
+  String get creditsText26 =>
+      'All features are free. Optional donations open your UPI app or Ko-fi outside Sukoon Launcher. Your chosen provider handles payment under its own terms.';
 
   @override
   String get creditsText29 => '📦 Open-Source Packages';
@@ -5782,7 +5862,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyText22 =>
-      '• The app offers optional voluntary donations to support development. Donating is completely optional and does not unlock or restrict any features — the entire app is free.\n\n• Donations may be processed through the following trusted third-party payment processors:\n\n  – Razorpay (razorpay.com) — a PCI-DSS compliant payment gateway regulated by the Reserve Bank of India (RBI).\n  – PayPal (paypal.com) — a globally trusted payment platform.\n  – Ko-fi (ko-fi.com) — a voluntary support platform.\n\n• We do not store, access, or process any payment card details, bank account information, UPI IDs, or billing information. All payment data is handled entirely by the respective payment processor.\n\n• Razorpay may collect certain information (name, email, phone number, payment instrument details) as required to process transactions. This data is governed by Razorpay\'s own Privacy Policy (https://razorpay.com/privacy/).\n\n• We only receive transaction confirmation (success/failure status and transaction ID) — no sensitive financial data is shared with us.\n\n• All donations are voluntary, and by proceeding with payment, you agree to the terms of the respective payment processor.';
+      '• The app offers optional voluntary donations to support development. Donating does not unlock or restrict any features — the entire app is free.\n\n• Donation links open a UPI app or the Ko-fi website outside Sukoon Launcher. Your chosen provider handles payment under its own terms and privacy policy.\n\n• Sukoon Launcher does not collect payment card details, payer bank information, or transaction confirmations. It does not verify donations or purchases to grant access to features.';
 
   @override
   String get privacyText23 => '11. Refund & Cancellation Policy';
@@ -5803,7 +5883,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyText28 =>
-      '• Internet permission is used for:\n\n  – Fetching prayer times from the Aladhan API.\n\n  – Processing voluntary donations via Razorpay, PayPal, or Ko-fi.\n\n  – Downloading Hadith content for offline access from hadithapi.com.\n\n  – Fetching video titles from YouTube\'s public oEmbed API when you save a link to Calm Watch.\n\n• Calm Watch uses the YouTube IFrame Player API (YouTube\'s official embedding method) to play videos inside the app. No personal data is sent to YouTube.\n\n• No other personal data is ever transmitted over the network.';
+      '• Internet permission is used for:\n\n  – Fetching prayer times from the Aladhan API.\n\n  – Downloading Hadith content for offline access from hadithapi.com.\n\n  – Fetching video titles from YouTube\'s public oEmbed API when you save a link to Calm Watch.\n\n• Calm Watch uses the YouTube IFrame Player API (YouTube\'s official embedding method) to play videos inside the app. No personal data is sent to YouTube.\n\n• No other personal data is ever transmitted over the network.';
 
   @override
   String get privacyText29 => '14. Storage & Media Access';
@@ -5817,7 +5897,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyText32 =>
-      'The app uses trusted third-party services including:\n\n• Aladhan API (for prayer time calculation)\n\n• Razorpay (for voluntary donation processing — razorpay.com/privacy)\n\n• PayPal (for voluntary donation processing — paypal.com/privacy)\n\n• Ko-fi (for voluntary support — ko-fi.com/privacy)\n\n• hadithapi.com (for Hadith content)\n\n• YouTube IFrame Player API (for Calm Watch in-app video playback)\n\n• YouTube oEmbed API (for fetching video titles in Calm Watch)\n\nThese services operate under their own privacy policies. No personal data is shared with any third-party service except as required for payment processing.';
+      'The app uses trusted third-party services including:\n\n• Aladhan API (for prayer time calculation)\n\n• UPI apps and Ko-fi (opened externally for optional donations — ko-fi.com/privacy)\n\n• hadithapi.com (for Hadith content)\n\n• YouTube IFrame Player API (for Calm Watch in-app video playback)\n\n• YouTube oEmbed API (for fetching video titles in Calm Watch)\n\nThese services operate under their own privacy policies. Donation payment details are handled by the external provider you choose, not by Sukoon Launcher.';
 
   @override
   String get privacyText33 => '16. Children\'s Privacy';
@@ -5845,7 +5925,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyText40 =>
-      'App Name: Sukoon Launcher\n\nDeveloper: Abu Bakar (Sukoon Foundation)\n\nRegistered Address: India\n\nEmail: mewatxpro2@gmail.com\n\nWebsite: https://sukoon-launcher.web.app (if applicable)\n\nThis information is provided as required by payment processors (Razorpay, PayPal) for merchant verification.';
+      'App Name: Sukoon Launcher\n\nDeveloper: Abu Bakar (Sukoon Foundation)\n\nRegistered Address: India\n\nEmail: mewatxpro2@gmail.com\n\nWebsite: https://sukoon-launcher.web.app (if applicable)';
 
   @override
   String get privacyText41 => '20. Contact Us';

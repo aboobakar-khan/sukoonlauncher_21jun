@@ -1,204 +1,206 @@
 import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/foundation.dart' show compute, FlutterError;
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/book_models.dart';
 import 'reader_settings_provider.dart';
 
-// ══════════════════════════════════════════════════════════════════════
-// BOOK DATA PROVIDER
-// ══════════════════════════════════════════════════════════════════════
-
-/// Loads the book from separate JSON asset files and merges chapters.
-/// Language-aware: re-loads from the Hinglish asset set when the reader
-/// language changes (English ⇆ Hinglish share identical chapter/topic IDs,
-/// so reading progress carries across a language switch).
-final bookProvider = FutureProvider<BookModel>(
-  (ref) => loadBook(rootBundle, ref.watch(readerLanguageProvider)),
-);
-
-Future<BookModel> loadBook(AssetBundle bundle, ReaderLanguage lang) async {
-  final manifest = await AssetManifest.loadFromAssetBundle(bundle);
-  final bundled = manifest.listAssets().toSet();
-  final chapters = await Future.wait(List.generate(48, (index) async {
-    final n = index + 1;
-    final suffix = n == 1 ? '1_v2' : n.toString();
-    final path = 'assets/${lang.assetPrefix}_ch$suffix.json';
-    if (n == 1) return bundle.loadString(path, cache: false);
-    if (!bundled.contains(path)) return null;
-    try {
-      return await bundle.loadString(path, cache: false);
-    } on FlutterError {
-      return null;
-    }
-  }));
-  return compute(_parseBook, (lang, chapters));
-}
-
-BookModel _parseBook((ReaderLanguage, List<String?>) input) {
-  final (lang, chapters) = input;
-  final envelope = jsonDecode(chapters.first!) as Map<String, dynamic>;
-  final book = BookModel.fromJson(envelope['book'] as Map<String, dynamic>);
-  final allChapters = [...book.chapters];
-  for (var i = 1; i < chapters.length; i++) {
-    final raw = chapters[i];
-    final number = i + 1;
-    if (raw != null) {
-      try {
-        final chapter = ChapterModel.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-        allChapters.add(chapter);
-        continue;
-      } on FormatException {
-        // Keep the rest of the catalog readable if an optional chapter is damaged.
-      } on TypeError {
-        // Invalid chapter structure also uses the existing unavailable state.
-      }
-    }
-    allChapters.add(ChapterModel(
-      id: 'ch-$number', title: _placeholderChapterTitle(number, lang),
-      arabicTitle: '', number: number, totalTopics: 0, topics: const [],
-    ));
-  }
-
-  // Renumber all topics sequentially from 1 to N (pure CPU work, fast enough
-  // after the I/O+parse is done)
-  int globalTopicNumber = 1;
-  final renumberedChapters = allChapters.map((ch) {
-    if (ch.topics.isEmpty) return ch;
-
-    final renumberedTopics = ch.topics.map((t) {
-      return TopicModel(
-        id: t.id,
-        title: t.title,
-        number: globalTopicNumber++,
-        topicSummary: t.topicSummary,
-        paragraphs: t.paragraphs,
-        keyPoints: t.keyPoints,
-        quiz: t.quiz,
-      );
-    }).toList();
-
-    return ChapterModel(
-      id: ch.id,
-      title: ch.title,
-      arabicTitle: ch.arabicTitle,
-      number: ch.number,
-      totalTopics: ch.totalTopics,
-      topics: renumberedTopics,
-    );
-  }).toList();
-
-  return BookModel(
-    id: book.id,
-    title: book.title,
-    subtitle: book.subtitle,
-    author: book.author,
-    chapters: renumberedChapters,
-  );
-}
-
-/// Placeholder chapter titles for locked ("Coming Soon") chapters.
-/// English titles mirror the authoritative table of contents in
-/// assets/ar_raheeq_index.json (sourced from the official Seerah app).
-String _placeholderChapterTitle(int number, ReaderLanguage lang) {
-  const en = {
-    2: 'Rulership and Princeship among the Arabs',
-    3: 'Religions of the Arabs',
-    4: 'Aspects of Pre-Islamic Arabian Society',
-    5: 'The Lineage and Family of Muhammad [pbuh]',
-    6: 'Muhammad\'s Birth and Forty years prior Prophethood',
-    7: 'In the Shade of the Message and Prophethood',
-    8: 'Phases and stages of the call: The First Stage: Strife in the Way of the Call',
-    9: 'The Second Phase: Open Preaching',
-    10: 'The Third Phase: Calling unto Islam beyond Makkah',
-    11: 'Al-Isra\' and Al-Mir\'raj',
-    12: 'The First \'Aqabah Pledge',
-    13: 'The Second \'Aqabah Pledge',
-    14: 'The Vanguard of Migration (in the Cause of Allah)',
-    15: 'In An-Nadwah (Council) House The Parliament of Quraish',
-    16: 'Migration of the Prophet [pbuh]',
-    17: 'Life in Madinah',
-    18: 'The First Phase: The Status Quo in Madinah at the Time of Emigration',
-    19: 'The Military Activities between Badr and Uhud',
-    20: 'The Battle of Uhud',
-    21: 'Military Platoons and Missions between the Battle of Uhud and the Battle of the Confederates',
-    22: 'Al-Ahzab (the Confederates) Invasion',
-    23: 'Invading Banu Quraiza',
-    24: 'Military Activities continued',
-    25: 'Bani Al-Mustaliq (Muraisi\') Ghazwah Sha\'ban 6 Hijri',
-    26: 'Delegations and Expeditions following Al-Muraisi\' Ghazwah',
-    27: 'Al-Hudaibiyah Treaty (Dhul Qu\'dah 6 A.H.)',
-    28: 'The Second Stage: A New Phase of Islamic Action',
-    29: 'The Prophet\'s Plans to spread the Message of Islam to beyond Arabia',
-    30: 'Post-Hudaibiyah Hostilities',
-    31: 'The Conquest of Khaibar (in Moharram, 7 A.H.)',
-    32: 'Sporadic Invasions',
-    33: 'The Compensatory Umrah (Lesser Pilgrimage)',
-    34: 'The Battle of Mu\'tah',
-    35: 'The Conquest of Makkah',
-    36: 'The Third Stage Hunain Ghazwah',
-    37: 'Missions and Platoons After the Conquest',
-    38: 'The Invasion of Tabuk in Rajab, in the year 9 A.H.',
-    39: 'Abu Bakr [R] performs the Pilgrimage',
-    40: 'A Meditation on the Ghazawat',
-    41: 'People embrace the Religion of Allah in Large Crowds',
-    42: 'The Delegations',
-    43: 'The Success and Impact of the Call',
-    44: 'The Farewell Pilgrimage',
-    45: 'The Last Expeditions',
-    46: 'The Journey to Allah, the Sublime',
-    47: 'The Prophet Household',
-    48: 'The Prophet [pbuh], Attributes and Manners',
-  };
-  const hi = {
-    3: 'Arab ke Adyaan-o-Mazaahib',
-    4: 'Muhammad ﷺ ka Khaandaan aur Nasab',
-    5: 'Muhammad ﷺ — Wiladat se Nubuwwat tak',
-    6: 'Nubuwwat se Hijrat tak',
-    7: 'Islam ke Ibtidaai Qubool karne waale',
-    8: 'Zulm-o-Sitam ka Daur',
-    9: 'Habsha ki Hijrat',
-    10: 'Gham ka Saal (Aam-ul-Huzn)',
-    11: 'Isra aur Mi\'raj',
-    12: 'Pehli Bai\'at-e-Aqabah',
-    13: 'Doosri Bai\'at-e-Aqabah',
-    14: 'Hijrat — Madinah ki taraf',
-    15: 'Islami Riyaasat ka Qiyaam',
-    16: 'Ghazwaat ka Aaghaz',
-    17: 'Ghazwa-e-Badr',
-    18: 'Ghazwa-e-Uhud',
-    19: 'Ghazwa-e-Khandaq (Ahzaab)',
-    20: 'Sulah-e-Hudaibiyah',
-    21: 'Khaybar ki Fatah',
-    22: 'Islam ka Phailaao',
-    23: 'Fatah-e-Makkah',
-    24: 'Ghazwa-e-Hunain',
-    25: 'Ghazwa-e-Tabook',
-    26: 'Wufood ka Saal (Aam-ul-Wufood)',
-    27: 'Hujjat-ul-Wida (Alvidaai Hajj)',
-    28: 'Rafeeq-e-A\'la ki taraf Safar',
-    29: 'Nabi ﷺ ke Akhlaaq-o-Ausaaf',
-    30: 'Khaandaan-e-Nubuwwat',
-  };
-  final titles = lang == ReaderLanguage.hinglish ? hi : en;
-  return titles[number] ??
-      (lang == ReaderLanguage.hinglish ? 'Baab $number' : 'Chapter $number');
-}
-
-/// Provides a single chapter by ID.
-final chapterProvider =
-    Provider.family<ChapterModel?, String>((ref, chapterId) {
-  final bookAsync = ref.watch(bookProvider);
-  return bookAsync.whenData((book) {
-    try {
-      return book.chapters.firstWhere((c) => c.id == chapterId);
-    } catch (_) {
-      return null;
-    }
-  }).value;
+/// Module-scoped and lazy: constructing the launcher creates no repository and
+/// reads no Seerah assets. Leaving the last reader route releases its caches.
+final seerahRepositoryProvider = Provider.autoDispose<SeerahRepository>((ref) {
+  final language = ref.watch(readerLanguageProvider);
+  final repository = SeerahRepository(rootBundle, language: language);
+  ref.onDispose(repository.dispose);
+  return repository;
 });
 
+final bookProvider = FutureProvider.autoDispose<BookModel>((ref) async {
+  final repository = ref.watch(seerahRepositoryProvider);
+  final book = await repository.loadManifest();
+  if (book.topicAliases.isNotEmpty) {
+    await ref
+        .read(readingProgressProvider.notifier)
+        .migrateAliases(book.topicAliases);
+  }
+  return book;
+});
+
+/// Kept as a public loader for importers/tests. The authoritative edition is
+/// English; changing interface locale never alters the original prose.
+Future<BookModel> loadBook(AssetBundle bundle, ReaderLanguage language) =>
+    SeerahRepository(bundle, language: language).loadManifest();
+
+class SeerahRepository {
+  final AssetBundle bundle;
+  final int cacheLimit;
+  final ReaderLanguage language;
+  final _topics = <String, TopicModel>{};
+  final _inFlight = <String, Future<TopicModel>>{};
+  Future<BookModel>? _manifest;
+  Future<Map<String, dynamic>>? _index;
+  bool _disposed = false;
+  SeerahRepository(
+    this.bundle, {
+    this.cacheLimit = 3,
+    this.language = ReaderLanguage.english,
+  }) : assert(cacheLimit > 0);
+  int get cachedTopicCount => _topics.length;
+
+  Future<BookModel> loadManifest() => _manifest ??= _readManifest();
+  Future<BookModel> _readManifest() async {
+    try {
+      final json =
+          jsonDecode(
+                await bundle.loadString(
+                  language == ReaderLanguage.hinglish
+                      ? 'assets/seerah/manifest_hi.json'
+                      : 'assets/seerah/manifest.json',
+                  cache: false,
+                ),
+              )
+              as Map<String, dynamic>;
+      return BookModel.fromJson(
+        (json['book'] as Map<String, dynamic>?) ?? json,
+      );
+    } catch (_) {
+      // An optional asset failure must not poison the visible Retry action.
+      _manifest = null;
+      rethrow;
+    }
+  }
+
+  Future<TopicModel> loadTopic(TopicModel metadata) {
+    // In-memory fixtures and legacy API callers already contain their prose.
+    if (metadata.contentAsset.isEmpty) return Future.value(metadata);
+    final key =
+        '${metadata.id}:${metadata.contentAsset}:${metadata.contentHash}';
+    final cached = _topics.remove(key);
+    if (cached != null) {
+      _topics[key] = cached;
+      return Future.value(cached);
+    }
+    return _inFlight[key] ??= _readTopic(metadata, key);
+  }
+
+  Future<TopicModel> _readTopic(TopicModel metadata, String key) async {
+    try {
+      final json =
+          jsonDecode(
+                await bundle.loadString(metadata.contentAsset, cache: false),
+              )
+              as Map<String, dynamic>;
+      final loaded = TopicModel.fromJson(json);
+      if (loaded.id != metadata.id ||
+          (metadata.contentHash.isNotEmpty &&
+              loaded.contentHash != metadata.contentHash)) {
+        throw const FormatException(
+          'Seerah content does not match its manifest',
+        );
+      }
+      final topic = metadata.withContent(loaded);
+      if (!_disposed) {
+        _topics[key] = topic;
+        while (_topics.length > cacheLimit) {
+          _topics.remove(_topics.keys.first);
+        }
+      }
+      return topic;
+    } finally {
+      _inFlight.remove(key);
+    }
+  }
+
+  Future<TopicModel> loadStudyAids(TopicModel topic) async {
+    if (!topic.studyAvailable || topic.studyAsset.isEmpty) return topic;
+    final json =
+        jsonDecode(await bundle.loadString(topic.studyAsset, cache: false))
+            as Map<String, dynamic>;
+    if (json['topicId'] != topic.id ||
+        (topic.contentHash.isNotEmpty &&
+            json['sourceHash'] != topic.contentHash)) {
+      throw const FormatException(
+        'Study aids require regeneration for this source',
+      );
+    }
+    final aid = TopicModel.fromJson(json);
+    return TopicModel(
+      id: topic.id,
+      title: topic.title,
+      number: topic.number,
+      topicSummary: aid.topicSummary,
+      paragraphs: topic.paragraphs,
+      keyPoints: aid.keyPoints,
+      quiz: aid.quiz,
+      contentHash: topic.contentHash,
+      contentAsset: topic.contentAsset,
+      studyAsset: topic.studyAsset,
+      sourceTopicId: topic.sourceTopicId,
+      wordCount: topic.wordCount,
+      readingMinutes: topic.readingMinutes,
+      available: topic.available,
+      studyAvailable: topic.studyAvailable,
+    );
+  }
+
+  /// Compact inverted postings: loaded only on the first body-text query.
+  /// Each query intersects short posting lists, never loads the book's prose.
+  Future<Set<String>> search(String query, {int limit = 40}) async {
+    final words = seerahSearchWords(query);
+    if (words.isEmpty) return {};
+    final index = await (_index ??= _readIndex());
+    final ids = (index['topics'] as List<dynamic>).cast<String>();
+    final terms = index['terms'] as Map<String, dynamic>;
+    Set<int>? hits;
+    for (final word in words) {
+      final posting = (terms[word] as List<dynamic>? ?? []).cast<int>().toSet();
+      hits = hits == null ? posting : hits.intersection(posting);
+      if (hits.isEmpty) return {};
+    }
+    final sorted = hits!.toList()..sort();
+    return sorted
+        .take(limit)
+        .where((i) => i >= 0 && i < ids.length)
+        .map((i) => ids[i])
+        .toSet();
+  }
+
+  Future<Map<String, dynamic>> _readIndex() async {
+    try {
+      return jsonDecode(
+            await bundle.loadString(
+              language == ReaderLanguage.hinglish
+                  ? 'assets/seerah/hinglish/search_index.json'
+                  : 'assets/seerah/search_index.json',
+              cache: false,
+            ),
+          )
+          as Map<String, dynamic>;
+    } catch (_) {
+      _index = null;
+      rethrow;
+    }
+  }
+
+  void dispose() {
+    _disposed = true;
+    _topics.clear();
+    _inFlight.clear();
+    _manifest = null;
+    _index = null;
+  }
+}
+
+final chapterProvider = Provider.autoDispose.family<ChapterModel?, String>(
+  (ref, id) => ref
+      .watch(bookProvider)
+      .asData
+      ?.value
+      .chapters
+      .where((c) => c.id == id)
+      .firstOrNull,
+);
 // ══════════════════════════════════════════════════════════════════════
 // READING PROGRESS PROVIDER
 // ══════════════════════════════════════════════════════════════════════
@@ -210,6 +212,7 @@ class ReadingProgress {
   final String? lastTopicTitle;
   final int? lastChapterNumber;
   final Set<String> completedTopicIds;
+  final Set<String> bookmarkedTopicIds;
 
   const ReadingProgress({
     this.lastChapterId,
@@ -218,18 +221,20 @@ class ReadingProgress {
     this.lastTopicTitle,
     this.lastChapterNumber,
     this.completedTopicIds = const {},
+    this.bookmarkedTopicIds = const {},
   });
 
   bool get hasProgress => lastChapterId != null && lastTopicId != null;
 
   /// Calculate overall reading progress (% of total topics completed).
   double overallProgress(BookModel book) {
-    int totalTopics = 0;
-    for (final ch in book.chapters) {
-      if (ch.hasContent) totalTopics += ch.topics.length;
-    }
-    if (totalTopics == 0) return 0;
-    return completedTopicIds.length / totalTopics;
+    final ids = book.chapters
+        .expand((c) => c.topics)
+        .where((t) => t.available)
+        .map((t) => t.id)
+        .toSet();
+    if (ids.isEmpty) return 0;
+    return completedTopicIds.intersection(ids).length / ids.length;
   }
 
   ReadingProgress copyWith({
@@ -239,6 +244,7 @@ class ReadingProgress {
     String? lastTopicTitle,
     int? lastChapterNumber,
     Set<String>? completedTopicIds,
+    Set<String>? bookmarkedTopicIds,
   }) {
     return ReadingProgress(
       lastChapterId: lastChapterId ?? this.lastChapterId,
@@ -247,6 +253,7 @@ class ReadingProgress {
       lastTopicTitle: lastTopicTitle ?? this.lastTopicTitle,
       lastChapterNumber: lastChapterNumber ?? this.lastChapterNumber,
       completedTopicIds: completedTopicIds ?? this.completedTopicIds,
+      bookmarkedTopicIds: bookmarkedTopicIds ?? this.bookmarkedTopicIds,
     );
   }
 }
@@ -254,13 +261,16 @@ class ReadingProgress {
 class ReadingProgressNotifier extends StateNotifier<ReadingProgress> {
   static const _prefix = 'seerah_reader_';
 
+  late final Future<void> _ready;
   ReadingProgressNotifier() : super(const ReadingProgress()) {
-    _load();
+    _ready = _load();
   }
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    final completedRaw = prefs.getStringList('${_prefix}completed_topics') ?? [];
+    final completedRaw =
+        prefs.getStringList('${_prefix}completed_topics') ?? [];
+    if (!mounted) return;
     state = ReadingProgress(
       lastChapterId: prefs.getString('${_prefix}last_chapter_id'),
       lastTopicId: prefs.getString('${_prefix}last_topic_id'),
@@ -268,6 +278,8 @@ class ReadingProgressNotifier extends StateNotifier<ReadingProgress> {
       lastTopicTitle: prefs.getString('${_prefix}last_topic_title'),
       lastChapterNumber: prefs.getInt('${_prefix}last_chapter_number'),
       completedTopicIds: completedRaw.toSet(),
+      bookmarkedTopicIds: (prefs.getStringList('${_prefix}bookmarks') ?? [])
+          .toSet(),
     );
   }
 
@@ -278,6 +290,8 @@ class ReadingProgressNotifier extends StateNotifier<ReadingProgress> {
     required String topicTitle,
     required int chapterNumber,
   }) async {
+    await _ready;
+    if (!mounted) return;
     state = state.copyWith(
       lastChapterId: chapterId,
       lastTopicId: topicId,
@@ -294,11 +308,50 @@ class ReadingProgressNotifier extends StateNotifier<ReadingProgress> {
   }
 
   Future<void> markTopicCompleted(String topicId) async {
+    await _ready;
+    if (!mounted) return;
     final updated = {...state.completedTopicIds, topicId};
     state = state.copyWith(completedTopicIds: updated);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-        '${_prefix}completed_topics', updated.toList());
+    await prefs.setStringList('${_prefix}completed_topics', updated.toList());
+  }
+
+  Future<void> migrateAliases(Map<String, String> aliases) async {
+    await _ready;
+    if (!mounted || aliases.isEmpty) return;
+    final old = state;
+    final bookmarks = old.bookmarkedTopicIds
+        .map((id) => aliases[id] ?? id)
+        .toSet();
+    final last = aliases[old.lastTopicId] ?? old.lastTopicId;
+    final completed = old.completedTopicIds
+        .map((id) => aliases[id] ?? id)
+        .toSet();
+    if (last == old.lastTopicId &&
+        completed.difference(old.completedTopicIds).isEmpty &&
+        bookmarks.difference(old.bookmarkedTopicIds).isEmpty) {
+      return;
+    }
+    // Never delete unknown legacy IDs: future editions may restore them.
+    state = old.copyWith(
+      lastTopicId: last,
+      completedTopicIds: completed,
+      bookmarkedTopicIds: bookmarks,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    if (last != null) await prefs.setString('${_prefix}last_topic_id', last);
+    await prefs.setStringList('${_prefix}completed_topics', completed.toList());
+    await prefs.setStringList('${_prefix}bookmarks', bookmarks.toList());
+  }
+
+  Future<void> toggleBookmark(String topicId) async {
+    await _ready;
+    if (!mounted) return;
+    final bookmarks = {...state.bookmarkedTopicIds};
+    if (!bookmarks.remove(topicId)) bookmarks.add(topicId);
+    state = state.copyWith(bookmarkedTopicIds: bookmarks);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('${_prefix}bookmarks', bookmarks.toList());
   }
 
   bool isTopicCompleted(String topicId) =>
@@ -306,6 +359,32 @@ class ReadingProgressNotifier extends StateNotifier<ReadingProgress> {
 }
 
 final readingProgressProvider =
-    StateNotifierProvider<ReadingProgressNotifier, ReadingProgress>(
-  (ref) => ReadingProgressNotifier(),
-);
+    StateNotifierProvider.autoDispose<ReadingProgressNotifier, ReadingProgress>(
+      (ref) => ReadingProgressNotifier(),
+    );
+
+/// Mirrors development index normalization without a runtime Unicode package.
+/// English source uses Latin accents; decomposed marks are also discarded.
+Set<String> seerahSearchWords(String text) {
+  const folds = {
+    'àáâãäåāăą': 'a',
+    'èéêëēĕėęě': 'e',
+    'ìíîïīĭįı': 'i',
+    'òóôõöøōŏő': 'o',
+    'ùúûüūŭůűų': 'u',
+    'çćĉċč': 'c',
+    'ñńņň': 'n',
+    'ýÿŷ': 'y',
+    'śŝşš': 's',
+    'źżž': 'z',
+  };
+  var value = text.toLowerCase();
+  for (final entry in folds.entries) {
+    value = value.replaceAll(RegExp('[${entry.key}]'), entry.value);
+  }
+  value = value.replaceAll(RegExp(r"['‘’`\u0300-\u036f]"), '');
+  return RegExp(
+    r'[\p{L}\p{N}]+',
+    unicode: true,
+  ).allMatches(value).map((m) => m.group(0)!).toSet();
+}

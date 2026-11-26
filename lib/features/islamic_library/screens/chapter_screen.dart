@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
 import '../models/book_models.dart';
+import '../models/reader_annotation.dart';
 import '../providers/book_provider.dart';
 import '../providers/reader_settings_provider.dart';
 import '../widgets/reader_settings_sheet.dart';
+import '../widgets/annotation_sheets.dart';
 import '../widgets/seerah_ui.dart';
 import '../widgets/topic_content.dart';
 
@@ -18,12 +20,14 @@ class ChapterScreen extends ConsumerStatefulWidget {
   final BookModel book;
   final String initialChapterId;
   final String? initialTopicId;
+  final ReaderAnnotation? initialAnnotation;
 
   const ChapterScreen({
     super.key,
     required this.book,
     required this.initialChapterId,
     this.initialTopicId,
+    this.initialAnnotation,
   });
 
   @override
@@ -45,10 +49,13 @@ class _ChapterScreenState extends ConsumerState<ChapterScreen> {
   late String _sourceLanguage;
   int _index = 0;
   bool _finishing = false;
+  ReaderAnnotation? _annotationDestination;
+  int _annotationJump = 0;
 
   List<_ReadingSection> _sectionsOf(BookModel book) => [
     for (final chapter in book.chapters)
-      for (final topic in chapter.topics) _ReadingSection(chapter, topic),
+      for (final topic in chapter.topics.where((topic) => topic.available))
+        _ReadingSection(chapter, topic),
   ];
 
   int _positionIn(
@@ -69,7 +76,8 @@ class _ChapterScreenState extends ConsumerState<ChapterScreen> {
     super.initState();
     _book = widget.book;
     _sections = _sectionsOf(_book);
-    _sourceLanguage = ref.read(readerLanguageProvider).label;
+    _sourceLanguage = _book.language;
+    _annotationDestination = widget.initialAnnotation;
     _index = _positionIn(
       _sections,
       widget.initialChapterId,
@@ -108,7 +116,8 @@ class _ChapterScreenState extends ConsumerState<ChapterScreen> {
       _book = book;
       _sections = sections;
       _index = nextIndex;
-      _sourceLanguage = ref.read(readerLanguageProvider).label;
+      _sourceLanguage = _book.language;
+      _annotationDestination = null;
     });
     _savePosition();
   }
@@ -122,7 +131,10 @@ class _ChapterScreenState extends ConsumerState<ChapterScreen> {
             .markTopicCompleted(_sections[_index].topic.id),
       );
     }
-    setState(() => _index = index);
+    setState(() {
+      _index = index;
+      _annotationDestination = null;
+    });
     _savePosition();
   }
 
@@ -161,6 +173,31 @@ class _ChapterScreenState extends ConsumerState<ChapterScreen> {
     }
   }
 
+  Future<void> _showAnnotations() async {
+    final annotation = await showSeerahAnnotationsSheet(
+      context,
+      book: _book,
+      palette: ref.read(readerSettingsProvider).palette,
+    );
+    if (!mounted || annotation == null) return;
+    final index = _sections.indexWhere((s) => s.topic.id == annotation.topicId);
+    if (index < 0 ||
+        normalizeAnnotationLanguage(_sourceLanguage) != annotation.language) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.seerahAnnotationPassageUnavailable),
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _index = index;
+      _annotationDestination = annotation;
+      _annotationJump++;
+    });
+    _savePosition();
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen<AsyncValue<BookModel>>(bookProvider, (_, next) {
@@ -173,6 +210,9 @@ class _ChapterScreenState extends ConsumerState<ChapterScreen> {
     final edition = ref.watch(bookProvider);
     final settings = ref.watch(readerSettingsProvider);
     final p = settings.palette;
+    final bookmarks = ref.watch(
+      readingProgressProvider.select((p) => p.bookmarkedTopicIds),
+    );
     final currentIndex = _index;
     final current = _sections.isEmpty ? null : _sections[currentIndex];
 
@@ -188,7 +228,7 @@ class _ChapterScreenState extends ConsumerState<ChapterScreen> {
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final compact =
-                        constraints.maxWidth < 344 ||
+                        constraints.maxWidth < 430 ||
                         MediaQuery.textScalerOf(context).scale(13) > 19;
                     return Row(
                       children: [
@@ -230,6 +270,28 @@ class _ChapterScreenState extends ConsumerState<ChapterScreen> {
                             icon: const Icon(Icons.list_rounded, size: 20),
                             label: Text(context.l10n.libraryContents),
                           ),
+                        SeerahIconButton(
+                          key: const Key('seerah-bookmark'),
+                          icon:
+                              current != null &&
+                                  bookmarks.contains(current.topic.id)
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          tooltip: context.l10n.libraryBookmark,
+                          onPressed: current == null
+                              ? null
+                              : () => ref
+                                    .read(readingProgressProvider.notifier)
+                                    .toggleBookmark(current.topic.id),
+                          palette: p,
+                        ),
+                        SeerahIconButton(
+                          key: const Key('seerah-annotations'),
+                          icon: Icons.notes_rounded,
+                          tooltip: context.l10n.seerahHighlightsNotes,
+                          onPressed: _showAnnotations,
+                          palette: p,
+                        ),
                         ReaderSettingsButton(palette: p),
                       ],
                     );
@@ -280,7 +342,7 @@ class _ChapterScreenState extends ConsumerState<ChapterScreen> {
                       )
                     : SeerahTopicPage(
                         key: ValueKey(
-                          'seerah-topic-${current.topic.id}-$_sourceLanguage',
+                          'seerah-topic-${current.topic.id}-$_sourceLanguage-${current.topic.title}-$_annotationJump',
                         ),
                         topic: current.topic,
                         palette: p,
@@ -289,6 +351,7 @@ class _ChapterScreenState extends ConsumerState<ChapterScreen> {
                         chapterTitle: current.chapter.title,
                         chapterNumber: current.chapter.number,
                         sourceLanguage: _sourceLanguage,
+                        initialAnnotation: _annotationDestination,
                         nextTitle: currentIndex + 1 < _sections.length
                             ? _sections[currentIndex + 1].topic.title
                             : null,
@@ -343,7 +406,7 @@ class _ChapterScreenState extends ConsumerState<ChapterScreen> {
   }
 }
 
-class _ContentsSheet extends StatefulWidget {
+class _ContentsSheet extends ConsumerStatefulWidget {
   final BookModel book;
   final List<_ReadingSection> sections;
   final int currentIndex;
@@ -357,10 +420,11 @@ class _ContentsSheet extends StatefulWidget {
   });
 
   @override
-  State<_ContentsSheet> createState() => _ContentsSheetState();
+  ConsumerState<_ContentsSheet> createState() => _ContentsSheetState();
 }
 
-class _ContentsSheetState extends State<_ContentsSheet> {
+class _ContentsSheetState extends ConsumerState<_ContentsSheet> {
+  bool _bookmarksOnly = false;
   final _currentEntry = GlobalKey();
 
   @override
@@ -386,6 +450,17 @@ class _ContentsSheetState extends State<_ContentsSheet> {
   Widget build(BuildContext context) {
     final p = widget.palette;
     final current = widget.sections[widget.currentIndex];
+    final bookmarks = ref.watch(
+      readingProgressProvider.select((p) => p.bookmarkedTopicIds),
+    );
+    final chapters = widget.book.chapters
+        .where(
+          (c) =>
+              c.hasContent &&
+              (!_bookmarksOnly ||
+                  c.topics.any((t) => bookmarks.contains(t.id))),
+        )
+        .toList();
     return FractionallySizedBox(
       heightFactor: 0.9,
       child: Material(
@@ -413,11 +488,23 @@ class _ContentsSheetState extends State<_ContentsSheet> {
                           Text(
                             widget.book.title,
                             textDirection: TextDirection.ltr,
-                            style: SeerahType.body(p, size: 14, height: 1.45)
-                                .copyWith(color: p.textMuted),
+                            style: SeerahType.body(
+                              p,
+                              size: 14,
+                              height: 1.45,
+                            ).copyWith(color: p.textMuted),
                           ),
                         ],
                       ),
+                    ),
+                    SeerahIconButton(
+                      icon: _bookmarksOnly
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      tooltip: context.l10n.libraryBookmark,
+                      onPressed: () =>
+                          setState(() => _bookmarksOnly = !_bookmarksOnly),
+                      palette: p,
                     ),
                     SeerahIconButton(
                       icon: Icons.close_rounded,
@@ -434,55 +521,68 @@ class _ContentsSheetState extends State<_ContentsSheet> {
                   data: Theme.of(
                     context,
                   ).copyWith(dividerColor: Colors.transparent),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    child: Column(
-                      children: [
-                        for (final chapter in widget.book.chapters.where(
-                          (chapter) => chapter.hasContent,
-                        ))
-                          ExpansionTile(
-                            key: ValueKey('seerah-contents-${chapter.id}'),
-                            initiallyExpanded: chapter.id == current.chapter.id,
-                            tilePadding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 6,
-                            ),
-                            childrenPadding: const EdgeInsets.only(bottom: 8),
-                            iconColor: p.textMuted,
-                            collapsedIconColor: p.textMuted,
-                            title: Text(
-                              chapter.title,
-                              textDirection: TextDirection.ltr,
-                              style: SeerahType.body(p, size: 18, height: 1.3)
-                                  .copyWith(fontWeight: FontWeight.w500),
-                            ),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Text(
-                                context.l10n.libraryChapterNumber(
-                                  chapter.number,
-                                ),
-                                style: SeerahType.label(
-                                  context,
+                  child: chapters.isEmpty
+                      ? Center(
+                          child: Text(
+                            context.l10n.libraryNoBookmarksYet,
+                            style: SeerahType.label(context, p),
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.only(bottom: 24),
+                          itemCount: chapters.length,
+                          itemBuilder: (context, index) {
+                            final chapter = chapters[index];
+                            return ExpansionTile(
+                              key: ValueKey('seerah-contents-${chapter.id}'),
+                              initiallyExpanded:
+                                  chapter.id == current.chapter.id,
+                              tilePadding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 6,
+                              ),
+                              childrenPadding: const EdgeInsets.only(bottom: 8),
+                              iconColor: p.textMuted,
+                              collapsedIconColor: p.textMuted,
+                              title: Text(
+                                chapter.title,
+                                textDirection: TextDirection.ltr,
+                                style: SeerahType.body(
                                   p,
-                                  size: 12,
-                                  color: p.textMuted,
+                                  size: 18,
+                                  height: 1.3,
+                                ).copyWith(fontWeight: FontWeight.w500),
+                              ),
+                              subtitle: Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  context.l10n.libraryChapterNumber(
+                                    chapter.number,
+                                  ),
+                                  style: SeerahType.label(
+                                    context,
+                                    p,
+                                    size: 12,
+                                    color: p.textMuted,
+                                  ),
                                 ),
                               ),
-                            ),
-                            children: [
-                              for (final entry
-                                  in widget.sections.asMap().entries.where(
-                                    (entry) =>
-                                        entry.value.chapter.id == chapter.id,
-                                  ))
-                                _topicEntry(context, entry.key, entry.value),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
+                              children: [
+                                for (final entry
+                                    in widget.sections.asMap().entries.where(
+                                      (entry) =>
+                                          entry.value.chapter.id ==
+                                              chapter.id &&
+                                          (!_bookmarksOnly ||
+                                              bookmarks.contains(
+                                                entry.value.topic.id,
+                                              )),
+                                    ))
+                                  _topicEntry(context, entry.key, entry.value),
+                              ],
+                            );
+                          },
+                        ),
                 ),
               ),
             ],
@@ -498,10 +598,9 @@ class _ContentsSheetState extends State<_ContentsSheet> {
     return Semantics(
       selected: active,
       child: InkWell(
-        onTap: () => Navigator.of(context).pop((
-          chapterId: section.chapter.id,
-          topicId: section.topic.id,
-        )),
+        onTap: () => Navigator.of(
+          context,
+        ).pop((chapterId: section.chapter.id, topicId: section.topic.id)),
         child: Container(
           key: active ? _currentEntry : null,
           constraints: const BoxConstraints(minHeight: 56),

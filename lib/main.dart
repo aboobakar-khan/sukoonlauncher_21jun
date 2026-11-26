@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'models/note.dart';
@@ -37,9 +36,6 @@ Future<void> main() async {
       'IBM Plex Sans Arabic',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
-
-  // ── Load environment variables ──
-  await dotenv.load(fileName: '.env');
 
   // ── Global error handler — catch framework errors ──
   FlutterError.onError = (details) {

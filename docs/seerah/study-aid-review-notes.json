@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "reviewType": "development-model-source-comparison",
+  "humanReviewed": false,
+  "originalBookTextModified": false,
+  "findings": [
+    {
+      "sourceTopicId": 14,
+      "topicId": "ch-5-t-1",
+      "kind": "incorrect-legacy-summary",
+      "finding": "The legacy summary labels all three genealogical parts authenticated, although the source authenticates only the line to Adnan and explicitly qualifies or rejects parts of the earlier extensions.",
+      "sourceParagraphIds": [
+        "ch-5-t-1-p-1"
+      ],
+      "candidateRepair": "The new summary distinguishes the authenticated, disputed and partly incorrect portions."
+    },
+    {
+      "sourceTopicId": 7,
+      "topicId": "ch-2-t-5",
+      "kind": "incorrect-legacy-count",
+      "finding": "The legacy aid claims six leadership privileges and counts the standard and war authority separately; these are one item in the source's list.",
+      "sourceParagraphIds": [
+        "ch-2-t-5-p-9",
+        "ch-2-t-5-p-10",
+        "ch-2-t-5-p-11",
+        "ch-2-t-5-p-12",
+        "ch-2-t-5-p-13"
+      ],
+      "candidateRepair": "The new aid removes the unsupported numerical claim and explains consultation and pilgrim service."
+    },
+    {
+      "sourceTopicId": 2,
+      "topicId": "ch-1-t-2",
+      "kind": "overstated-legacy-wording",
+      "finding": "The legacy aid says the migrating group founded Madinah, while the source says it settled there. Settlement does not by itself establish founding.",
+      "sourceParagraphIds": [
+        "ch-1-t-2-p-12"
+      ],
+      "candidateRepair": "The new aid describes migrations and settlement without the founding claim."
+    },
+    {
+      "sourceTopicId": 10,
+      "topicId": "ch-3-t-1",
+      "kind": "interpretation-presented-as-unqualified-fact",
+      "finding": "The legacy summary repeats broad evaluations of religious communities without identifying them as the author's judgments.",
+      "sourceParagraphIds": [
+        "ch-3-t-1-p-45",
+        "ch-3-t-1-p-46",
+        "ch-3-t-1-p-47",
+        "ch-3-t-1-p-48"
+      ],
+      "candidateRepair": "The new aid distinguishes the descriptive survey from the author's theological and social evaluations."
+    },
+    {
+      "sourceTopicId": 3,
+      "topicId": "ch-2-t-1",
+      "kind": "source-chronology-needs-review",
+      "finding": "The source and legacy aid give 638 A.D. for Badhan's acceptance of Islam. This chronology has not been checked against an authorized scholarly edition.",
+      "sourceParagraphIds": [
+        "ch-2-t-1-p-13"
+      ],
+      "candidateRepair": "The candidate omits that date from quiz answers and flags it for qualified historical review."
+    },
+    {
+      "sourceTopicId": 44,
+      "topicId": "ch-9-t-9",
+      "kind": "source-reference-inconsistency",
+      "finding": "The source labels An-Najm Chapter 41 in one paragraph, while its own closing-verse citation is 53:62.",
+      "sourceParagraphIds": [
+        "ch-9-t-9-p-11",
+        "ch-9-t-9-p-14"
+      ],
+      "candidateRepair": "The inconsistency is flagged; original source text remains unchanged."
+    },
+    {
+      "sourceTopicId": 57,
+      "topicId": "ch-10-t-2",
+      "kind": "source-tribal-attribution-inconsistency",
+      "finding": "The source first describes all six visitors as Khazraj, then calls the last two Aws in the same paragraph.",
+      "sourceParagraphIds": [
+        "ch-10-t-2-p-2"
+      ],
+      "candidateRepair": "The new questions avoid the contradictory tribal attribution and the candidate records the need for edition comparison."
+    },
+    {
+      "sourceTopicId": 58,
+      "topicId": "ch-10-t-3",
+      "kind": "very-short-sensitive-source-topic",
+      "finding": "The source topic is only 66 words including its heading and contains sensitive marriage-age and chronology details. Three genuinely different substantive questions are constrained by that short text.",
+      "sourceParagraphIds": [
+        "ch-10-t-3-p-2"
+      ],
+      "candidateRepair": "The questions test the explicit distinction between stages, the location and the month. The candidate flags limited scope and the need for qualified historical and religious review."
+    },
+    {
+      "sourceTopicId": 174,
+      "topicId": "ch-42-t-1",
+      "kind": "truncated-source-ending",
+      "finding": "The final source paragraph ends midword. A missing ending cannot be inferred from this extracted record.",
+      "sourceParagraphIds": [
+        "ch-42-t-1-p-47"
+      ],
+      "candidateRepair": "The aid flags the truncation and leaves the original source untouched. The learning about Uthman bin Abi Al-As now names its subject explicitly."
+    },
+    {
+      "sourceTopicId": 39,
+      "topicId": "ch-9-t-4",
+      "kind": "possible-truncated-source-ending-and-text-artifacts",
+      "finding": "The source ends without terminal punctuation and contains malformed possessive text. Missing wording is not established from that fact alone.",
+      "sourceParagraphIds": [
+        "ch-9-t-4-p-8"
+      ],
+      "candidateRepair": "The review flag requires comparison with an authorized edition; generated questions remain grounded in the actual preserved passage."
+    }
+  ],
+  "limitations": [
+    "These are development-model observations, not qualified historical or religious approval.",
+    "Exact source-string evidence does not prove that an answer or interpretation is semantically supported.",
+    "No original source passage was reconstructed, rewritten or silently corrected.",
+    "All generated candidates remain pending human review."
+  ],
+  "evidenceAudit": {
+    "topics": 193,
+    "questions": 579,
+    "strictSourceSubstringMatches": 579,
+    "correctedPreviouslyNormalizedOnlyExcerpts": 3,
+    "matchingAllows": "whitespace variation only; case and punctuation must match",
+    "retainedDirectory": "content/seerah/evidence",
+    "topic120FormattingOnlyHashMigration": "docs/seerah/study-aid-hash-migrations.json"
+  },
+  "sourceComparisonSampleTopicIds": [
+    1,
+    3,
+    10,
+    14,
+    44,
+    57,
+    58,
+    66,
+    71,
+    72,
+    103,
+    117,
+    125,
+    130,
+    170,
+    174,
+    177,
+    185,
+    193
+  ],
+  "provenanceCorrection": "Replaced unverifiable current-model/current-development-model placeholders with development-assistant / not-recorded; exact model identity is unavailable."
+}

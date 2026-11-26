@@ -1,0 +1,35 @@
+{
+  "verifiedAt": "2026-11-26T23:26:07.566807+05:30",
+  "package": "com.sukoon.launcher",
+  "buildTarget": "lib/main.dart",
+  "apk": "build/app/outputs/flutter-apk/app-release.apk",
+  "apkSha256": "9887066d86b964b9ca34b2614b7010e5cc24f12b883d9517ee79538512b88142",
+  "apkBytes": 30841503,
+  "signingCertificateSha256": "70e7264ccd82b3c21c72bbfbcadda8514533f12e3b183be55f7fd082147bd742",
+  "availableEnglishChapters": 48,
+  "availableEnglishTopics": 193,
+  "bundledStudyAids": 193,
+  "allBundledContentMatchesSourceAssets": true,
+  "distribution": "private-local-unverified-rights",
+  "flutterReaderTestsPassed": 36,
+  "pythonContentTestsPassed": 48,
+  "targetedFlutterAnalysis": "No issues found",
+  "installationStatus": "installed",
+  "previousPackageAbsentBeforeInstall": true,
+  "installationMode": "fresh-install-after-user-uninstalled-old-app",
+  "verifiedInstalledApkSha256": "9887066d86b964b9ca34b2614b7010e5cc24f12b883d9517ee79538512b88142",
+  "installedApkMatchesBuiltArtifact": true,
+  "deviceModel": "SM-S721B",
+  "verifiedInstalledAt": "2026-11-26T23:28:29.980685+05:30",
+  "packageForegroundVerified": true,
+  "installedPackageDetails": [
+    "versionCode=41 minSdk=24 targetSdk=36",
+    "versionName=1.2.7",
+    "lastUpdateTime=2026-11-26 23:26:21"
+  ],
+  "manualContentObservation": "Main launcher screenshot/UI hierarchy shows populated chapters beyond the old limit, including 16\u201321; another observed reader contents screen showed chapters 42 and 43. The installed reader was subsequently observed displaying Section 60 of 193 and a working comprehension panel.",
+  "screenshotEvidence": [
+    "later-chapters.png",
+    "installed-reader.png"
+  ]
+}

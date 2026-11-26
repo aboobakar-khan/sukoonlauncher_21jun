@@ -3,21 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
 import '../providers/clock_style_provider.dart';
-import '../providers/premium_provider.dart';
 import '../providers/theme_provider.dart';
 import '../providers/time_format_provider.dart';
 import '../utils/arabic_text_utils.dart';
 import '../widgets/clock_variants.dart';
 import '../widgets/swipe_back_wrapper.dart';
 
-import 'premium_paywall_screen.dart';
-
 /// Clock Style Picker Screen — live mini-previews for every clock style
 class ClockStylePickerScreen extends ConsumerStatefulWidget {
   const ClockStylePickerScreen({super.key});
-
-  // First 3 clock styles are free (digital, analog, minimalist)
-  static const int freeClockCount = 3;
 
   @override
   ConsumerState<ClockStylePickerScreen> createState() =>
@@ -46,7 +40,6 @@ class _ClockStylePickerScreenState
   @override
   Widget build(BuildContext context) {
     final currentStyle = ref.watch(clockStyleProvider);
-    final isPremium = ref.watch(premiumProvider).isPremium;
     final themeColor = ref.watch(themeColorProvider);
     final timeFormat = ref.watch(timeFormatProvider);
     final isLight = themeColor.isLight;
@@ -67,27 +60,16 @@ class _ClockStylePickerScreenState
                   itemBuilder: (context, index) {
                     final style = ClockStyle.values[index];
                     final isSelected = style == currentStyle;
-                    final isLocked =
-                        !isPremium &&
-                        index >= ClockStylePickerScreen.freeClockCount;
 
                     return _ClockPreviewCard(
                       style: style,
                       isSelected: isSelected,
-                      isLocked: isLocked,
                       themeColor: themeColor,
                       timeFormat: timeFormat,
                       time: _now,
                       isLight: isLight,
                       primaryText: primaryText,
                       onTap: () {
-                        if (isLocked) {
-                          showPremiumPaywall(
-                            context,
-                            triggerFeature: 'Clock: ${style.name}',
-                          );
-                          return;
-                        }
                         ref
                             .read(clockStyleProvider.notifier)
                             .setClockStyle(style);
@@ -136,7 +118,6 @@ class _ClockStylePickerScreenState
 class _ClockPreviewCard extends StatelessWidget {
   final ClockStyle style;
   final bool isSelected;
-  final bool isLocked;
   final AppThemeColor themeColor;
   final TimeFormat timeFormat;
   final DateTime time;
@@ -147,7 +128,6 @@ class _ClockPreviewCard extends StatelessWidget {
   const _ClockPreviewCard({
     required this.style,
     required this.isSelected,
-    required this.isLocked,
     required this.themeColor,
     required this.timeFormat,
     required this.time,
@@ -243,44 +223,6 @@ class _ClockPreviewCard extends StatelessWidget {
                       Icons.check_circle_rounded,
                       color: accent.withValues(alpha: 0.8),
                       size: 22,
-                    )
-                  else if (isLocked)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFC2A366).withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.lock_rounded,
-                            color: const Color(
-                              0xFFC2A366,
-                            ).withValues(alpha: 0.7),
-                            size: 12,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            context.l10n.badgePro,
-                            style: TextStyle(
-                              color: const Color(
-                                0xFFC2A366,
-                              ).withValues(alpha: 0.8),
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: ArabicTextUtils.safeLetterSpacing(
-                                context,
-                                0.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                 ],
               ),

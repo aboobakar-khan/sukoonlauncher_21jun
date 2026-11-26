@@ -7,9 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../providers/tasbih_provider.dart';
 import '../utils/hive_box_manager.dart';
-import '../providers/premium_provider.dart';
 import '../widgets/year_dots_analytics.dart';
-import 'premium_paywall_screen.dart';
 import '../widgets/swipe_back_wrapper.dart';
 
 /// Dhikr Analytics Dashboard - Redesigned for minimalism & professional UX
@@ -51,9 +49,6 @@ class _DhikrHistoryProDashboardState
 
   @override
   Widget build(BuildContext context) {
-    final isPremium = ref.watch(premiumProvider).isPremium;
-    if (!isPremium) return _buildLockedScreen(context);
-
     final tasbihState = ref.watch(tasbihProvider);
 
     return SwipeBackWrapper(
@@ -78,94 +73,6 @@ class _DhikrHistoryProDashboardState
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLockedScreen(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.sukoonColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(context),
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(40),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          color: context.sukoonColors.accent.withValues(
-                            alpha: 0.08,
-                          ),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.lock_outline,
-                          color: context.sukoonColors.accent,
-                          size: 36,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        context.l10n.dhikrAnalyticsTitle,
-                        style: TextStyle(
-                          color: context.sukoonColors.textPrimary,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        context.l10n.dashboardDhikrAnalyticsIntro,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: context.sukoonColors.textSecondary,
-                          fontSize: 14,
-                          height: 1.6,
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const PremiumPaywallScreen(),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 32,
-                            vertical: 15,
-                          ),
-                          decoration: BoxDecoration(
-                            color: context.sukoonColors.accent,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            context.l10n.prayerAnalyticsUpgrade,
-                            style: TextStyle(
-                              color: context.sukoonColors.onAccent,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -211,37 +118,6 @@ class _DhikrHistoryProDashboardState
                   style: TextStyle(
                     color: context.sukoonColors.textSecondary,
                     fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: context.sukoonColors.accent.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: context.sukoonColors.accent.withValues(alpha: 0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.workspace_premium_rounded,
-                  color: context.sukoonColors.accent,
-                  size: 14,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  context.l10n.badgePro,
-                  style: TextStyle(
-                    color: context.sukoonColors.accent,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
                   ),
                 ),
               ],

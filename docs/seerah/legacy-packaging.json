@@ -1,0 +1,22 @@
+{
+  "distribution": "existing-legacy-content-only-rights-unverified",
+  "catalogs": {
+    "English": {
+      "availableChapters": 15,
+      "topics": 63,
+      "paragraphs": 395,
+      "wordsWhitespace": 41234,
+      "manifestBytes": 29895,
+      "textPreservation": "exact-original-string-equality"
+    },
+    "Hinglish": {
+      "availableChapters": 5,
+      "topics": 14,
+      "paragraphs": 119,
+      "wordsWhitespace": 10654,
+      "manifestBytes": 12199,
+      "textPreservation": "exact-original-string-equality"
+    }
+  },
+  "totalProductionBytes": 692603
+}

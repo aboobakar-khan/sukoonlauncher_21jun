@@ -100,6 +100,162 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @seerahHighlightsNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights & Notes'**
+  String get seerahHighlightsNotes;
+
+  /// No description provided for @seerahAnnotationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved passages will appear here.'**
+  String get seerahAnnotationsEmpty;
+
+  /// No description provided for @seerahAnnotationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal note'**
+  String get seerahAnnotationNote;
+
+  /// No description provided for @seerahAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get seerahAddNote;
+
+  /// No description provided for @seerahNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a personal note…'**
+  String get seerahNoteHint;
+
+  /// No description provided for @seerahRemoveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get seerahRemoveNote;
+
+  /// No description provided for @seerahRemoveHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove highlight'**
+  String get seerahRemoveHighlight;
+
+  /// No description provided for @seerahDeleteAnnotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete annotation'**
+  String get seerahDeleteAnnotation;
+
+  /// No description provided for @seerahAnnotationSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your changes. Try again.'**
+  String get seerahAnnotationSaveError;
+
+  /// No description provided for @seerahAnnotationsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your saved passages.'**
+  String get seerahAnnotationsLoadError;
+
+  /// No description provided for @seerahAnnotationPassageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Original passage unavailable'**
+  String get seerahAnnotationPassageUnavailable;
+
+  /// No description provided for @seerahHighlighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighter'**
+  String get seerahHighlighter;
+
+  /// No description provided for @seerahYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get seerahYellow;
+
+  /// No description provided for @seerahGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get seerahGreen;
+
+  /// No description provided for @seerahBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get seerahBlue;
+
+  /// No description provided for @seerahPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get seerahPink;
+
+  /// No description provided for @seerahOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get seerahOrange;
+
+  /// No description provided for @seerahAnnotationSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Passage saved'**
+  String get seerahAnnotationSaved;
+
+  /// No description provided for @seerahIntroduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Introduction'**
+  String get seerahIntroduction;
+
+  /// No description provided for @seerahIntroductionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Seerah, the book and its author'**
+  String get seerahIntroductionSubtitle;
+
+  /// No description provided for @seerahIntroductionWhyStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'The importance of studying Seerah'**
+  String get seerahIntroductionWhyStudy;
+
+  /// No description provided for @seerahIntroductionAboutBook.
+  ///
+  /// In en, this message translates to:
+  /// **'The Sealed Nectar and its author'**
+  String get seerahIntroductionAboutBook;
+
+  /// No description provided for @seerahIntroductionAuthorPreface.
+  ///
+  /// In en, this message translates to:
+  /// **'The original author’s preface'**
+  String get seerahIntroductionAuthorPreface;
+
+  /// No description provided for @seerahIntroductionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Published texts awaiting permission'**
+  String get seerahIntroductionPending;
+
+  /// No description provided for @seerahIntroductionPendingDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The introductory texts will appear here after their published sources and redistribution permissions have been verified.'**
+  String get seerahIntroductionPendingDetail;
+
+  /// No description provided for @seerahIntroductionLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the introduction.'**
+  String get seerahIntroductionLoadError;
+
   /// No description provided for @appearanceTitle.
   ///
   /// In en, this message translates to:
@@ -10315,20 +10471,14 @@ abstract class AppLocalizations {
   /// No description provided for @creditsText25.
   ///
   /// In en, this message translates to:
-  /// **'💳 Payment Processing'**
+  /// **'Voluntary Support'**
   String get creditsText25;
 
   /// No description provided for @creditsText26.
   ///
   /// In en, this message translates to:
-  /// **'Donation payments are handled securely:'**
+  /// **'All features are free. Optional donations open your UPI app or Ko-fi outside Sukoon Launcher. Your chosen provider handles payment under its own terms.'**
   String get creditsText26;
-
-  /// No description provided for @creditsText28.
-  ///
-  /// In en, this message translates to:
-  /// **'Voluntary donation payments are processed via Razorpay.\n\nWe do not store any payment or card information. All transactions are handled securely by Razorpay.'**
-  String get creditsText28;
 
   /// No description provided for @creditsText29.
   ///
@@ -10555,7 +10705,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyText22.
   ///
   /// In en, this message translates to:
-  /// **'• The app offers optional voluntary donations to support development. Donating is completely optional and does not unlock or restrict any features — the entire app is free.\n\n• Donations may be processed through the following trusted third-party payment processors:\n\n  – Razorpay (razorpay.com) — a PCI-DSS compliant payment gateway regulated by the Reserve Bank of India (RBI).\n  – PayPal (paypal.com) — a globally trusted payment platform.\n  – Ko-fi (ko-fi.com) — a voluntary support platform.\n\n• We do not store, access, or process any payment card details, bank account information, UPI IDs, or billing information. All payment data is handled entirely by the respective payment processor.\n\n• Razorpay may collect certain information (name, email, phone number, payment instrument details) as required to process transactions. This data is governed by Razorpay\'s own Privacy Policy (https://razorpay.com/privacy/).\n\n• We only receive transaction confirmation (success/failure status and transaction ID) — no sensitive financial data is shared with us.\n\n• All donations are voluntary, and by proceeding with payment, you agree to the terms of the respective payment processor.'**
+  /// **'• The app offers optional voluntary donations to support development. Donating does not unlock or restrict any features — the entire app is free.\n\n• Donation links open a UPI app or the Ko-fi website outside Sukoon Launcher. Your chosen provider handles payment under its own terms and privacy policy.\n\n• Sukoon Launcher does not collect payment card details, payer bank information, or transaction confirmations. It does not verify donations or purchases to grant access to features.'**
   String get privacyText22;
 
   /// No description provided for @privacyText23.
@@ -10591,7 +10741,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyText28.
   ///
   /// In en, this message translates to:
-  /// **'• Internet permission is used for:\n\n  – Fetching prayer times from the Aladhan API.\n\n  – Processing voluntary donations via Razorpay, PayPal, or Ko-fi.\n\n  – Downloading Hadith content for offline access from hadithapi.com.\n\n  – Fetching video titles from YouTube\'s public oEmbed API when you save a link to Calm Watch.\n\n• Calm Watch uses the YouTube IFrame Player API (YouTube\'s official embedding method) to play videos inside the app. No personal data is sent to YouTube.\n\n• No other personal data is ever transmitted over the network.'**
+  /// **'• Internet permission is used for:\n\n  – Fetching prayer times from the Aladhan API.\n\n  – Downloading Hadith content for offline access from hadithapi.com.\n\n  – Fetching video titles from YouTube\'s public oEmbed API when you save a link to Calm Watch.\n\n• Calm Watch uses the YouTube IFrame Player API (YouTube\'s official embedding method) to play videos inside the app. No personal data is sent to YouTube.\n\n• No other personal data is ever transmitted over the network.'**
   String get privacyText28;
 
   /// No description provided for @privacyText29.
@@ -10615,7 +10765,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyText32.
   ///
   /// In en, this message translates to:
-  /// **'The app uses trusted third-party services including:\n\n• Aladhan API (for prayer time calculation)\n\n• Razorpay (for voluntary donation processing — razorpay.com/privacy)\n\n• PayPal (for voluntary donation processing — paypal.com/privacy)\n\n• Ko-fi (for voluntary support — ko-fi.com/privacy)\n\n• hadithapi.com (for Hadith content)\n\n• YouTube IFrame Player API (for Calm Watch in-app video playback)\n\n• YouTube oEmbed API (for fetching video titles in Calm Watch)\n\nThese services operate under their own privacy policies. No personal data is shared with any third-party service except as required for payment processing.'**
+  /// **'The app uses trusted third-party services including:\n\n• Aladhan API (for prayer time calculation)\n\n• UPI apps and Ko-fi (opened externally for optional donations — ko-fi.com/privacy)\n\n• hadithapi.com (for Hadith content)\n\n• YouTube IFrame Player API (for Calm Watch in-app video playback)\n\n• YouTube oEmbed API (for fetching video titles in Calm Watch)\n\nThese services operate under their own privacy policies. Donation payment details are handled by the external provider you choose, not by Sukoon Launcher.'**
   String get privacyText32;
 
   /// No description provided for @privacyText33.
@@ -10663,7 +10813,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyText40.
   ///
   /// In en, this message translates to:
-  /// **'App Name: Sukoon Launcher\n\nDeveloper: Abu Bakar (Sukoon Foundation)\n\nRegistered Address: India\n\nEmail: mewatxpro2@gmail.com\n\nWebsite: https://sukoon-launcher.web.app (if applicable)\n\nThis information is provided as required by payment processors (Razorpay, PayPal) for merchant verification.'**
+  /// **'App Name: Sukoon Launcher\n\nDeveloper: Abu Bakar (Sukoon Foundation)\n\nRegistered Address: India\n\nEmail: mewatxpro2@gmail.com\n\nWebsite: https://sukoon-launcher.web.app (if applicable)'**
   String get privacyText40;
 
   /// No description provided for @privacyText41.

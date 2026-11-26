@@ -11,7 +11,7 @@ enum WallpaperType {
   redGradient,
   greenGradient,
   customImage,
-  // Premium Islamic wallpapers
+  // Bundled Islamic wallpapers
   islamicNamazMat,
   islamicInshallah,
   islamicFlag,
@@ -29,15 +29,7 @@ enum WallpaperType {
   dustyRoseGradient,
 }
 
-/// Which wallpapers are premium (require unlock)
-const premiumWallpapers = {
-  WallpaperType.islamicNamazMat,
-  WallpaperType.islamicInshallah,
-  WallpaperType.islamicFlag,
-  WallpaperType.islamicQuranDark,
-};
-
-/// Asset path for premium wallpapers
+/// Asset path for bundled Islamic wallpapers.
 String? wallpaperAssetPath(WallpaperType type) {
   switch (type) {
     case WallpaperType.islamicNamazMat:
@@ -124,13 +116,13 @@ extension WallpaperTypeUI on WallpaperType {
       case WallpaperType.customImage:
         return 'Pick image from gallery';
       case WallpaperType.islamicNamazMat:
-        return '🕌 Premium · Namaz Mat';
+        return '🕌 Namaz Mat';
       case WallpaperType.islamicInshallah:
-        return '🤲 Premium · Inshallah';
+        return '🤲 Inshallah';
       case WallpaperType.islamicFlag:
-        return '☪ Premium · Islamic Flag';
+        return '☪ Islamic Flag';
       case WallpaperType.islamicQuranDark:
-        return '📖 Premium · Quran Dark';
+        return '📖 Quran Dark';
       case WallpaperType.yearDots:
         return '365-dot year progress grid';
       case WallpaperType.leafGreenGradient:

@@ -1,27 +1,24 @@
 import '../theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
-import '../providers/premium_provider.dart';
 import '../widgets/swipe_back_wrapper.dart';
 import '../utils/smooth_page_route.dart';
 import 'zen_mode_permissions_screen.dart';
-import 'premium_paywall_screen.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Kahf Mode Entry Screen  (formerly Muraqaba)
 // Sacred minimalism: distraction-free deep focus.
 // ─────────────────────────────────────────────────────────────────────────────
 
-class ZenModeEntryScreen extends ConsumerStatefulWidget {
+class ZenModeEntryScreen extends StatefulWidget {
   const ZenModeEntryScreen({super.key});
 
   @override
-  ConsumerState<ZenModeEntryScreen> createState() => _ZenModeEntryScreenState();
+  State<ZenModeEntryScreen> createState() => _ZenModeEntryScreenState();
 }
 
-class _ZenModeEntryScreenState extends ConsumerState<ZenModeEntryScreen> {
+class _ZenModeEntryScreenState extends State<ZenModeEntryScreen> {
   int _selectedMinutes = 5;
   Color get _bg => context.sukoonColors.background;
   Color get _text => context.sukoonColors.textPrimary;
@@ -87,10 +84,6 @@ class _ZenModeEntryScreenState extends ConsumerState<ZenModeEntryScreen> {
   }
 
   void _proceed() {
-    if (!ref.read(hasFeatureProvider(PremiumFeature.focusModeCustomization))) {
-      showPremiumPaywall(context, triggerFeature: 'Kahf Mode Focus');
-      return;
-    }
     Navigator.push(
       context,
       SmoothForwardRoute(

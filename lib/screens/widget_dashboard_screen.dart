@@ -8,7 +8,6 @@ import '../widgets/prayer_tracker_widget.dart';
 import '../widgets/dhikr_summary_widget.dart';
 import 'deen_mode_screen.dart';
 import 'donation_screen.dart';
-import 'premium_paywall_screen.dart';
 import 'saved_verses_screen.dart';
 import 'settings_screen.dart';
 import '../utils/smooth_page_route.dart';
@@ -18,7 +17,6 @@ import '../features/quran/screens/surah_reader_screen.dart';
 import '../features/quran/widgets/tafseer_bottom_sheet.dart';
 import '../providers/arabic_font_provider.dart';
 import '../providers/saved_verses_provider.dart';
-import '../providers/premium_provider.dart';
 import '../providers/theme_provider.dart';
 import '../providers/widget_visibility_provider.dart';
 import '../features/prayer_alarm/widgets/prayer_alarm_dashboard_card.dart';
@@ -114,7 +112,7 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
 
                       // ─── Deen Mode — Quick Entry (below Salah tracker) ──
                       if (visNotifier.isVisible(DashboardWidget.deenMode)) ...[
-                        _buildDeenModeCard(context, ref, accent),
+                        _buildDeenModeCard(context, accent),
                         _sectionGap(accent),
                       ],
 
@@ -269,18 +267,9 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
   }
 
   // ── Deen Mode — entry card on dashboard ──
-  Widget _buildDeenModeCard(BuildContext context, WidgetRef ref, Color accent) {
-    final isPremium = ref.watch(hasFeatureProvider(PremiumFeature.deenMode));
-
+  Widget _buildDeenModeCard(BuildContext context, Color accent) {
     return GestureDetector(
       onTap: () {
-        if (!isPremium) {
-          showPremiumPaywall(
-            context,
-            triggerFeature: context.l10n.dashboardDeenMode,
-          );
-          return;
-        }
         Navigator.push(
           context,
           CupertinoPageRoute(builder: (_) => const DeenModeScreen()),
@@ -355,44 +344,6 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
               ],
             ),
           ),
-          if (!isPremium)
-            Positioned(
-              top: 10,
-              right: 12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFC2A366).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: const Color(0xFFC2A366).withValues(alpha: 0.30),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.lock_rounded,
-                      size: 9,
-                      color: const Color(0xFFC2A366).withValues(alpha: 0.8),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      context.l10n.badgePro,
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFFC2A366).withValues(alpha: 0.8),
-                        letterSpacing:
-                            Localizations.localeOf(context).languageCode == 'ar'
-                            ? 0
-                            : 0.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
         ],
       ),
     );

@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n.dart';
 import '../../../providers/theme_provider.dart';
-import '../../../providers/premium_provider.dart';
-import '../../../screens/premium_paywall_screen.dart';
 import '../../../utils/arabic_text_utils.dart';
 import '../providers/prayer_alarm_provider.dart';
 import '../screens/prayer_alarm_settings_screen.dart';
@@ -47,15 +45,10 @@ class _PrayerAlarmDashboardCardState
   Widget build(BuildContext context) {
     final accent = ref.watch(themeColorProvider).color;
     final alarmState = ref.watch(prayerAlarmProvider);
-    final isPremium = ref.watch(hasFeatureProvider(PremiumFeature.prayerAlarm));
     final isSetup = alarmState.isSetupComplete;
 
     return GestureDetector(
       onTap: () async {
-        if (!isPremium) {
-          showPremiumPaywall(context, triggerFeature: 'Salah Wake');
-          return;
-        }
         await ref.read(prayerAlarmProvider.notifier).ready;
         if (!context.mounted) return;
         final configured = ref.read(prayerAlarmProvider).isSetupComplete;
@@ -87,44 +80,6 @@ class _PrayerAlarmDashboardCardState
                 ? _buildTimeline(accent, alarmState)
                 : _buildSetup(accent),
           ),
-          if (!isPremium)
-            PositionedDirectional(
-              top: 10,
-              end: 12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFC2A366).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: const Color(0xFFC2A366).withValues(alpha: 0.25),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.lock_rounded,
-                      size: 9,
-                      color: const Color(0xFFC2A366).withValues(alpha: 0.75),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      context.l10n.badgePro,
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFFC2A366).withValues(alpha: 0.75),
-                        letterSpacing: ArabicTextUtils.safeLetterSpacing(
-                          context,
-                          0.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
         ],
       ),
     );

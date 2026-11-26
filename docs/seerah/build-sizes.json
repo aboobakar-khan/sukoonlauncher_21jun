@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "measuredOn": "2026-11-26",
+  "scope": "Main production package with original legacy-scope 15 English chapters/63 topics and existing Hinglish. Complete 48-chapter unverified edition is excluded; private QA sizes are reported separately.",
+  "toolchain": {
+    "flutter": "3.44.2 stable",
+    "flutterRevision": "c9a6c484230f8b5e408ec57be1ef71dee1e77020",
+    "dart": "3.12.2",
+    "java": "Temurin OpenJDK 21.0.8",
+    "gradle": "8.14",
+    "androidGradlePlugin": "8.11.1",
+    "kotlinGradlePlugin": "2.2.20",
+    "androidCompileSdk": 36,
+    "androidTargetSdk": 36,
+    "androidMinSdk": 24,
+    "androidBuildTools": "36.0.0"
+  },
+  "method": {
+    "zipCompressedBytes": "Sum of compress_size of every ZIP entry.",
+    "zipOverheadBytes": "File bytes minus compressed ZIP entries: includes headers, central directory, alignment, signing blocks and any unused incremental packaging space; not all overhead is waste.",
+    "apkAbiNote": "Flutter app and engine were requested for android-arm64. Existing datastore plugin also includes small armeabi-v7a/x86_64 native libraries in both APKs; actual ABI sets are reported separately.",
+    "comparisonLimits": "Compare profile to profile only. No old release baseline or Play-delivered APK size is asserted. Release APK/AAB success is separate validation, not a cross-mode size reduction claim.",
+    "preservedBuildData": "No flutter clean or removal of root build directory was used; source staging and audits remain intact."
+  },
+  "discardedUnmatchedIncrementalObservation": {
+    "baselineOldApkBytes": 43473855,
+    "baselineCleanApkBytes": 42522355,
+    "differenceBytes": 951500,
+    "note": "The old incremental APK had much larger ZIP overhead; use the clean matched profile figures for comparisons."
+  },
+  "artifacts": [
+    {
+      "status": "passed",
+      "path": "/Users/aboobakar/abubakar/sukoon24nov/build/seerah_baseline/clean-main-profile.apk",
+      "format": "apk",
+      "mode": "profile",
+      "role": "before",
+      "command": "flutter build apk --profile --target-platform android-arm64",
+      "origin": "Unchanged baseline checkout; removed generated packageProfile state and APK output only, then rebuilt.",
+      "targetPlatformsRequested": [
+        "android-arm64"
+      ],
+      "nativeAbisInArchive": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "flutterAppAbis": [
+        "arm64-v8a"
+      ],
+      "flutterEngineAbis": [
+        "arm64-v8a"
+      ],
+      "bytes": 42522355,
+      "zipCompressedBytes": 42410329,
+      "zipOverheadBytes": 112026,
+      "zipUncompressedBytes": 77151203,
+      "zipEntryCount": 618,
+      "flutterAssetsUncompressedBytes": 20376683,
+      "flutterAssetsCompressedBytes": 14732152,
+      "seerahJsonAssetCount": 21,
+      "seerahJsonUncompressedBytes": 546559,
+      "seerahJsonCompressedBytes": 203569,
+      "seerahFontsUncompressedBytes": 2658501,
+      "seerahFontsCompressedBytes": 1065592,
+      "distribution": "original-existing-legacy-assets",
+      "availableEnglishChapters": 15,
+      "availableEnglishTopics": 63,
+      "rawDatabaseBundled": false,
+      "developmentSeerahFilesBundled": false,
+      "sha256": "472293223ad2bd53d1518b7e1625cc1c21223025f6d2b9fdb4701bd8d409768d",
+      "applicationId": "com.sukoon.launcher",
+      "minSdk": 24,
+      "targetSdk": 36,
+      "compileSdk": 36
+    },
+    {
+      "status": "passed",
+      "path": "/Users/aboobakar/abubakar/sukoon24nov/build/seerah_baseline/main-profile.aab",
+      "format": "aab",
+      "mode": "profile",
+      "role": "before",
+      "command": "flutter build appbundle --profile",
+      "origin": "Preserved exact existing baseline profile AAB (66,070,927 bytes), no repackaging.",
+      "targetPlatformsRequested": [
+        "android-arm",
+        "android-arm64",
+        "android-x64"
+      ],
+      "nativeAbisInArchive": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "flutterAppAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "flutterEngineAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "bytes": 66070927,
+      "zipCompressedBytes": 65954459,
+      "zipOverheadBytes": 116468,
+      "zipUncompressedBytes": 138660625,
+      "zipEntryCount": 631,
+      "flutterAssetsUncompressedBytes": 20376683,
+      "flutterAssetsCompressedBytes": 13834361,
+      "seerahJsonAssetCount": 21,
+      "seerahJsonUncompressedBytes": 546559,
+      "seerahJsonCompressedBytes": 176304,
+      "seerahFontsUncompressedBytes": 2658501,
+      "seerahFontsCompressedBytes": 997086,
+      "distribution": "original-existing-legacy-assets",
+      "availableEnglishChapters": 15,
+      "availableEnglishTopics": 63,
+      "rawDatabaseBundled": false,
+      "developmentSeerahFilesBundled": false,
+      "sha256": "d5378e85eb24e064a8d605a264ea93052d96cd3830b68d2c0c5d5f0948f24eea"
+    },
+    {
+      "status": "passed",
+      "path": "/Users/aboobakar/abubakar/sukoon24nov/build/seerah_after/clean-main-profile.apk",
+      "format": "apk",
+      "mode": "profile",
+      "role": "after",
+      "command": "ORG_GRADLE_PROJECT_sukoonQa=false flutter build apk --profile --target-platform android-arm64",
+      "origin": "Current production-scope checkout; removed generated packageProfile state and APK output only, then rebuilt.",
+      "targetPlatformsRequested": [
+        "android-arm64"
+      ],
+      "nativeAbisInArchive": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "flutterAppAbis": [
+        "arm64-v8a"
+      ],
+      "flutterEngineAbis": [
+        "arm64-v8a"
+      ],
+      "bytes": 42669661,
+      "zipCompressedBytes": 42531071,
+      "zipOverheadBytes": 138590,
+      "zipUncompressedBytes": 77440498,
+      "zipEntryCount": 755,
+      "flutterAssetsUncompressedBytes": 20534906,
+      "flutterAssetsCompressedBytes": 14837877,
+      "seerahJsonAssetCount": 158,
+      "seerahJsonUncompressedBytes": 692603,
+      "seerahJsonCompressedBytes": 308272,
+      "seerahFontsUncompressedBytes": 2658501,
+      "seerahFontsCompressedBytes": 1065592,
+      "distribution": "existing-legacy-content-only-rights-unverified",
+      "availableEnglishChapters": 15,
+      "availableEnglishTopics": 63,
+      "rawDatabaseBundled": false,
+      "developmentSeerahFilesBundled": false,
+      "sha256": "62e0f1c15f2368d3399e93f9bef4d452a35fffcf37bc52c184723b270bd551c8",
+      "applicationId": "com.sukoon.launcher",
+      "minSdk": 24,
+      "targetSdk": 36,
+      "compileSdk": 36
+    },
+    {
+      "status": "passed",
+      "path": "/Users/aboobakar/abubakar/sukoon24nov/build/seerah_after/clean-main-profile.aab",
+      "format": "aab",
+      "mode": "profile",
+      "role": "after",
+      "command": "ORG_GRADLE_PROJECT_sukoonQa=false flutter build appbundle --profile --target-platform android-arm,android-arm64,android-x64 --no-pub",
+      "origin": "Removed generated profile intermediary/module bundle and output only, then rebuilt.",
+      "targetPlatformsRequested": [
+        "android-arm",
+        "android-arm64",
+        "android-x64"
+      ],
+      "nativeAbisInArchive": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "flutterAppAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "flutterEngineAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "bytes": 66241655,
+      "zipCompressedBytes": 66097253,
+      "zipOverheadBytes": 144402,
+      "zipUncompressedBytes": 139037837,
+      "zipEntryCount": 768,
+      "flutterAssetsUncompressedBytes": 20534906,
+      "flutterAssetsCompressedBytes": 13942078,
+      "seerahJsonAssetCount": 158,
+      "seerahJsonUncompressedBytes": 692603,
+      "seerahJsonCompressedBytes": 283168,
+      "seerahFontsUncompressedBytes": 2658501,
+      "seerahFontsCompressedBytes": 997086,
+      "distribution": "existing-legacy-content-only-rights-unverified",
+      "availableEnglishChapters": 15,
+      "availableEnglishTopics": 63,
+      "rawDatabaseBundled": false,
+      "developmentSeerahFilesBundled": false,
+      "sha256": "e9d6797feae1302a6ff6a96d74576a2c2ebc1e2e0ce85a854c7692de61d32361"
+    },
+    {
+      "status": "pending",
+      "path": "/Users/aboobakar/abubakar/sukoon24nov/build/seerah_after/main-release-arm64.apk",
+      "mode": "release",
+      "role": "after",
+      "command": "ORG_GRADLE_PROJECT_sukoonQa=false flutter build apk --release --target-platform android-arm64 --no-pub"
+    },
+    {
+      "status": "pending",
+      "path": "/Users/aboobakar/abubakar/sukoon24nov/build/seerah_after/main-release.aab",
+      "mode": "release",
+      "role": "after",
+      "command": "ORG_GRADLE_PROJECT_sukoonQa=false flutter build appbundle --release --target-platform android-arm,android-arm64,android-x64 --no-pub"
+    }
+  ],
+  "comparisons": [
+    {
+      "format": "apk",
+      "mode": "profile",
+      "sameRequestedFlutterTargetPlatforms": true,
+      "sameFlutterAppAbis": true,
+      "beforeBytes": 42522355,
+      "afterBytes": 42669661,
+      "deltaBytes": 147306,
+      "deltaPercent": 0.34642,
+      "deltaZipCompressedBytes": 120742,
+      "deltaZipOverheadBytes": 26564
+    },
+    {
+      "format": "aab",
+      "mode": "profile",
+      "sameRequestedFlutterTargetPlatforms": true,
+      "sameFlutterAppAbis": true,
+      "beforeBytes": 66070927,
+      "afterBytes": 66241655,
+      "deltaBytes": 170728,
+      "deltaPercent": 0.258401,
+      "deltaZipCompressedBytes": 142794,
+      "deltaZipOverheadBytes": 27934
+    }
+  ]
+}

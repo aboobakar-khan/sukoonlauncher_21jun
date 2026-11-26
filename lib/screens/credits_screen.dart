@@ -182,18 +182,11 @@ class CreditsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 32),
 
-        // ── Payment ────────────────────────────────────────────
+        // ── Voluntary Support ──────────────────────────────────
         _buildSection(
           context,
           title: context.l10n.creditsText25,
           content: context.l10n.creditsText26,
-        ),
-        const SizedBox(height: 20),
-        _buildLicenseCard(
-          context,
-          title: 'Razorpay',
-          description: context.l10n.creditsText28,
-          license: 'Razorpay SDK License',
         ),
         const SizedBox(height: 32),
         Divider(

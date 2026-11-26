@@ -36,6 +36,8 @@ import 'package:sukoon_launcher/screens/pomodoro_screen.dart';
 import 'package:sukoon_launcher/screens/privacy_policy_screen.dart';
 import 'package:sukoon_launcher/screens/settings_screen.dart';
 
+import 'support/hive_cleanup.dart';
+
 const _writeCaptures = bool.fromEnvironment('UPDATE_INDONESIAN_CAPTURES');
 const _captureRoot = String.fromEnvironment(
   'INDONESIAN_CAPTURE_ROOT',
@@ -569,11 +571,18 @@ void main() {
             expect(tester.takeException(), isNull);
           }
           if (capture.onboardingPages) {
-            for (var page = 1; page < 7; page++) {
-              await tester.tap(find.text('Berikutnya'));
+            final l10n = AppLocalizations.of(
+              tester.element(find.byType(OnboardingScreen)),
+            );
+            // Welcome, focus, home, then language. The final page offers
+            // Get Started; completing it would leave this capture fixture.
+            for (var page = 1; page < 4; page++) {
+              await tester.tap(find.text(l10n.onboardingNext));
               await tester.pump(const Duration(milliseconds: 900));
               await save('${label}_page${page + 1}');
             }
+            expect(find.text(l10n.onboardingLanguageTitle), findsOneWidget);
+            expect(find.text(l10n.onboardingGetStarted), findsOneWidget);
           }
           if (capture.name == 'settings' && !capture.languageDialog) {
             await tester.drag(
@@ -588,18 +597,7 @@ void main() {
           await tester.pumpWidget(const SizedBox.shrink());
           disposeContainer();
           await tester.pump(const Duration(milliseconds: 500));
-          var closed = false;
-          final closing = Hive.close().whenComplete(() => closed = true);
-          // Hive closes both a stream (whose events run in fake async) and
-          // real files. Progress both queues before awaiting the close future.
-          for (var i = 0; i < 100 && !closed; i++) {
-            await tester.pump(const Duration(milliseconds: 10));
-            await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 10)),
-            );
-          }
-          expect(closed, isTrue, reason: 'Temporary Hive boxes must close');
-          await closing;
+          await closeHiveForWidgetTest(tester);
           storageClosed = true;
         }
       },

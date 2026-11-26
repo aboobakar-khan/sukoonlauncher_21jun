@@ -160,23 +160,36 @@ class ReaderSettingsNotifier extends StateNotifier<ReaderSettings> {
 
   final AppearanceNotifier _appearance;
   AppAppearance _mode;
+  bool _fontChanged = false;
+  bool _spacingChanged = false;
 
   ReaderSettingsNotifier(this._appearance, AppAppearance mode)
-      : _mode = mode, super(ReaderSettings(theme: mode == AppAppearance.light ? ReaderTheme.paper : ReaderTheme.night)) {
+    : _mode = mode,
+      super(
+        ReaderSettings(
+          theme: mode == AppAppearance.light
+              ? ReaderTheme.paper
+              : ReaderTheme.night,
+        ),
+      ) {
     _load();
   }
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     final spacingIdx = prefs.getInt('${_prefix}line_spacing');
     final savedFontSize = prefs.getDouble('${_prefix}font_size') ?? 19.0;
     state = ReaderSettings(
-      fontSize: savedFontSize.clamp(15.0, 24.0),
-      theme: _mode == AppAppearance.light ? ReaderTheme.paper : ReaderTheme.night,
-      lineSpacing:
-          spacingIdx != null &&
-              spacingIdx >= 0 &&
-              spacingIdx < LineSpacingMode.values.length
+      fontSize: _fontChanged ? state.fontSize : savedFontSize.clamp(15.0, 24.0),
+      theme: _mode == AppAppearance.light
+          ? ReaderTheme.paper
+          : ReaderTheme.night,
+      lineSpacing: _spacingChanged
+          ? state.lineSpacing
+          : spacingIdx != null &&
+                spacingIdx >= 0 &&
+                spacingIdx < LineSpacingMode.values.length
           ? LineSpacingMode.values[spacingIdx]
           : LineSpacingMode.comfortable,
     );
@@ -184,10 +197,15 @@ class ReaderSettingsNotifier extends StateNotifier<ReaderSettings> {
 
   void syncAppearance(AppAppearance mode) {
     _mode = mode;
-    state = state.copyWith(theme: mode == AppAppearance.light ? ReaderTheme.paper : ReaderTheme.night);
+    state = state.copyWith(
+      theme: mode == AppAppearance.light
+          ? ReaderTheme.paper
+          : ReaderTheme.night,
+    );
   }
 
   Future<void> setFontSize(double size) async {
+    _fontChanged = true;
     state = state.copyWith(fontSize: size.clamp(15.0, 24.0));
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble('${_prefix}font_size', state.fontSize);
@@ -197,12 +215,15 @@ class ReaderSettingsNotifier extends StateNotifier<ReaderSettings> {
     final light = !kReaderPalettes[theme]!.isDark;
     final selected = light ? ReaderTheme.paper : ReaderTheme.night;
     state = state.copyWith(theme: selected);
-    await _appearance.setAppearance(light ? AppAppearance.light : AppAppearance.dark);
+    await _appearance.setAppearance(
+      light ? AppAppearance.light : AppAppearance.dark,
+    );
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('${_prefix}theme', selected.index);
   }
 
   Future<void> setLineSpacing(LineSpacingMode spacing) async {
+    _spacingChanged = true;
     state = state.copyWith(lineSpacing: spacing);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('${_prefix}line_spacing', spacing.index);
@@ -210,17 +231,16 @@ class ReaderSettingsNotifier extends StateNotifier<ReaderSettings> {
 }
 
 final readerSettingsProvider =
-    StateNotifierProvider<ReaderSettingsNotifier, ReaderSettings>(
-      (ref) {
-        final notifier = ReaderSettingsNotifier(
-          ref.read(appearanceProvider.notifier), ref.read(appearanceProvider),
-        );
-        ref.listen<AppAppearance>(appearanceProvider, (_, mode) {
-          notifier.syncAppearance(mode);
-        });
-        return notifier;
-      },
-    );
+    StateNotifierProvider<ReaderSettingsNotifier, ReaderSettings>((ref) {
+      final notifier = ReaderSettingsNotifier(
+        ref.read(appearanceProvider.notifier),
+        ref.read(appearanceProvider),
+      );
+      ref.listen<AppAppearance>(appearanceProvider, (_, mode) {
+        notifier.syncAppearance(mode);
+      });
+      return notifier;
+    });
 
 // ══════════════════════════════════════════════════════════════════════
 // READER LANGUAGE — English vs Hinglish (Roman Urdu)
@@ -231,9 +251,8 @@ final readerSettingsProvider =
 enum ReaderLanguage { english, hinglish }
 
 extension ReaderLanguageX on ReaderLanguage {
-  /// Asset filename prefix for this language's chapter JSON files,
-  /// e.g. 'ar_raheeq' → assets/ar_raheeq_ch2.json,
-  ///      'ar_raheeq_hi' → assets/ar_raheeq_hi_ch2.json
+  /// Filename prefix retained for development-time legacy importers.
+  /// The reader itself resolves prepared topic paths from its manifest.
   String get assetPrefix =>
       this == ReaderLanguage.hinglish ? 'ar_raheeq_hi' : 'ar_raheeq';
 
@@ -243,6 +262,7 @@ extension ReaderLanguageX on ReaderLanguage {
 
 class ReaderLanguageNotifier extends StateNotifier<ReaderLanguage> {
   static const _key = 'seerah_reader_language';
+  bool _changed = false;
 
   ReaderLanguageNotifier() : super(ReaderLanguage.english) {
     _load();
@@ -250,6 +270,7 @@ class ReaderLanguageNotifier extends StateNotifier<ReaderLanguage> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted || _changed) return;
     final idx = prefs.getInt(_key);
     if (idx != null && idx >= 0 && idx < ReaderLanguage.values.length) {
       state = ReaderLanguage.values[idx];
@@ -257,14 +278,16 @@ class ReaderLanguageNotifier extends StateNotifier<ReaderLanguage> {
   }
 
   Future<void> setLanguage(ReaderLanguage lang) async {
-    if (state == lang) return;
-    state = lang;
+    // A choice made while preferences are loading wins over the saved value,
+    // including an explicit choice of the initial English default.
+    _changed = true;
+    if (state != lang) state = lang;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_key, lang.index);
   }
 }
 
 final readerLanguageProvider =
-    StateNotifierProvider<ReaderLanguageNotifier, ReaderLanguage>(
+    StateNotifierProvider.autoDispose<ReaderLanguageNotifier, ReaderLanguage>(
       (ref) => ReaderLanguageNotifier(),
     );

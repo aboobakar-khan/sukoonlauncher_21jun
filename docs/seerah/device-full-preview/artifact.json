@@ -1,0 +1,13 @@
+{
+  "entrypoint": "integration_test/seerah_performance_test.dart",
+  "mode": "profile",
+  "package": "com.sukoon.launcher.l10nqa",
+  "apkBytes": 44394672,
+  "sha256": "8f36d94c5bab3d8cae1c60de3826a8a9158a3f886cce2471f713ba3de8bfda30",
+  "testResult": "passed",
+  "seerahAssets": {
+    "files": 418,
+    "rawBytes": 2440054,
+    "compressedBytes": 977770
+  }
+}

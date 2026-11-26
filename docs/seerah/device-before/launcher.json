@@ -1,0 +1,53 @@
+{
+  "model": "SM-S721B",
+  "android": "16",
+  "package": "com.sukoon.launcher.l10nqa",
+  "mode": "launcher",
+  "cold": [
+    {
+      "TotalTime": 843,
+      "WaitTime": 846
+    },
+    {
+      "TotalTime": 499,
+      "WaitTime": 502
+    },
+    {
+      "TotalTime": 504,
+      "WaitTime": 512
+    },
+    {
+      "TotalTime": 453,
+      "WaitTime": 457
+    },
+    {
+      "TotalTime": 561,
+      "WaitTime": 563
+    }
+  ],
+  "warm": [
+    {
+      "WaitTime": 24
+    },
+    {
+      "TotalTime": 100,
+      "WaitTime": 111
+    },
+    {
+      "WaitTime": 29
+    },
+    {
+      "WaitTime": 9
+    },
+    {
+      "TotalTime": 115,
+      "WaitTime": 134
+    }
+  ],
+  "settledMemoryKiB": {
+    "TOTAL PSS": 643642,
+    "TOTAL RSS": 745106,
+    "TOTAL SWAP PSS": 625
+  },
+  "cpuSnapshot": "  7.7% 23190/com.sukoon.launcher.l10nqa: 3.8% user + 3.8% kernel / faults: 2041 minor 2486 major"
+}

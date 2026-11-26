@@ -1,0 +1,55 @@
+{
+  "readerScroll": {
+    "method": "native Flutter FrameTiming callbacks",
+    "refreshRateHz": 60.0,
+    "frameBudgetMs": 16.666666666666668,
+    "frameCount": 729,
+    "build": {
+      "averageMs": 1.4903621399176954,
+      "p90Ms": 2.688,
+      "p99Ms": 13.316,
+      "worstMs": 15.939,
+      "overBudgetFrames": 0
+    },
+    "raster": {
+      "averageMs": 2.2708875171467775,
+      "p90Ms": 3.793,
+      "p99Ms": 6.164,
+      "worstMs": 12.101,
+      "overBudgetFrames": 0
+    }
+  },
+  "measurements": {
+    "startupBookProviderExists": false,
+    "startupRepositoryExists": false,
+    "firstHomeUs": 106516,
+    "availableChapters": 48,
+    "topics": 193,
+    "firstTopicUs": 80451,
+    "nativeSelectionAndCopy": true,
+    "warmTopicUs": 66054,
+    "longTopicSavedOffset": 13989.711111111112,
+    "longTopicRestoredOffset": 13989.711111111112,
+    "repeatedOpenUs": [
+      65933,
+      73502,
+      72793,
+      70144,
+      76380,
+      93724,
+      75083,
+      74365,
+      98545,
+      74553
+    ],
+    "firstSearchUs": 45195,
+    "warmSearchUs": 107,
+    "cachedTopics": 3,
+    "studyAidsOpened": true,
+    "collapsedReopenOffset": 865.7111111111111,
+    "collapsedReopenMaxExtent": 865.7111111111111,
+    "collapsedReopenViewport": 689.2888888888889,
+    "repositoryDisposedAfterExit": true,
+    "bookProviderDisposedAfterExit": true
+  }
+}

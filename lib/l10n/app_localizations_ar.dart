@@ -9,6 +9,85 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get seerahHighlightsNotes => 'التظليلات والملاحظات';
+
+  @override
+  String get seerahAnnotationsEmpty => 'ستظهر المقاطع المحفوظة هنا.';
+
+  @override
+  String get seerahAnnotationNote => 'ملاحظة شخصية';
+
+  @override
+  String get seerahAddNote => 'إضافة ملاحظة';
+
+  @override
+  String get seerahNoteHint => 'اكتب ملاحظة شخصية…';
+
+  @override
+  String get seerahRemoveNote => 'حذف الملاحظة';
+
+  @override
+  String get seerahRemoveHighlight => 'إزالة التظليل';
+
+  @override
+  String get seerahDeleteAnnotation => 'حذف التعليق';
+
+  @override
+  String get seerahAnnotationSaveError => 'تعذّر حفظ التغييرات. حاول مرة أخرى.';
+
+  @override
+  String get seerahAnnotationsLoadError => 'تعذّر تحميل المقاطع المحفوظة.';
+
+  @override
+  String get seerahAnnotationPassageUnavailable => 'المقطع الأصلي غير متاح';
+
+  @override
+  String get seerahHighlighter => 'تظليل';
+
+  @override
+  String get seerahYellow => 'أصفر';
+
+  @override
+  String get seerahGreen => 'أخضر';
+
+  @override
+  String get seerahBlue => 'أزرق';
+
+  @override
+  String get seerahPink => 'وردي';
+
+  @override
+  String get seerahOrange => 'برتقالي';
+
+  @override
+  String get seerahAnnotationSaved => 'تم حفظ المقطع';
+
+  @override
+  String get seerahIntroduction => 'المقدمة';
+
+  @override
+  String get seerahIntroductionSubtitle => 'عن السيرة والكتاب ومؤلفه';
+
+  @override
+  String get seerahIntroductionWhyStudy => 'أهمية دراسة السيرة';
+
+  @override
+  String get seerahIntroductionAboutBook => 'الرحيق المختوم ومؤلفه';
+
+  @override
+  String get seerahIntroductionAuthorPreface => 'مقدمة المؤلف الأصلية';
+
+  @override
+  String get seerahIntroductionPending => 'نصوص منشورة بانتظار الإذن';
+
+  @override
+  String get seerahIntroductionPendingDetail =>
+      'ستظهر النصوص التمهيدية هنا بعد التحقق من مصادرها المنشورة وأذونات إعادة توزيعها.';
+
+  @override
+  String get seerahIntroductionLoadError => 'تعذّر تحميل المقدمة.';
+
+  @override
   String get appearanceTitle => 'المظهر';
 
   @override
@@ -5653,14 +5732,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get creditsText24 => 'خلفيات متحركة باستخدام Lottie من Airbnb.';
 
   @override
-  String get creditsText25 => '💳 معالجة المدفوعات';
+  String get creditsText25 => 'الدعم الاختياري';
 
   @override
-  String get creditsText26 => 'تُعالج التبرعات بأمان:';
-
-  @override
-  String get creditsText28 =>
-      'تُعالج التبرعات الاختيارية عبر Razorpay.\n\nلا نخزّن معلومات الدفع أو البطاقات. تتولى Razorpay معالجة جميع المعاملات بأمان.';
+  String get creditsText26 =>
+      'جميع الميزات مجانية. تفتح التبرعات الاختيارية تطبيق UPI أو موقع Ko-fi خارج سكون لانشر. تتولى الجهة التي تختارها معالجة الدفع وفق شروطها.';
 
   @override
   String get creditsText29 => '📦 الحزم مفتوحة المصدر';
@@ -5790,7 +5866,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyText22 =>
-      '• يتيح التطبيق تبرعات اختيارية لدعم التطوير. التبرع اختياري تمامًا، ولا يفتح ميزات أو يقيّدها؛ فجميع ميزات التطبيق مجانية.\n\n• قد تُعالج التبرعات عبر جهات الدفع الخارجية الموثوقة التالية:\n\n  – Razorpay ‏(razorpay.com): بوابة دفع متوافقة مع معيار PCI-DSS وخاضعة لتنظيم بنك الاحتياطي الهندي (RBI).\n  – PayPal ‏(paypal.com): منصة دفع موثوقة عالميًا.\n  – Ko-fi ‏(ko-fi.com): منصة للدعم الاختياري.\n\n• لا نخزّن بيانات بطاقات الدفع أو الحسابات المصرفية أو معرّفات UPI أو معلومات الفوترة، ولا نطّلع عليها أو نعالجها. تتولى جهة الدفع المعنية معالجة جميع بيانات الدفع بالكامل.\n\n• قد تجمع Razorpay بعض المعلومات، مثل الاسم والبريد الإلكتروني ورقم الهاتف وتفاصيل وسيلة الدفع، حسب الحاجة لمعالجة المعاملات. تخضع هذه البيانات لسياسة خصوصية Razorpay نفسها (https://razorpay.com/privacy/).\n\n• لا نتلقى سوى تأكيد المعاملة، أي حالة النجاح أو الفشل ومعرّف المعاملة، ولا تُشارك معنا بيانات مالية حسّاسة.\n\n• جميع التبرعات اختيارية، وبمتابعة الدفع توافق على شروط جهة الدفع المعنية.';
+      '• يتيح التطبيق تبرعات اختيارية لدعم التطوير. لا يفتح التبرع ميزات أو يقيّدها؛ فجميع ميزات التطبيق مجانية.\n\n• تفتح روابط التبرع تطبيق UPI أو موقع Ko-fi خارج سكون لانشر. تتولى الجهة التي تختارها معالجة الدفع وفق شروطها وسياسة الخصوصية الخاصة بها.\n\n• لا يجمع سكون لانشر بيانات بطاقات الدفع أو المعلومات المصرفية للمتبرع أو تأكيدات المعاملات. ولا يتحقق من التبرعات أو المشتريات لإتاحة الميزات.';
 
   @override
   String get privacyText23 => '١١. سياسة الاسترداد والإلغاء';
@@ -5811,7 +5887,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyText28 =>
-      '• يُستخدم إذن الإنترنت من أجل:\n\n  – جلب مواقيت الصلاة من واجهة Aladhan.\n\n  – معالجة التبرعات الاختيارية عبر Razorpay أو PayPal أو Ko-fi.\n\n  – تنزيل محتوى الحديث من hadithapi.com لإتاحته دون اتصال.\n\n  – جلب عناوين مقاطع الفيديو من واجهة YouTube oEmbed العامة عند حفظ رابط في المشاهدة الهادئة.\n\n• تستخدم المشاهدة الهادئة واجهة YouTube IFrame Player، وهي طريقة التضمين الرسمية من YouTube، لتشغيل الفيديو داخل التطبيق. لا تُرسل بيانات شخصية إلى YouTube.\n\n• لا تُرسل أي بيانات شخصية أخرى عبر الشبكة مطلقًا.';
+      '• يُستخدم إذن الإنترنت من أجل:\n\n  – جلب مواقيت الصلاة من واجهة Aladhan.\n\n  – تنزيل محتوى الحديث من hadithapi.com لإتاحته دون اتصال.\n\n  – جلب عناوين مقاطع الفيديو من واجهة YouTube oEmbed العامة عند حفظ رابط في المشاهدة الهادئة.\n\n• تستخدم المشاهدة الهادئة واجهة YouTube IFrame Player، وهي طريقة التضمين الرسمية من YouTube، لتشغيل الفيديو داخل التطبيق. لا تُرسل بيانات شخصية إلى YouTube.\n\n• لا تُرسل أي بيانات شخصية أخرى عبر الشبكة مطلقًا.';
 
   @override
   String get privacyText29 => '١٤. الوصول إلى التخزين والوسائط';
@@ -5825,7 +5901,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyText32 =>
-      'يستخدم التطبيق خدمات خارجية موثوقة تشمل:\n\n• واجهة Aladhan لحساب مواقيت الصلاة\n\n• Razorpay لمعالجة التبرعات الاختيارية — razorpay.com/privacy\n\n• PayPal لمعالجة التبرعات الاختيارية — paypal.com/privacy\n\n• Ko-fi للدعم الاختياري — ko-fi.com/privacy\n\n• hadithapi.com لمحتوى الحديث\n\n• واجهة YouTube IFrame Player لتشغيل الفيديو داخل المشاهدة الهادئة\n\n• واجهة YouTube oEmbed لجلب عناوين الفيديو في المشاهدة الهادئة\n\nتعمل هذه الخدمات وفق سياسات الخصوصية الخاصة بها. لا تُشارك أي بيانات شخصية مع جهة خارجية إلا بالقدر اللازم لمعالجة الدفع.';
+      'يستخدم التطبيق خدمات خارجية موثوقة تشمل:\n\n• واجهة Aladhan لحساب مواقيت الصلاة\n\n• تطبيقات UPI وموقع Ko-fi للتبرعات الاختيارية خارج التطبيق — ko-fi.com/privacy\n\n• hadithapi.com لمحتوى الحديث\n\n• واجهة YouTube IFrame Player لتشغيل الفيديو داخل المشاهدة الهادئة\n\n• واجهة YouTube oEmbed لجلب عناوين الفيديو في المشاهدة الهادئة\n\nتعمل هذه الخدمات وفق سياسات الخصوصية الخاصة بها. تتولى الجهة الخارجية التي تختارها معالجة بيانات التبرع، ولا يعالجها سكون لانشر.';
 
   @override
   String get privacyText33 => '١٦. خصوصية الأطفال';
@@ -5853,7 +5929,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyText40 =>
-      'اسم التطبيق: سكون لانشر\n\nالمطوّر: أبو بكر (مؤسسة سكون)\n\nالعنوان المسجّل: الهند\n\nالبريد الإلكتروني: mewatxpro2@gmail.com\n\nالموقع: https://sukoon-launcher.web.app (إن انطبق)\n\nتُقدّم هذه المعلومات وفق متطلبات جهات الدفع (Razorpay وPayPal) للتحقّق من التاجر.';
+      'اسم التطبيق: سكون لانشر\n\nالمطوّر: أبو بكر (مؤسسة سكون)\n\nالعنوان المسجّل: الهند\n\nالبريد الإلكتروني: mewatxpro2@gmail.com\n\nالموقع: https://sukoon-launcher.web.app (إن انطبق)';
 
   @override
   String get privacyText41 => '٢٠. تواصل معنا';

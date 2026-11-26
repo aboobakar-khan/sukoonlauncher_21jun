@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,11 +35,15 @@ TopicModel _topic(String id, String title, String paragraph, int number) =>
       ],
     );
 
-BookModel _book({bool shortened = false, bool available = true}) {
+BookModel _book({
+  bool shortened = false,
+  bool available = true,
+  String openingParagraph = _firstParagraph,
+}) {
   final topics = available
       ? [
           if (!shortened)
-            _topic('topic-1', 'The opening passage', _firstParagraph, 1),
+            _topic('topic-1', 'The opening passage', openingParagraph, 1),
           _topic(
             'topic-2',
             shortened ? 'Saved passage in Hinglish' : 'The saved passage',
@@ -79,15 +84,17 @@ BookModel _book({bool shortened = false, bool available = true}) {
   );
 }
 
-ProviderContainer _container({BookModel? fixedBook, VoidCallback? onLoad}) => ProviderContainer(
-  overrides: [
-    bookProvider.overrideWith((ref) {
-      final language = ref.watch(readerLanguageProvider);
-      onLoad?.call();
-      return fixedBook ?? _book(shortened: language == ReaderLanguage.hinglish);
-    }),
-  ],
-);
+ProviderContainer _container({BookModel? fixedBook, VoidCallback? onLoad}) =>
+    ProviderContainer(
+      overrides: [
+        bookProvider.overrideWith((ref) {
+          final language = ref.watch(readerLanguageProvider);
+          onLoad?.call();
+          return fixedBook ??
+              _book(shortened: language == ReaderLanguage.hinglish);
+        }),
+      ],
+    );
 
 Future<void> _show(
   WidgetTester tester,
@@ -129,6 +136,15 @@ Future<void> _tapReachable(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+class _SearchRepository extends SeerahRepository {
+  final bool shortened;
+  _SearchRepository(this.shortened) : super(rootBundle);
+  @override
+  Future<Set<String>> search(String query, {int limit = 40}) async => {
+    shortened ? 'topic-2' : 'topic-1',
+  };
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -147,7 +163,9 @@ void main() {
       await loader.load();
     }
     final arabic = FontLoader('IBMPlexSansArabic');
-    arabic.addFont(rootBundle.load('assets/fonts/IBMPlexSansArabic-Regular.ttf'));
+    arabic.addFont(
+      rootBundle.load('assets/fonts/IBMPlexSansArabic-Regular.ttf'),
+    );
     await arabic.load();
     final icons = FontLoader('MaterialIcons');
     icons.addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
@@ -266,12 +284,18 @@ void main() {
     await _show(tester, container, const BookHomeScreen());
 
     await _tapReachable(tester, find.byKey(const Key('seerah-search-toggle')));
-    await tester.enterText(find.byKey(const Key('seerah-search')), 'saved passage');
+    await tester.enterText(
+      find.byKey(const Key('seerah-search')),
+      'saved passage',
+    );
+    await tester.pump(const Duration(milliseconds: 250));
     await tester.pumpAndSettle();
     await _tapReachable(tester, find.text('The saved passage'));
 
     expect(find.byType(ChapterScreen), findsOneWidget);
-    final title = tester.widget<Text>(find.byKey(const Key('seerah-topic-title')));
+    final title = tester.widget<Text>(
+      find.byKey(const Key('seerah-topic-title')),
+    );
     expect(title.data, 'The saved passage');
     expect(container.read(readingProgressProvider).lastTopicId, 'topic-2');
     expect(container.read(readingProgressProvider).completedTopicIds, isEmpty);
@@ -293,7 +317,9 @@ void main() {
     // The current page previews topic 2; topic 3 appears only in the open index.
     await _tapReachable(tester, find.text('The final passage'));
 
-    final title = tester.widget<Text>(find.byKey(const Key('seerah-topic-title')));
+    final title = tester.widget<Text>(
+      find.byKey(const Key('seerah-topic-title')),
+    );
     expect(title.data, 'The final passage');
     final progress = container.read(readingProgressProvider);
     expect(progress.lastTopicId, 'topic-3');
@@ -318,7 +344,9 @@ void main() {
       textScale: 1.8,
     );
     expect(bookLoads, 1);
-    final l10n = AppLocalizations.of(tester.element(find.byType(BookHomeScreen)));
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(BookHomeScreen)),
+    );
     final initial = container.read(readerSettingsProvider);
     final nextTheme = initial.theme == ReaderTheme.paper
         ? ReaderTheme.night
@@ -407,8 +435,270 @@ void main() {
       await tester.ensureVisible(disclaimer);
       await tester.pumpAndSettle();
       expect(disclaimer, findsOneWidget);
+      final readerScroll = tester.widget<CustomScrollView>(
+        find.byKey(const Key('seerah-reading-scroll')),
+      );
+      readerScroll.controller!.jumpTo(0);
+      await tester.pumpAndSettle();
       expect(find.text(_firstParagraph, findRichText: true), findsWidgets);
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('long topics build visible blocks and restore debounced offset', (
+    tester,
+  ) async {
+    final topic = TopicModel(
+      id: 'long-topic',
+      title: 'Long fixture',
+      number: 1,
+      topicSummary: '',
+      paragraphs: [
+        for (var i = 0; i < 400; i++)
+          ParagraphModel(id: 'long-$i', text: 'Fixture paragraph $i. ' * 20),
+      ],
+      keyPoints: [],
+      quiz: [],
+    );
+    final book = BookModel(
+      id: 'long',
+      title: 'Fixture',
+      subtitle: '',
+      author: '',
+      chapters: [
+        ChapterModel(
+          id: 'chapter-1',
+          title: 'Long chapter',
+          arabicTitle: '',
+          number: 1,
+          totalTopics: 1,
+          topics: [topic],
+        ),
+      ],
+    );
+    final container = _container(fixedBook: book);
+    addTearDown(container.dispose);
+    await _show(
+      tester,
+      container,
+      ChapterScreen(book: book, initialChapterId: 'chapter-1'),
+    );
+    expect(find.byType(SelectableText).evaluate().length, lessThan(15));
+    expect(
+      find.byKey(const ValueKey('seerah-paragraph-long-399')),
+      findsNothing,
+    );
+    var scroll = tester.widget<CustomScrollView>(
+      find.byKey(const Key('seerah-reading-scroll')),
+    );
+    scroll.controller!.jumpTo(900);
+    await tester.pump(const Duration(milliseconds: 800));
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getDouble('seerah_reader_offset_long-topic'),
+      closeTo(900, .1),
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await _show(
+      tester,
+      container,
+      ChapterScreen(book: book, initialChapterId: 'chapter-1'),
+    );
+    scroll = tester.widget<CustomScrollView>(
+      find.byKey(const Key('seerah-reading-scroll')),
+    );
+    expect(scroll.controller!.offset, closeTo(900, .1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('native passage selection copies original source text', (
+    tester,
+  ) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        if (call.method == 'Clipboard.getData') return {'text': copied};
+        if (call.method == 'Clipboard.hasStrings') {
+          return {'value': copied != null};
+        }
+        return null;
+      },
+    );
+    final container = _container();
+    addTearDown(container.dispose);
+    await _show(
+      tester,
+      container,
+      ChapterScreen(book: _book(), initialChapterId: 'chapter-1'),
+    );
+    final passage = find.byKey(
+      const ValueKey('seerah-paragraph-topic-1-paragraph'),
+    );
+    await tester.ensureVisible(passage);
+    await tester.pumpAndSettle();
+    final render = tester.renderObject<RenderParagraph>(passage);
+    final firstGlyph = render
+        .getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: 1),
+        )
+        .first
+        .toRect();
+    await tester.longPressAt(render.localToGlobal(firstGlyph.center));
+    await tester.pumpAndSettle();
+    // The requested menu has exactly three actions. Extend the native range
+    // programmatically here instead of relying on a removed Select all action.
+    expect(find.text('Select all'), findsNothing);
+    tester
+        .state<SelectableRegionState>(find.byType(SelectableRegion).first)
+        .selectAll(SelectionChangedCause.toolbar);
+    await tester.pumpAndSettle();
+    final copy = find.text('Copy');
+    expect(copy, findsOneWidget);
+    await tester.tap(copy);
+    await tester.pumpAndSettle();
+    expect(copied, _firstParagraph);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'reopening collapsed study aids clamps their saved expanded offset',
+    (tester) async {
+      final book = _book(openingParagraph: '$_firstParagraph ' * 20);
+      final container = _container(fixedBook: book);
+      addTearDown(container.dispose);
+      await _show(
+        tester,
+        container,
+        ChapterScreen(book: book, initialChapterId: 'chapter-1'),
+      );
+      final study = find.byKey(const Key('seerah-study-aids'));
+      final scrollable = find
+          .descendant(
+            of: find.byKey(const Key('seerah-reading-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(study, 300, scrollable: scrollable);
+      await _tapReachable(tester, study);
+      var scroll = tester.widget<CustomScrollView>(
+        find.byKey(const Key('seerah-reading-scroll')),
+      );
+      scroll.controller!.jumpTo(scroll.controller!.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      final expandedOffset = scroll.controller!.offset;
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await _show(
+        tester,
+        container,
+        ChapterScreen(book: book, initialChapterId: 'chapter-1'),
+      );
+      scroll = tester.widget<CustomScrollView>(
+        find.byKey(const Key('seerah-reading-scroll')),
+      );
+      final position = scroll.controller!.position;
+      expect(expandedOffset, greaterThan(position.maxScrollExtent));
+      expect(position.outOfRange, isFalse);
+      expect(position.pixels, closeTo(position.maxScrollExtent, .1));
+      final viewport = tester.getRect(
+        find.byKey(const Key('seerah-reading-scroll')),
+      );
+      final next = tester.getRect(find.byKey(const Key('seerah-next-topic')));
+      expect(viewport.bottom - next.bottom, lessThan(70));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('invalid saved offsets cannot open a blank or broken passage', (
+    tester,
+  ) async {
+    final book = _book();
+    final container = _container(fixedBook: book);
+    addTearDown(container.dispose);
+    for (final value in <Object>[
+      -80.0,
+      double.nan,
+      double.infinity,
+      'invalid',
+    ]) {
+      SharedPreferences.setMockInitialValues({
+        'seerah_reader_offset_topic-1': value,
+      });
+      await _show(
+        tester,
+        container,
+        ChapterScreen(book: book, initialChapterId: 'chapter-1'),
+      );
+      final scroll = tester.widget<CustomScrollView>(
+        find.byKey(const Key('seerah-reading-scroll')),
+      );
+      expect(scroll.controller!.offset, 0);
+      expect(
+        find.byKey(const Key('seerah-topic-title')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    }
+  });
+
+  testWidgets(
+    'bookmark action persists and remains available after reopening',
+    (tester) async {
+      final container = _container();
+      addTearDown(container.dispose);
+      await _show(
+        tester,
+        container,
+        ChapterScreen(book: _book(), initialChapterId: 'chapter-1'),
+      );
+      await _tapReachable(tester, find.byKey(const Key('seerah-bookmark')));
+      expect(container.read(readingProgressProvider).bookmarkedTopicIds, {
+        'topic-1',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getStringList('seerah_reader_bookmarks'), ['topic-1']);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets('an active body query reruns when the reading edition changes', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        bookProvider.overrideWith(
+          (ref) => _book(
+            shortened:
+                ref.watch(readerLanguageProvider) == ReaderLanguage.hinglish,
+          ),
+        ),
+        seerahRepositoryProvider.overrideWith(
+          (ref) => _SearchRepository(
+            ref.watch(readerLanguageProvider) == ReaderLanguage.hinglish,
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await _show(tester, container, const BookHomeScreen());
+    await _tapReachable(tester, find.byKey(const Key('seerah-search-toggle')));
+    await tester.enterText(find.byKey(const Key('seerah-search')), 'needle');
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
+    expect(find.text('The opening passage'), findsOneWidget);
+    await container
+        .read(readerLanguageProvider.notifier)
+        .setLanguage(ReaderLanguage.hinglish);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved passage in Hinglish'), findsOneWidget);
+    expect(find.text('The opening passage'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
